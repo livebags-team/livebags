@@ -76,7 +76,9 @@ shot 10-motion-states
 
 # Secure the bag with REAL taps on Bagsy in the notification shade (as a person would).
 bagsy_xy() {
-  for _ in 1 2 3 4; do
+  # Colour search first (works while the card animates), uiautomator as a fallback.
+  xy=$(adb exec-out screencap | python3 ci/find_bagsy.py 2>/dev/null) && { echo "$xy"; return; }
+  for _ in 1 2; do
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
     b=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -E 'content-desc="Close bag"' | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | tail -1)
     if [ -n "$b" ]; then
