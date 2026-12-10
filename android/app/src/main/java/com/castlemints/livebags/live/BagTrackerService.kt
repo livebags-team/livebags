@@ -32,6 +32,11 @@ class BagTrackerService : LifecycleService() {
     private var foregroundId: Int? = null
     private val posted = mutableSetOf<String>()
     private val lastStep = mutableMapOf<String, Int>()
+    private val history = mutableMapOf<String, ArrayDeque<Double>>()
+    private val logos = mutableMapOf<String, android.graphics.Bitmap?>()
+    private val seeded = mutableSetOf<String>()
+    private var pulse = true
+    private var pulseLoop: Job? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
@@ -43,12 +48,64 @@ class BagTrackerService : LifecycleService() {
             return START_NOT_STICKY
         }
         val first = pinned.first()
-        goForeground(LiveUpdates.notificationId(first.id), LiveUpdates.build(this, first, priceOf(first)))
+        goForeground(LiveUpdates.notificationId(first.id), LiveUpdates.build(this, first, priceOf(first), extrasFor(first)))
         if (loop?.isActive != true) loop = lifecycleScope.launch { run() }
+        // Below Android 16 the card is custom: pulse its live dot and glow between price ticks (no network).
+        if (Build.VERSION.SDK_INT < 36 && pulseLoop?.isActive != true) pulseLoop = lifecycleScope.launch {
+            while (isActive) {
+                delay(PULSE_MS)
+                pulse = !pulse
+                refreshNotifications()
+            }
+        }
         return START_STICKY
     }
 
     private fun priceOf(bag: Bag): Double = bag.lastPriceUsd ?: bag.entryPriceUsd
+
+    private fun extrasFor(bag: Bag) = LiveUpdates.Extras(history[bag.id]?.toList().orEmpty(), logos[bag.id], pulse)
+
+    private fun record(bagId: String, price: Double) {
+        val h = history.getOrPut(bagId) { ArrayDeque() }
+        h.addLast(price)
+        while (h.size > HISTORY) h.removeFirst()
+    }
+
+    /** First time we see a bag: backfill the sparkline from CoinGecko candles and fetch the token logo. */
+    private suspend fun seed(bag: Bag) {
+        if (!seeded.add(bag.id)) return
+        runCatching {
+            val pool = bag.poolAddress ?: app.proxy.token(bag.mint).topPool?.address
+            if (pool != null) {
+                val closes = app.proxy.ohlcv(pool, bag.mint, "minute", 1, HISTORY).map { it.c }
+                if (closes.isNotEmpty()) {
+                    val h = ArrayDeque(closes.takeLast(HISTORY))
+                    history[bag.id]?.let { h.addAll(it) }
+                    while (h.size > HISTORY) h.removeFirst()
+                    history[bag.id] = h
+                }
+            }
+        }
+        if (bag.logoUrl != null && !logos.containsKey(bag.id)) {
+            logos[bag.id] = runCatching { loadLogo(bag.logoUrl) }.getOrNull()
+        }
+    }
+
+    private suspend fun loadLogo(url: String): android.graphics.Bitmap? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        app.proxy.http.newCall(okhttp3.Request.Builder().url(url).build()).execute().use { res ->
+            val bytes = res.body?.bytes() ?: return@use null
+            val src = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@use null
+            // Round 96px logo.
+            val size = 96
+            val out = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+            val c = android.graphics.Canvas(out)
+            val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+            c.drawCircle(size / 2f, size / 2f, size / 2f, p)
+            p.xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_IN)
+            c.drawBitmap(android.graphics.Bitmap.createScaledBitmap(src, size, size, true), 0f, 0f, p)
+            out
+        }
+    }
 
     private suspend fun run() {
         while (lifecycleScope.isActive) {
@@ -57,6 +114,7 @@ class BagTrackerService : LifecycleService() {
                 shutdown()
                 return
             }
+            pinned.forEach { seed(it) }
             val quotes = runCatching { app.proxy.prices(pinned.map { it.mint }) }
                 .onFailure { Log.w(TAG, "price poll failed: ${it.message}") }
                 .getOrNull()
@@ -67,6 +125,7 @@ class BagTrackerService : LifecycleService() {
                 val price = quotes?.get(bag.mint)?.priceUsd
                 if (price != null && price > 0) {
                     app.store.update(bag.id) { it.copy(lastPriceUsd = price, lastPriceAt = now) }
+                    record(bag.id, price)
                     when (BagMath.outcome(bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct)) {
                         BagMath.Outcome.TAKE_PROFIT -> {
                             BagActions.onTargetHit(this, bag, CloseReason.TAKE_PROFIT, price); continue
@@ -97,8 +156,8 @@ class BagTrackerService : LifecycleService() {
             return
         }
         val first = pinned.first()
-        goForeground(LiveUpdates.notificationId(first.id), LiveUpdates.build(this, first, priceOf(first)))
-        pinned.drop(1).forEach { LiveUpdates.post(this, it, priceOf(it)) }
+        goForeground(LiveUpdates.notificationId(first.id), LiveUpdates.build(this, first, priceOf(first), extrasFor(first)))
+        pinned.drop(1).forEach { LiveUpdates.post(this, it, priceOf(it), extrasFor(it)) }
         val ids = pinned.map { it.id }.toSet()
         (posted - ids).forEach { LiveUpdates.cancel(this, it) }
         posted.clear(); posted.addAll(ids)
@@ -127,6 +186,7 @@ class BagTrackerService : LifecycleService() {
         .build()
 
     private fun shutdown() {
+        pulseLoop?.cancel()
         posted.forEach { LiveUpdates.cancel(this, it) }
         posted.clear()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
@@ -136,6 +196,8 @@ class BagTrackerService : LifecycleService() {
     companion object {
         private const val TAG = "BagTracker"
         const val POLL_MS = 15_000L
+        private const val PULSE_MS = 1_500L
+        private const val HISTORY = 60
         private const val PLACEHOLDER_ID = 9_999
 
         /** Starts the tracker when something is pinned, or lets it wind down when nothing is. */

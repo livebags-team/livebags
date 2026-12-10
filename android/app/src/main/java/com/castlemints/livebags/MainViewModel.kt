@@ -243,10 +243,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /** One tap from a list: open a $100 paper bag with ±10% targets (pump-style "tap to ape", minus the risk). */
+    private var quickBusy = false
+
     fun quickBag(mint: String) = viewModelScope.launch {
+        if (quickBusy) return@launch
+        quickBusy = true
         runCatching { proxy.token(mint) }
             .onSuccess { openPaperBag(it, 100.0, 10.0, 10.0) }
             .onFailure { e -> _toast.value = friendly(e) }
+        quickBusy = false
     }
 
     // ---- Token page ----
@@ -268,9 +273,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         runCatching { proxy.ohlcv(pool, bag.mint) }.onSuccess { c -> _bagCandles.update { it + (bagId to c) } }
     }
 
+    private var opening = false
+
     /** Opens a simulated position at the live price and pins its Live Update. */
     fun openPaperBag(token: TokenDetail, sizeUsd: Double, tpPct: Double, slPct: Double, pin: Boolean = true) {
+        // A double tap (or a touch registered twice) must not open the same bag twice.
+        val dup = store.bags.value.firstOrNull { it.mint == token.address && it.isOpen && System.currentTimeMillis() - it.openedAt < 20_000 }
+        if (dup != null) { _stack.update { listOf(Screen.Home, Screen.BagDetail(dup.id)) }; return }
+        if (opening) return
+        opening = true
         viewModelScope.launch {
+          try {
             val price = runCatching { proxy.prices(listOf(token.address))[token.address]?.priceUsd }.getOrNull() ?: token.priceUsd
             if (price == null || price <= 0) {
                 _toast.value = "No live price for this token right now"
@@ -298,6 +311,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
             _stack.update { listOf(Screen.Home, Screen.BagDetail(bag.id)) }
             loadBagCandles(bag.id)
+          } finally {
+            opening = false
+          }
         }
     }
 

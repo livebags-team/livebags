@@ -90,7 +90,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: ["36.1"]
+        api: ["36.1", "34"]
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:

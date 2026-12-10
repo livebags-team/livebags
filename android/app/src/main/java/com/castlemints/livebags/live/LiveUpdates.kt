@@ -96,6 +96,9 @@ object LiveUpdates {
         )
     }
 
+    /** Extra material the tracker keeps per bag: recent prices for the sparkline, the token logo, and the pulse phase. */
+    data class Extras(val history: List<Double> = emptyList(), val logo: android.graphics.Bitmap? = null, val pulse: Boolean = true)
+
     data class Texts(val title: String, val text: String, val chip: String, val sub: String)
 
     fun texts(bag: Bag, price: Double): Texts {
@@ -111,8 +114,10 @@ object LiveUpdates {
         )
     }
 
-    fun build(context: Context, bag: Bag, price: Double): Notification {
+    fun build(context: Context, bag: Bag, price: Double, extras: Extras = Extras()): Notification {
         val t = texts(bag, price)
+        val pct = BagMath.pnlPct(bag.entryPriceUsd, price)
+        val up = price >= bag.entryPriceUsd
         val m = BagMath.progressModel(bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct)
         // Paper bags close right from the notification; real bags open the sell review (the wallet must sign).
         val closeLabel = if (bag.mode == BagMode.PAPER) "Close bag" else if (bag.decimals != null) "Sell" else "Open"
@@ -127,10 +132,13 @@ object LiveUpdates {
                 )
                 .setProgressPoints(listOf(Notification.ProgressStyle.Point(m.entryPosition).setColor(WHITE)))
                 .setProgress(m.progress)
-                .setProgressTrackerIcon(Icon.createWithResource(context, R.drawable.ic_tracker_dot))
+                .setProgressTrackerIcon(Icon.createWithResource(context, NotificationArt.bagsyFor(pct)))
+                .setProgressStartIcon(Icon.createWithResource(context, R.drawable.ic_sl_shield))
+                .setProgressEndIcon(Icon.createWithResource(context, R.drawable.ic_tp_flag))
             val builder = Notification.Builder(context, CHANNEL_LIVE)
                 .setSmallIcon(R.drawable.ic_stat_bag)
-                .setContentTitle(t.title)
+                .setColor(if (up) GREEN else RED)
+                .setContentTitle((if (up) "▲ " else "▼ ") + t.title)
                 .setContentText(t.text)
                 .setSubText(t.sub)
                 .setOngoing(true)
@@ -152,18 +160,27 @@ object LiveUpdates {
                         actionIntent(context, bag, BagActionReceiver.ACTION_UNPIN),
                     ).build(),
                 )
+            extras.logo?.let { builder.setLargeIcon(Icon.createWithBitmap(it)) }
             builder.extras.putBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, true)
             builder.build()
         } else {
+            val small = richViews(context, bag, price, extras, R.layout.notif_bag_small)
+            val big = richViews(context, bag, price, extras, R.layout.notif_bag_big)
             NotificationCompat.Builder(context, CHANNEL_LIVE)
                 .setSmallIcon(R.drawable.ic_stat_bag)
+                .setColor(if (up) GREEN else RED)
                 .setContentTitle(t.title)
                 .setContentText(t.text)
                 .setSubText(t.sub)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setShowWhen(false)
-                .setProgress(BagMath.PROGRESS_MAX, m.progress, false)
+                .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+                .setCustomContentView(small)
+                .setCustomBigContentView(big)
+                .setCustomHeadsUpContentView(small)
+                .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setContentIntent(openBagIntent(context, bag))
                 .addAction(
                     R.drawable.ic_stat_bag, closeLabel,
@@ -173,6 +190,46 @@ object LiveUpdates {
                 .addAction(R.drawable.ic_stat_bag, "Unpin", actionIntent(context, bag, BagActionReceiver.ACTION_UNPIN))
                 .build()
         }
+    }
+
+    /** Fills one of the custom layouts: logo, coloured PnL, ticking LIVE clock, pulsing dot, sparkline, bar, Bagsy. */
+    private fun richViews(context: Context, bag: Bag, price: Double, extras: Extras, layout: Int): android.widget.RemoteViews {
+        val v = android.widget.RemoteViews(context.packageName, layout)
+        val pct = BagMath.pnlPct(bag.entryPriceUsd, price)
+        val pnl = BagMath.pnlUsd(bag.entryPriceUsd, price, bag.amountTokens)
+        val up = price >= bag.entryPriceUsd
+        val col = if (up) GREEN else RED
+        val density = context.resources.displayMetrics.density
+        if (extras.logo != null) v.setImageViewBitmap(R.id.logo, extras.logo) else v.setImageViewResource(R.id.logo, R.drawable.ic_bagsy)
+        v.setTextViewText(R.id.symbol, bag.symbol)
+        v.setTextViewText(R.id.pnl_pct, (if (up) "▲ " else "▼ ") + BagMath.signedPct(pct))
+        v.setTextColor(R.id.pnl_pct, col)
+        // A real ticking clock: Chronometer updates itself every second inside the notification.
+        val base = android.os.SystemClock.elapsedRealtime() - (System.currentTimeMillis() - bag.openedAt)
+        v.setChronometer(R.id.live_clock, base, "LIVE · %s", true)
+        v.setInt(R.id.live_dot, "setImageAlpha", if (extras.pulse) 255 else 70)
+        v.setImageViewResource(R.id.bagsy, NotificationArt.bagsyFor(pct))
+        if (layout == R.layout.notif_bag_big) {
+            v.setTextViewText(R.id.pnl_usd, Fmt.signedUsd(pnl))
+            v.setTextColor(R.id.pnl_usd, col)
+            v.setTextViewText(R.id.price, "Now ${Fmt.usd(price)} · ${if (bag.mode == BagMode.PAPER) "Paper bag" else "Wallet bag"}")
+            v.setImageViewBitmap(
+                R.id.spark,
+                NotificationArt.sparkline(extras.history.ifEmpty { listOf(bag.entryPriceUsd, price) }, bag.entryPriceUsd, (320 * density).toInt(), (64 * density).toInt(), extras.pulse),
+            )
+            v.setImageViewBitmap(
+                R.id.bar,
+                NotificationArt.targetBar(bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct, (320 * density).toInt(), (22 * density).toInt(), extras.pulse),
+            )
+            v.setTextViewText(R.id.sl, "🛡 SL ${Fmt.usd(BagMath.stopLossPrice(bag.entryPriceUsd, bag.stopLossPct))}")
+            v.setTextViewText(R.id.tp, "TP ${Fmt.usd(BagMath.takeProfitPrice(bag.entryPriceUsd, bag.takeProfitPct))} 🏁")
+        } else {
+            v.setImageViewBitmap(
+                R.id.spark,
+                NotificationArt.sparkline(extras.history.ifEmpty { listOf(bag.entryPriceUsd, price) }, bag.entryPriceUsd, (92 * density).toInt(), (38 * density).toInt(), extras.pulse),
+            )
+        }
+        return v
     }
 
     fun postTargetHit(context: Context, bag: Bag, reason: CloseReason, price: Double) {
@@ -195,10 +252,10 @@ object LiveUpdates {
         }
     }
 
-    fun post(context: Context, bag: Bag, price: Double) {
+    fun post(context: Context, bag: Bag, price: Double, extras: Extras = Extras()) {
         if (!canNotify(context)) return
         try {
-            NotificationManagerCompat.from(context).notify(notificationId(bag.id), build(context, bag, price))
+            NotificationManagerCompat.from(context).notify(notificationId(bag.id), build(context, bag, price, extras))
         } catch (_: SecurityException) {
         }
     }
