@@ -39,6 +39,7 @@ class BagTrackerService : LifecycleService() {
     private val lastMilestone = mutableMapOf<String, Int>()
     private val burstAt = mutableMapOf<String, Int>()
     private var pulseLoop: Job? = null
+    private var zipWatch: Job? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
@@ -52,6 +53,14 @@ class BagTrackerService : LifecycleService() {
         val first = pinned.first()
         goForeground(LiveUpdates.notificationId(first.id), LiveUpdates.build(this, first, priceOf(first), extrasFor(first)))
         if (loop?.isActive != true) loop = lifecycleScope.launch { run() }
+        // Redraw straight away when Bagsy is tapped, and keep frames quick while the zipper is moving.
+        if (zipWatch?.isActive != true) zipWatch = lifecycleScope.launch {
+            launch { ZipState.ticks.collect { refreshNotifications() } }
+            while (isActive) {
+                delay(ZIP_FRAME_MS)
+                if (ZipState.active()) refreshNotifications()
+            }
+        }
         // Below Android 16 the card is custom: pulse its live dot and glow between price ticks (no network).
         if (Build.VERSION.SDK_INT < 36 && pulseLoop?.isActive != true) pulseLoop = lifecycleScope.launch {
             while (isActive) {
@@ -62,6 +71,7 @@ class BagTrackerService : LifecycleService() {
                 val pm = getSystemService(android.os.PowerManager::class.java)
                 if (pm != null && !pm.isInteractive) continue
                 phase++
+                if (ZipState.active()) continue // the zipper loop is drawing; stay under the update limit
                 refreshNotifications()
             }
         }
@@ -76,7 +86,30 @@ class BagTrackerService : LifecycleService() {
         phase = phase,
         burstAge = burstAt[bag.id]?.let { phase - it }?.takeIf { it in 0..5 } ?: -1,
         reduceMotion = reduceMotion(),
+        zip = ZipState.frame(bag.id),
     )
+
+    private val securing = mutableSetOf<String>()
+
+    /** End of the zip animation: close the paper bag at a fresh price and show the result. */
+    private fun secure(bag: Bag) {
+        if (!securing.add(bag.id)) return
+        lifecycleScope.launch {
+            try {
+                val fresh = runCatching { app.proxy.prices(listOf(bag.mint))[bag.mint]?.priceUsd }.getOrNull()
+                val exit = fresh ?: priceOf(bag)
+                BagActions.close(this@BagTrackerService, bag.id, exit, com.castlemints.livebags.data.CloseReason.MANUAL)
+                LiveUpdates.postSecured(this@BagTrackerService, bag, exit)
+                com.castlemints.livebags.haptics.Haptics.play(
+                    this@BagTrackerService,
+                    if (exit >= bag.entryPriceUsd) com.castlemints.livebags.haptics.Haptics.Cue.HIT_TP else com.castlemints.livebags.haptics.Haptics.Cue.HIT_SL,
+                )
+            } finally {
+                ZipState.clear(bag.id)
+                securing.remove(bag.id)
+            }
+        }
+    }
 
     /** Honour the system "remove animations" setting. */
     private fun reduceMotion(): Boolean = runCatching {
@@ -186,6 +219,7 @@ class BagTrackerService : LifecycleService() {
             shutdown()
             return
         }
+        pinned.filter { ZipState.frame(it.id).done && it.mode == com.castlemints.livebags.data.BagMode.PAPER }.forEach { secure(it) }
         val first = pinned.first()
         goForeground(LiveUpdates.notificationId(first.id), LiveUpdates.build(this, first, priceOf(first), extrasFor(first)))
         pinned.drop(1).forEach { LiveUpdates.post(this, it, priceOf(it), extrasFor(it)) }
@@ -228,6 +262,8 @@ class BagTrackerService : LifecycleService() {
         private const val TAG = "BagTracker"
         const val POLL_MS = 15_000L
         private const val FRAME_MS = 500L
+        /** Zipper frames: 3 per second stays under Android's 5 updates/s even with the pulse loop. */
+        private const val ZIP_FRAME_MS = 330L
         private const val HISTORY = 60
         private const val PLACEHOLDER_ID = 9_999
 

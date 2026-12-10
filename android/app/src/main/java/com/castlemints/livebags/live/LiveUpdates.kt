@@ -104,6 +104,8 @@ object LiveUpdates {
         /** Frames since a milestone (25/50/75% of the way to a target) was crossed; -1 = none. */
         val burstAge: Int = -1,
         val reduceMotion: Boolean = false,
+        /** "Secure the bag" zipper state for Bagsy. */
+        val zip: ZipState.Frame = ZipState.Frame(),
     ) {
         val pulse: Boolean get() = phase % 2 == 0
     }
@@ -235,7 +237,17 @@ object LiveUpdates {
         // Compact card: just the ticking time next to the pulsing dot; expanded card spells out LIVE.
         v.setChronometer(R.id.live_clock, base, if (layout == R.layout.notif_bag_big) "LIVE · %s" else "%s", true)
         v.setInt(R.id.live_dot, "setImageAlpha", if (extras.pulse) 255 else 70)
-        v.setImageViewResource(R.id.bagsy, NotificationArt.bagsyFor(pct))
+        // Bagsy doubles as the close button: tap to zip him halfway, tap again to zip shut and close the bag.
+        val big = layout == R.layout.notif_bag_big
+        val zf = extras.zip
+        v.setImageViewBitmap(R.id.bagsy, NotificationArt.zipBagsy(context, pct, zf.zip, zf.sparkle, ((if (big) 40 else 20) * density * 1.5f).toInt()))
+        val wallet = bag.mode != BagMode.PAPER
+        v.setOnClickPendingIntent(
+            R.id.bagsy,
+            // A notification can't sign a sale, so the second tap on a wallet bag opens the sell review.
+            if (wallet && zf.armed) openBagIntent(context, bag, sell = true) else actionIntent(context, bag, BagActionReceiver.ACTION_ZIP),
+        )
+        if (!big && (zf.armed || zf.closing)) v.setTextViewText(R.id.symbol, if (zf.closing) "Securing…" else "Tap again")
         if (layout == R.layout.notif_bag_big) {
             v.setTextViewText(R.id.pnl_usd, Fmt.signedUsd(pnl))
             v.setTextColor(R.id.pnl_usd, col)
@@ -255,6 +267,9 @@ object LiveUpdates {
             v.setTextViewText(
                 R.id.progress_text,
                 when {
+                    zf.closing -> "🤐 Securing the bag…"
+                    zf.armed && wallet -> "🤐 Tap Bagsy again to sell this bag"
+                    zf.armed -> "🤐 Tap Bagsy again to secure the bag"
                     gaining && share >= 80 -> "✨ Almost there · $share% of the way to take-profit"
                     !gaining && share >= 80 -> "⚠ Close to stop-loss · $share% of the way"
                     extras.burstAge in 0..5 -> "🎉 $share% of the way to ${if (gaining) "take-profit" else "stop-loss"}"
@@ -262,7 +277,7 @@ object LiveUpdates {
                     else -> "▼ $share% of the way to stop-loss"
                 },
             )
-            v.setTextColor(R.id.progress_text, if (gaining) GREEN else RED)
+            v.setTextColor(R.id.progress_text, if (zf.armed || zf.closing) 0xFFE9D5FF.toInt() else if (gaining) GREEN else RED)
             v.setTextViewText(R.id.sl, "🛡 SL ${Fmt.usd(BagMath.stopLossPrice(bag.entryPriceUsd, bag.stopLossPct))}")
             v.setTextViewText(R.id.tp, "TP ${Fmt.usd(BagMath.takeProfitPrice(bag.entryPriceUsd, bag.takeProfitPct))} 🏁")
         } else {
@@ -292,6 +307,28 @@ object LiveUpdates {
             .setContentText(tail)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setAutoCancel(true)
+            .setContentIntent(openBagIntent(context, bag))
+            .build()
+        try {
+            NotificationManagerCompat.from(context).notify(alertId(bag.id), n)
+        } catch (_: SecurityException) {
+        }
+    }
+
+    /** Result card after the bag is zipped shut from the notification. */
+    fun postSecured(context: Context, bag: Bag, price: Double) {
+        if (!canNotify(context)) return
+        val pct = BagMath.pnlPct(bag.entryPriceUsd, price)
+        val pnl = BagMath.pnlUsd(bag.entryPriceUsd, price, bag.amountTokens)
+        val title = if (pnl >= 0) "Bag secured · ${bag.symbol} ${BagMath.signedPct(pct)} · ${Fmt.signedUsd(pnl)}"
+        else "Bag closed · ${bag.symbol} ${BagMath.signedPct(pct)} · ${Fmt.signedUsd(pnl)}"
+        val n = NotificationCompat.Builder(context, CHANNEL_ALERTS)
+            .setSmallIcon(R.drawable.ic_stat_bag)
+            .setLargeIcon(NotificationArt.zipBagsy(context, pct, 1f, true, (48 * context.resources.displayMetrics.density).toInt()))
+            .setContentTitle(title)
+            .setContentText("Paper bag closed at ${Fmt.usd(price)}. Tap to see it.")
+            .setColor(if (pnl >= 0) GREEN else RED)
             .setAutoCancel(true)
             .setContentIntent(openBagIntent(context, bag))
             .build()

@@ -113,6 +113,15 @@ class MainActivity : ComponentActivity() {
                     setImageBitmap(NotificationArt.targetBar(1.0, mult, 5.0, 5.0, w, h, mo.copy(rider = rider)))
                 })
             }
+            col.addView(android.widget.TextView(this).apply { text = "Secure the bag: open · armed · zipping · secured"; setTextColor(0xFFCBD5E1.toInt()); setPadding(0, (14 * d).toInt(), 0, (6 * d).toInt()) })
+            val row = android.widget.LinearLayout(this)
+            listOf(0f to false, 0.5f to false, 0.8f to false, 1f to true).forEach { (z, sp) ->
+                row.addView(android.widget.ImageView(this).apply {
+                    setImageBitmap(NotificationArt.zipBagsy(this@MainActivity, 2.0, z, sp, (64 * d).toInt()))
+                    setPadding(0, 0, (14 * d).toInt(), 0)
+                })
+            }
+            col.addView(row)
             setContentView(col)
             return
         }

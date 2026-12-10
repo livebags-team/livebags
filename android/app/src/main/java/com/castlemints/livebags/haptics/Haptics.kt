@@ -104,6 +104,21 @@ object Haptics {
         vibrate(context, v, composed(v, cue) ?: waveform(cue))
     }
 
+    /** Zipper feel for "secure the bag": a few quick ticks; more of them when it zips shut. Always on: it answers a tap. */
+    fun zipTick(context: Context, closing: Boolean) {
+        val v = vibrator(context) ?: return
+        if (!v.hasVibrator()) return
+        val n = if (closing) 5 else 2
+        val effect = if (supports(v, VibrationEffect.Composition.PRIMITIVE_TICK)) {
+            VibrationEffect.startComposition().apply {
+                repeat(n) { i -> addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, 0.6f + 0.08f * i, if (i == 0) 0 else 45) }
+            }.compose()
+        } else {
+            VibrationEffect.createWaveform(LongArray(n * 2) { if (it % 2 == 0) 45L else 12L }, IntArray(n * 2) { if (it % 2 == 0) 0 else 120 }, -1)
+        }
+        vibrate(context, v, effect)
+    }
+
     /** "Feel my bags": taps out the PnL of the lead bag. */
     fun readout(context: Context, pnlPct: Double) {
         val v = vibrator(context) ?: return

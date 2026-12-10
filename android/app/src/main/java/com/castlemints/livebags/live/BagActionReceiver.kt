@@ -13,6 +13,12 @@ class BagActionReceiver : BroadcastReceiver() {
         val bagId = intent.getStringExtra(EXTRA_BAG_ID) ?: return
         when (intent.action) {
             ACTION_UNPIN -> BagActions.setPinned(context, bagId, false)
+            ACTION_ZIP -> {
+                // First tap arms (half zip), second tap zips shut; the tracker animates and closes the bag.
+                val closing = ZipState.tap(bagId)
+                com.castlemints.livebags.haptics.Haptics.zipTick(context, closing)
+                BagTrackerService.sync(context)
+            }
             ACTION_CLOSE -> {
                 val pending = goAsync()
                 val app = context.app
@@ -32,6 +38,7 @@ class BagActionReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_CLOSE = "com.castlemints.livebags.CLOSE_BAG"
         const val ACTION_UNPIN = "com.castlemints.livebags.UNPIN_BAG"
+        const val ACTION_ZIP = "com.castlemints.livebags.ZIP_BAG"
         const val EXTRA_BAG_ID = "bag_id"
     }
 }

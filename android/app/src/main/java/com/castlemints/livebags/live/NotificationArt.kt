@@ -279,6 +279,65 @@ object NotificationArt {
         }
     }
 
+    /**
+     * Bagsy with a zipper across his top. [zip] 0 = wide open with coins peeking out, 0.5 = half zipped,
+     * 1 = zipped shut (coins inside). [sparkle] adds the "bag secured" twinkle and a wink.
+     */
+    fun zipBagsy(context: android.content.Context, pnlPct: Double, zip: Float, sparkle: Boolean, sizePx: Int): Bitmap {
+        val d = androidx.core.content.ContextCompat.getDrawable(context, bagsyFor(pnlPct))!!
+        val w = sizePx
+        val h = (sizePx * 62f / 56f).toInt()
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        d.setBounds(0, 0, w, h); d.draw(c)
+        val s = w / 56f // artwork units → pixels
+        val l = 10.5f * s; val r = 45.5f * s; val y = 22.5f * s
+        val gold = 0xFFFACC15.toInt(); val goldDark = 0xFFCA8A04.toInt()
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        // Coins peek out of the open part of the bag; they sink as the zipper closes.
+        if (zip < 0.99f) {
+            val sink = zip * 6f * s
+            val coins = floatArrayOf(0.62f, 0.78f, 0.9f)
+            coins.forEachIndexed { i, f ->
+                val cx = l + (r - l) * f
+                if (cx < l + (r - l) * zip + 3 * s) return@forEachIndexed // already zipped over
+                val cy = y - (2.6f + (i % 2) * 1.6f) * s + sink
+                p.color = goldDark; c.drawCircle(cx, cy + 0.5f * s, 3.6f * s, p)
+                p.color = gold; c.drawCircle(cx, cy, 3.4f * s, p)
+                p.color = Color.argb(160, 255, 255, 255); c.drawCircle(cx - 1.1f * s, cy - 1.1f * s, 1f * s, p)
+            }
+        }
+        // The open mouth: a dark slot across the top of the bag.
+        val zx = l + (r - l) * zip
+        if (zip < 0.99f) {
+            p.color = 0xFF2A1450.toInt()
+            c.drawRoundRect(RectF(zx, y - 1.8f * s, r, y + 1.8f * s), 1.8f * s, 1.8f * s, p)
+        }
+        // Zipper teeth from the left edge to the slider.
+        if (zip > 0.01f) {
+            p.color = 0xFFE9D5FF.toInt()
+            c.drawRoundRect(RectF(l, y - 1.2f * s, zx, y + 1.2f * s), 1.2f * s, 1.2f * s, p)
+            p.color = 0xFF6D28D9.toInt(); p.strokeWidth = 0.7f * s
+            var tx = l + 1.5f * s
+            while (tx < zx - 1f * s) { c.drawLine(tx, y - 1.2f * s, tx, y + 1.2f * s, p); tx += 2.2f * s }
+        }
+        // Slider with a pull tab hanging off it.
+        p.color = 0xFFD1D5DB.toInt()
+        c.drawRoundRect(RectF(zx - 2.4f * s, y - 2.4f * s, zx + 2.4f * s, y + 2.4f * s), 1f * s, 1f * s, p)
+        p.color = 0xFF9CA3AF.toInt()
+        c.drawRoundRect(RectF(zx - 1.1f * s, y + 2f * s, zx + 1.1f * s, y + 7f * s), 1f * s, 1f * s, p)
+        if (sparkle) {
+            // Wink: cover the right eye and draw a happy closed-eye arc.
+            p.color = 0xFF9945FF.toInt(); c.drawCircle(37f * s, 32f * s, 4.6f * s, p)
+            p.color = Color.WHITE; p.style = Paint.Style.STROKE; p.strokeWidth = 1.6f * s; p.strokeCap = Paint.Cap.ROUND
+            c.drawArc(RectF(33.5f * s, 29.5f * s, 40.5f * s, 34.5f * s), 200f, 140f, false, p)
+            p.style = Paint.Style.FILL
+            sparkle(c, 50f * s, 12f * s, 5f * s, gold)
+            sparkle(c, 6f * s, 16f * s, 3.4f * s, Color.WHITE)
+        }
+        return bmp
+    }
+
     /** Bagsy's mood follows the bag. */
     fun bagsyFor(pnlPct: Double): Int = when {
         pnlPct >= 5.0 -> com.castlemints.livebags.R.drawable.ic_bagsy_hype
