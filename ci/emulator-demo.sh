@@ -18,9 +18,6 @@ adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
 adb shell input keyevent 82 || true
 
-# Enable the swipe keyguard so the lock-screen shot is a real lock screen.
-adb shell locksettings set-disabled false || true
-
 adb install -r -g "$APK"
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 
@@ -42,7 +39,8 @@ sleep 3
 shot 04-notification-shade
 adb shell cmd statusbar collapse
 
-# Lock screen: sleep then wake without unlocking.
+# Lock screen: enable the swipe keyguard, then sleep and wake without unlocking.
+adb shell locksettings set-disabled false || true
 adb shell input keyevent KEYCODE_SLEEP
 sleep 3
 adb shell input keyevent KEYCODE_WAKEUP
