@@ -297,35 +297,35 @@ object NotificationArt {
         // Coins peek out of the open part of the bag; they sink as the zipper closes.
         if (zip < 0.99f) {
             val sink = zip * 6f * s
-            val coins = floatArrayOf(0.62f, 0.78f, 0.9f)
+            val coins = floatArrayOf(0.42f, 0.62f, 0.82f)
             coins.forEachIndexed { i, f ->
                 val cx = l + (r - l) * f
                 if (cx < l + (r - l) * zip + 3 * s) return@forEachIndexed // already zipped over
-                val cy = y - (2.6f + (i % 2) * 1.6f) * s + sink
-                p.color = goldDark; c.drawCircle(cx, cy + 0.5f * s, 3.6f * s, p)
-                p.color = gold; c.drawCircle(cx, cy, 3.4f * s, p)
-                p.color = Color.argb(160, 255, 255, 255); c.drawCircle(cx - 1.1f * s, cy - 1.1f * s, 1f * s, p)
+                val cy = y - (4.2f + (i % 2) * 2f) * s + sink
+                p.color = goldDark; c.drawCircle(cx, cy + 0.7f * s, 4.9f * s, p)
+                p.color = gold; c.drawCircle(cx, cy, 4.6f * s, p)
+                p.color = Color.argb(160, 255, 255, 255); c.drawCircle(cx - 1.5f * s, cy - 1.5f * s, 1.3f * s, p)
             }
         }
         // The open mouth: a dark slot across the top of the bag.
         val zx = l + (r - l) * zip
         if (zip < 0.99f) {
             p.color = 0xFF2A1450.toInt()
-            c.drawRoundRect(RectF(zx, y - 1.8f * s, r, y + 1.8f * s), 1.8f * s, 1.8f * s, p)
+            c.drawRoundRect(RectF(zx, y - 2.6f * s, r, y + 2.6f * s), 2.6f * s, 2.6f * s, p)
         }
         // Zipper teeth from the left edge to the slider.
         if (zip > 0.01f) {
             p.color = 0xFFE9D5FF.toInt()
-            c.drawRoundRect(RectF(l, y - 1.2f * s, zx, y + 1.2f * s), 1.2f * s, 1.2f * s, p)
-            p.color = 0xFF6D28D9.toInt(); p.strokeWidth = 0.7f * s
+            c.drawRoundRect(RectF(l, y - 1.8f * s, zx, y + 1.8f * s), 1.8f * s, 1.8f * s, p)
+            p.color = 0xFF6D28D9.toInt(); p.strokeWidth = 0.9f * s
             var tx = l + 1.5f * s
-            while (tx < zx - 1f * s) { c.drawLine(tx, y - 1.2f * s, tx, y + 1.2f * s, p); tx += 2.2f * s }
+            while (tx < zx - 1f * s) { c.drawLine(tx, y - 1.8f * s, tx, y + 1.8f * s, p); tx += 2.4f * s }
         }
         // Slider with a pull tab hanging off it.
         p.color = 0xFFD1D5DB.toInt()
-        c.drawRoundRect(RectF(zx - 2.4f * s, y - 2.4f * s, zx + 2.4f * s, y + 2.4f * s), 1f * s, 1f * s, p)
+        c.drawRoundRect(RectF(zx - 3.2f * s, y - 3.2f * s, zx + 3.2f * s, y + 3.2f * s), 1.3f * s, 1.3f * s, p)
         p.color = 0xFF9CA3AF.toInt()
-        c.drawRoundRect(RectF(zx - 1.1f * s, y + 2f * s, zx + 1.1f * s, y + 7f * s), 1f * s, 1f * s, p)
+        c.drawRoundRect(RectF(zx - 1.5f * s, y + 2.8f * s, zx + 1.5f * s, y + 9f * s), 1.3f * s, 1.3f * s, p)
         if (sparkle) {
             // Wink: cover the right eye and draw a happy closed-eye arc.
             p.color = 0xFF9945FF.toInt(); c.drawCircle(37f * s, 32f * s, 4.6f * s, p)

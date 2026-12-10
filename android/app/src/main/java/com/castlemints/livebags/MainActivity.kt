@@ -85,6 +85,15 @@ class MainActivity : ComponentActivity() {
             startActivity(Intent(this, DeskActivity::class.java))
             return
         }
+        if (BuildConfig.DEBUG && data.scheme == "livebags" && data.host == "debug" && data.path == "/zip") {
+            // Same as tapping Bagsy on the first pinned bag's Live Update (used by the CI demo).
+            app.store.pinnedOpen().firstOrNull()?.let {
+                val closing = com.castlemints.livebags.live.ZipState.tap(it.id)
+                com.castlemints.livebags.haptics.Haptics.zipTick(this, closing)
+            }
+            finish()
+            return
+        }
         if (BuildConfig.DEBUG && data.scheme == "livebags" && data.host == "debug" && data.path == "/motion") {
             // Contact sheet of the progress bar in set states, so CI can show motion that a flat market hides.
             val d = resources.displayMetrics.density

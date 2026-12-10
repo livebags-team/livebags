@@ -73,6 +73,24 @@ adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/motion"
 sleep 4
 shot 10-motion-states
 
+# Secure the bag: tap Bagsy twice (via the debug link) and watch the zipper close the bag.
+adb shell input keyevent KEYCODE_HOME
+sleep 1
+adb shell am start -a android.intent.action.VIEW -d "livebags://debug/zip" $PKG
+sleep 1.2
+adb shell cmd statusbar expand-notifications
+sleep 1
+shot 11-zip-armed
+adb shell am start -a android.intent.action.VIEW -d "livebags://debug/zip" $PKG
+sleep 0.4
+adb shell cmd statusbar expand-notifications
+sleep 0.6
+shot 12-zip-closing
+sleep 3
+shot 13-bag-secured
+adb shell dumpsys notification --noredact | grep -iE "Bag secured|Bag closed" | head -3 > "$OUT/secured.txt" || true
+adb shell cmd statusbar collapse
+
 # Evidence for the report: is the notification promoted, and what does the chip say?
 adb shell dumpsys notification --noredact > "$OUT/dumpsys-notification.txt" 2>&1 || true
 # Pull out our app's records in full so the promoted flag / chip text are visible.
