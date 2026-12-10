@@ -226,7 +226,7 @@ object LiveUpdates {
         } else {
             v.setImageViewBitmap(
                 R.id.spark,
-                NotificationArt.sparkline(extras.history.ifEmpty { listOf(bag.entryPriceUsd, price) }, bag.entryPriceUsd, (92 * density).toInt(), (38 * density).toInt(), extras.pulse),
+                NotificationArt.sparkline(extras.history.ifEmpty { listOf(bag.entryPriceUsd, price) }, bag.entryPriceUsd, (72 * density).toInt(), (30 * density).toInt(), extras.pulse),
             )
         }
         return v
