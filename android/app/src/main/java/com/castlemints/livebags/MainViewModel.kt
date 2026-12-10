@@ -104,7 +104,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val dialogs = SeekerConnectDialogState()
     private val seekerConnect = SeekerConnect(
         SeekerConnectConfig(
-            identity = DappIdentity("LiveBags", "https://github.com/castlejnr2-droid/livebags", "favicon.ico"),
+            identity = DappIdentity("LiveBags", "https://github.com/livebags-team/livebags", "favicon.ico"),
             chain = "solana:mainnet",
         ),
         MwaSeekerLink(application),

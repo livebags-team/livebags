@@ -22,7 +22,7 @@ class UpdateChecker(private val http: OkHttpClient) {
         if (mine == "dev") return@withContext null // local builds don't nag
         runCatching {
             val req = Request.Builder()
-                .url("https://api.github.com/repos/castlejnr2-droid/livebags/releases/tags/dev-latest")
+                .url("https://api.github.com/repos/livebags-team/livebags/releases/tags/dev-latest")
                 .header("Accept", "application/vnd.github+json")
                 .build()
             http.newCall(req).execute().use { res ->
