@@ -242,7 +242,7 @@ object LiveUpdates {
         // Bagsy doubles as the close button: tap to zip him halfway, tap again to zip shut and close the bag.
         val big = layout == R.layout.notif_bag_big
         val zf = extras.zip
-        v.setImageViewBitmap(R.id.bagsy, NotificationArt.zipBagsy(context, pct, zf.zip, zf.sparkle, ((if (big) 40 else 20) * density * 1.5f).toInt()))
+        v.setImageViewBitmap(R.id.bagsy, NotificationArt.zipBagsy(context, pct, zf.zip, zf.sparkle, ((if (big) 52 else 44) * density * 1.25f).toInt()))
         val wallet = bag.mode != BagMode.PAPER
         v.setOnClickPendingIntent(
             R.id.bagsy,
@@ -290,7 +290,7 @@ object LiveUpdates {
             v.setImageViewBitmap(
                 R.id.bar,
                 NotificationArt.targetBar(
-                    bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct, (300 * density).toInt(), (16 * density).toInt(),
+                    bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct, (250 * density).toInt(), (16 * density).toInt(),
                     motion(context, extras, pct, null),
                 ),
             )
