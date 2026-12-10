@@ -145,8 +145,8 @@ object NotificationArt {
                 val gold = 0xFFFACC15.toInt()
                 for (i in 0 until 3) {
                     val on = (phase + i) % 3 == 0
-                    val sx = right - r * (0.3f + i * 0.9f); val sy = h * (if (i % 2 == 0) 0.22f else 0.78f)
-                    sparkle(c, sx, sy, h * (if (on) 0.2f else 0.11f), Color.argb(if (on) 255 else 120, 250, 204, 21))
+                    val sx = right - r * (1.6f + i * 1.3f); val sy = h * (if (i % 2 == 0) 0.2f else 0.8f)
+                    sparkle(c, sx, sy, h * (if (on) 0.24f else 0.13f), Color.argb(if (on) 255 else 120, 250, 204, 21))
                 }
                 c.drawRoundRect(RectF(right - r * 0.6f, top, right, bottom), round, round, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = gold })
             } else {
@@ -212,16 +212,16 @@ object NotificationArt {
         if (!mo.reduceMotion && mo.burstAge in 0..5) {
             val t = (mo.burstAge + 1) / 6f
             val colors = intArrayOf(0xFFFACC15.toInt(), GREEN, 0xFF9945FF.toInt(), Color.WHITE, 0xFF38BDF8.toInt(), 0xFFF472B6.toInt())
-            for (i in 0 until 10) {
-                val ang = (i / 10f) * 2 * Math.PI + i * 0.3
-                val dist = h * (0.4f + 1.4f * t)
+            for (i in 0 until 14) {
+                val ang = (i / 14f) * 2 * Math.PI + i * 0.3
+                val dist = h * (0.6f + 2.6f * t)
                 val px = x + (kotlin.math.cos(ang) * dist).toFloat()
                 val py = h / 2f + (kotlin.math.sin(ang) * dist * 0.5f).toFloat()
                 if (px < 0 || px > w) continue
                 val a = (255 * (1 - t)).toInt().coerceIn(0, 255)
                 val cc = colors[i % colors.size]
-                if (i % 2 == 0) sparkle(c, px, py, h * 0.16f * (1 - t * 0.5f), Color.argb(a, Color.red(cc), Color.green(cc), Color.blue(cc)))
-                else c.drawCircle(px, py, h * 0.07f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(a, Color.red(cc), Color.green(cc), Color.blue(cc)) })
+                if (i % 2 == 0) sparkle(c, px, py, h * 0.26f * (1 - t * 0.4f), Color.argb(a, Color.red(cc), Color.green(cc), Color.blue(cc)))
+                else c.drawCircle(px, py, h * 0.1f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(a, Color.red(cc), Color.green(cc), Color.blue(cc)) })
             }
         }
         return bmp
