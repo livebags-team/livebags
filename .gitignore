@@ -21,3 +21,6 @@ captures/
 
 # OS
 .DS_Store
+
+# Shared debug-signing key (public, not a secret) so dev builds update over each other
+!android/app/debug.keystore
