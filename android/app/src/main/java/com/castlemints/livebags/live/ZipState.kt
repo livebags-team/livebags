@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap
  * [ARM_MS] to zip him shut and close the bag. Lives in memory; the tracker service renders the frames.
  */
 object ZipState {
-    const val ARM_MS = 4_000L
+    const val ARM_MS = 6_000L
     /** Zipper run from half to shut; the bag closes at [CLOSE_MS]. */
     const val ZIP_MS = 900L
     const val CLOSE_MS = 1_400L

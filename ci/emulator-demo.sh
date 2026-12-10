@@ -78,9 +78,9 @@ shot 10-motion-states
 adb shell input keyevent KEYCODE_HOME
 sleep 1
 adb shell am start -a android.intent.action.VIEW -d "livebags://debug/zip" $PKG
-sleep 1.2
+sleep 0.8
 adb shell cmd statusbar expand-notifications
-sleep 1
+sleep 0.8
 shot 11-zip-armed
 adb shell am start -a android.intent.action.VIEW -d "livebags://debug/zip" $PKG
 sleep 0.4
