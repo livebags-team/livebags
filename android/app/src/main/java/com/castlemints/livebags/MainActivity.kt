@@ -1,5 +1,7 @@
 package com.castlemints.livebags
 
+import com.castlemints.livebags.live.NotificationArt
+
 import android.Manifest
 import android.content.Intent
 import android.os.Build
@@ -81,6 +83,35 @@ class MainActivity : ComponentActivity() {
         val data = intent.data ?: return
         if (BuildConfig.DEBUG && data.scheme == "livebags" && data.host == "debug" && data.path == "/desk") {
             startActivity(Intent(this, DeskActivity::class.java))
+            return
+        }
+        if (BuildConfig.DEBUG && data.scheme == "livebags" && data.host == "debug" && data.path == "/motion") {
+            // Contact sheet of the progress bar in set states, so CI can show motion that a flat market hides.
+            val d = resources.displayMetrics.density
+            val w = (320 * d).toInt(); val h = (30 * d).toInt()
+            val states = listOf(
+                Triple("Rising, calm", 1.01, NotificationArt.Motion(frame = 0, trend = 1, energy = 0.2f)),
+                Triple("Rising fast", 1.025, NotificationArt.Motion(frame = 3, trend = 1, energy = 1f)),
+                Triple("Milestone burst", 1.0255, NotificationArt.Motion(frame = 5, trend = 1, energy = 0.6f, burstAge = 1)),
+                Triple("Burst, later frame", 1.0255, NotificationArt.Motion(frame = 8, trend = 1, energy = 0.6f, burstAge = 3)),
+                Triple("Almost at take-profit", 1.045, NotificationArt.Motion(frame = 2, trend = 1, energy = 0.5f)),
+                Triple("Falling", 0.985, NotificationArt.Motion(frame = 1, trend = -1, energy = 0.4f)),
+                Triple("Close to stop-loss", 0.956, NotificationArt.Motion(frame = 2, trend = -1, energy = 0.7f)),
+                Triple("Remove animations on", 1.025, NotificationArt.Motion(frame = 3, trend = 1, energy = 1f, reduceMotion = true)),
+            )
+            val col = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                setBackgroundColor(0xFF120B22.toInt()); setPadding((16 * d).toInt(), (40 * d).toInt(), (16 * d).toInt(), 0)
+            }
+            states.forEach { (label, mult, mo) ->
+                val pct = (mult - 1) * 100
+                col.addView(android.widget.TextView(this).apply { text = label; setTextColor(0xFFCBD5E1.toInt()); setPadding(0, (10 * d).toInt(), 0, (4 * d).toInt()) })
+                val rider = if (mo.burstAge >= 0 || label.startsWith("Almost") || label.startsWith("Close")) NotificationArt.rider(this, pct, h) else null
+                col.addView(android.widget.ImageView(this).apply {
+                    setImageBitmap(NotificationArt.targetBar(1.0, mult, 5.0, 5.0, w, h, mo.copy(rider = rider)))
+                })
+            }
+            setContentView(col)
             return
         }
         if (BuildConfig.DEBUG && data.scheme == "livebags" && data.host == "debug" && data.path == "/discover") {

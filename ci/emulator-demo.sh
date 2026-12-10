@@ -69,6 +69,9 @@ shot 08-token
 adb shell input swipe 540 1800 540 700 300
 sleep 2
 shot 09-open-bag-card
+adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/motion" $PKG
+sleep 4
+shot 10-motion-states
 
 # Evidence for the report: is the notification promoted, and what does the chip say?
 adb shell dumpsys notification --noredact > "$OUT/dumpsys-notification.txt" 2>&1 || true
