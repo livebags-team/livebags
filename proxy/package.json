@@ -1,0 +1,25 @@
+{
+  "name": "livebags-proxy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LiveBags proxy: holds the CoinGecko API key server-side and exposes a small allowlist of normalized endpoints to the Android app.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.19",
+    "hono": "^4.13.24"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

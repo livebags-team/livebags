@@ -1,0 +1,66 @@
+package com.castlemints.livebags
+
+import com.castlemints.livebags.data.BagMath
+import com.castlemints.livebags.data.Fmt
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class BagMathTest {
+    private val eps = 1e-9
+
+    @Test fun pnlMath() {
+        assertEquals(10.0, BagMath.pnlPct(2.0, 2.2), 1e-6)
+        assertEquals(-50.0, BagMath.pnlPct(2.0, 1.0), eps)
+        assertEquals(0.0, BagMath.pnlPct(0.0, 1.0), eps)
+        assertEquals(20.0, BagMath.pnlUsd(1.0, 1.2, 100.0), 1e-6)
+    }
+
+    @Test fun targets() {
+        assertEquals(1.1, BagMath.takeProfitPrice(1.0, 10.0), 1e-12)
+        assertEquals(0.95, BagMath.stopLossPrice(1.0, 5.0), 1e-12)
+        assertEquals(BagMath.Outcome.NONE, BagMath.outcome(1.0, 1.05, 10.0, 10.0))
+        assertEquals(BagMath.Outcome.TAKE_PROFIT, BagMath.outcome(1.0, 1.1, 10.0, 10.0))
+        assertEquals(BagMath.Outcome.STOP_LOSS, BagMath.outcome(1.0, 0.89, 10.0, 10.0))
+    }
+
+    @Test fun progressSymmetricTargetsPutEntryInTheMiddle() {
+        val m = BagMath.progressModel(entry = 1.0, current = 1.0, tpPct = 10.0, slPct = 10.0)
+        assertEquals(500, m.entryPosition)
+        assertEquals(500, m.progress)
+        assertEquals(BagMath.PROGRESS_MAX, m.lossLength + m.gainLength)
+    }
+
+    @Test fun progressAsymmetricTargets() {
+        // SL -5% at 0.95, TP +15% at 1.15: entry sits a quarter of the way along.
+        val m = BagMath.progressModel(entry = 1.0, current = 1.10, tpPct = 15.0, slPct = 5.0)
+        assertEquals(250, m.entryPosition)
+        assertEquals(750, m.progress)
+    }
+
+    @Test fun progressClampsBeyondTargets() {
+        assertEquals(BagMath.PROGRESS_MAX, BagMath.progressModel(1.0, 5.0, 10.0, 10.0).progress)
+        assertEquals(0, BagMath.progressModel(1.0, 0.0001, 10.0, 10.0).progress)
+    }
+
+    @Test fun progressWorksForTinyLongTailPrices() {
+        val m = BagMath.progressModel(entry = 0.0000231, current = 0.0000231 * 1.05, tpPct = 10.0, slPct = 10.0)
+        assertEquals(750, m.progress)
+    }
+
+    @Test fun chipTextStaysShort() {
+        assertEquals("+4.2%", BagMath.chipText(4.24))
+        assertEquals("−12.5%", BagMath.chipText(-12.5))
+        assertEquals("+250%", BagMath.chipText(250.0))
+        assertEquals("+3k%", BagMath.chipText(3400.0))
+        listOf(-99.99, 0.0, 9.99, 99.9, 999.0, 12345.0).forEach { assert(BagMath.chipText(it).length <= 7) }
+    }
+
+    @Test fun usdFormatting() {
+        assertEquals("$0.00002312", Fmt.usd(0.000023123))
+        assertEquals("$1.50", Fmt.usd(1.5))
+        assertEquals("$12,345", Fmt.usd(12345.4))
+        assertEquals("$2.50M", Fmt.usd(2_500_000.0))
+        assertEquals("−$3.00", Fmt.usd(-3.0))
+        assertEquals("—", Fmt.usd(null))
+    }
+}

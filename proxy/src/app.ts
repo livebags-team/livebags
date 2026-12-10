@@ -1,0 +1,179 @@
+import { Hono } from "hono";
+import type { Context } from "hono";
+import {
+  ATTRIBUTION,
+  NETWORK,
+  normalizeHoldings,
+  normalizeOhlcv,
+  normalizePnl,
+  normalizePrices,
+  normalizeSearch,
+  normalizeToken,
+} from "./normalize.ts";
+
+export interface ProxyConfig {
+  apiKey: string;
+  plan: "pro" | "demo";
+  fetchImpl?: typeof fetch;
+  /** Requests per minute per client IP. */
+  rateLimitPerMinute?: number;
+}
+
+export class UpstreamError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
+const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+const isAddress = (s: string) => BASE58.test(s);
+
+/** Tiny TTL cache so many phones polling the same token cost one upstream call. */
+class TtlCache {
+  private store = new Map<string, { at: number; value: unknown }>();
+  constructor(private maxEntries = 2000) {}
+  get<T>(key: string, ttlMs: number): T | undefined {
+    const hit = this.store.get(key);
+    if (!hit) return undefined;
+    if (Date.now() - hit.at > ttlMs) {
+      this.store.delete(key);
+      return undefined;
+    }
+    return hit.value as T;
+  }
+  set(key: string, value: unknown) {
+    if (this.store.size >= this.maxEntries) {
+      const oldest = this.store.keys().next().value;
+      if (oldest !== undefined) this.store.delete(oldest);
+    }
+    this.store.set(key, { at: Date.now(), value });
+  }
+}
+
+export function createApp(config: ProxyConfig) {
+  const app = new Hono();
+  const cache = new TtlCache();
+  const doFetch = config.fetchImpl ?? fetch;
+  const base = config.plan === "demo" ? "https://api.coingecko.com/api/v3" : "https://pro-api.coingecko.com/api/v3";
+  const keyHeader = config.plan === "demo" ? "x-cg-demo-api-key" : "x-cg-pro-api-key";
+  const limit = config.rateLimitPerMinute ?? 120;
+  const hits = new Map<string, { windowStart: number; count: number }>();
+
+  async function upstream(path: string, ttlMs: number): Promise<any> {
+    const cached = cache.get<any>(path, ttlMs);
+    if (cached !== undefined) return cached;
+    if (!config.apiKey) throw new UpstreamError(503, "Proxy has no CoinGecko API key configured");
+    const res = await doFetch(base + path, {
+      headers: { accept: "application/json", [keyHeader]: config.apiKey },
+    });
+    if (!res.ok) {
+      // Never echo upstream bodies or URLs: they can carry the key or plan details.
+      const status = res.status === 401 || res.status === 403 ? 402 : res.status === 429 ? 429 : 502;
+      const reason =
+        status === 402 ? "This CoinGecko plan does not allow this endpoint"
+        : status === 429 ? "CoinGecko rate limit reached, try again shortly"
+        : `CoinGecko returned ${res.status}`;
+      throw new UpstreamError(status, reason);
+    }
+    const json = await res.json();
+    cache.set(path, json);
+    return json;
+  }
+
+  const ok = (c: Context, body: Record<string, unknown>) =>
+    c.json({ ...body, attribution: ATTRIBUTION, asOf: new Date().toISOString() });
+
+  app.use("*", async (c, next) => {
+    if (c.req.path === "/health") return next();
+    const ip =
+      c.req.header("cf-connecting-ip") ??
+      c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ??
+      "local";
+    const now = Date.now();
+    const h = hits.get(ip);
+    if (!h || now - h.windowStart > 60_000) hits.set(ip, { windowStart: now, count: 1 });
+    else if (++h.count > limit) return c.json({ error: "Too many requests" }, 429);
+    await next();
+  });
+
+  app.onError((err, c) => {
+    if (err instanceof UpstreamError) return c.json({ error: err.message }, err.status as any);
+    console.error("proxy error:", err instanceof Error ? err.message : "unknown");
+    return c.json({ error: "Internal error" }, 500);
+  });
+
+  app.get("/health", (c) => c.json({ ok: true, plan: config.plan, keyConfigured: Boolean(config.apiKey) }));
+
+  app.get("/v1/prices", async (c) => {
+    const addresses = [...new Set((c.req.query("addresses") ?? "").split(",").map((s) => s.trim()).filter(Boolean))];
+    if (addresses.length === 0 || addresses.length > 30 || !addresses.every(isAddress)) {
+      return c.json({ error: "Pass 1-30 Solana token addresses as ?addresses=a,b" }, 400);
+    }
+    const sorted = [...addresses].sort();
+    const raw = await upstream(
+      `/onchain/simple/networks/${NETWORK}/token_price/${sorted.join(",")}` +
+        `?include_24hr_price_change=true&include_total_reserve_in_usd=true&include_inactive_source=true`,
+      8_000,
+    );
+    return ok(c, { prices: normalizePrices(raw, addresses) });
+  });
+
+  app.get("/v1/token/:address", async (c) => {
+    const address = c.req.param("address");
+    if (!isAddress(address)) return c.json({ error: "Invalid token address" }, 400);
+    const [tokenRaw, infoRaw] = await Promise.all([
+      upstream(`/onchain/networks/${NETWORK}/tokens/${address}?include=top_pools`, 30_000),
+      upstream(`/onchain/networks/${NETWORK}/tokens/${address}/info`, 10 * 60_000).catch(() => null),
+    ]);
+    return ok(c, { token: normalizeToken(address, tokenRaw, infoRaw) });
+  });
+
+  app.get("/v1/ohlcv/:pool", async (c) => {
+    const pool = c.req.param("pool");
+    if (!isAddress(pool)) return c.json({ error: "Invalid pool address" }, 400);
+    const timeframe = c.req.query("timeframe") ?? "minute";
+    const allowed: Record<string, number[]> = { minute: [1, 5, 15], hour: [1, 4, 12], day: [1] };
+    const aggregate = Number(c.req.query("aggregate") ?? (timeframe === "minute" ? 5 : 1));
+    if (!allowed[timeframe]?.includes(aggregate)) return c.json({ error: "Unsupported timeframe/aggregate" }, 400);
+    const limit = Math.min(Math.max(Number(c.req.query("limit") ?? 96) || 96, 10), 300);
+    const token = c.req.query("token");
+    const tokenParam = token && isAddress(token) ? `&token=${token}` : "";
+    const raw = await upstream(
+      `/onchain/networks/${NETWORK}/pools/${pool}/ohlcv/${timeframe}?aggregate=${aggregate}&limit=${limit}&currency=usd${tokenParam}`,
+      timeframe === "minute" ? 60_000 : 10 * 60_000,
+    );
+    return ok(c, { candles: normalizeOhlcv(raw) });
+  });
+
+  app.get("/v1/search", async (c) => {
+    const q = (c.req.query("q") ?? "").trim();
+    if (q.length < 2 || q.length > 64) return c.json({ error: "Query must be 2-64 characters" }, 400);
+    const raw = await upstream(
+      `/onchain/search/pools?query=${encodeURIComponent(q)}&network=${NETWORK}&include=base_token,quote_token`,
+      60_000,
+    );
+    return ok(c, { results: normalizeSearch(raw).slice(0, 20) });
+  });
+
+  app.get("/v1/wallet/:address/holdings", async (c) => {
+    const address = c.req.param("address");
+    if (!isAddress(address)) return c.json({ error: "Invalid wallet address" }, 400);
+    const raw = await upstream(`/onchain/wallets/${address}/balances?networks=${NETWORK}&per_page=50`, 30_000);
+    return ok(c, normalizeHoldings(raw));
+  });
+
+  app.get("/v1/wallet/:address/pnl", async (c) => {
+    const address = c.req.param("address");
+    if (!isAddress(address)) return c.json({ error: "Invalid wallet address" }, 400);
+    const raw = await upstream(`/onchain/wallets/${address}/pnl?networks=${NETWORK}&per_page=100`, 60_000);
+    return ok(c, { tokens: normalizePnl(raw) });
+  });
+
+  app.notFound((c) => c.json({ error: "Not found" }, 404));
+  return app;
+}
+
+export function configFromEnv(env: Record<string, string | undefined>): ProxyConfig {
+  const plan = env.COINGECKO_PLAN === "demo" ? "demo" : "pro";
+  return { apiKey: env.COINGECKO_API_KEY ?? "", plan };
+}

@@ -1,0 +1,164 @@
+package com.castlemints.livebags
+
+import android.Manifest
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.castlemints.livebags.live.BagTrackerService
+import com.castlemints.livebags.live.LiveUpdates
+import com.castlemints.livebags.ui.BagDetailScreen
+import com.castlemints.livebags.ui.HomeScreen
+import com.castlemints.livebags.ui.ImportScreen
+import com.castlemints.livebags.ui.LiveStatus
+import com.castlemints.livebags.ui.SearchScreen
+import com.castlemints.livebags.ui.TokenScreen
+import com.castlemints.livebags.ui.theme.LB
+import com.castlemints.livebags.ui.theme.LiveBagsTheme
+import com.solanamobile.seekerconnect.compose.SeekerConnectDialogs
+
+class MainActivity : ComponentActivity() {
+    private val vm: MainViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        handleIntent(intent)
+        // Resume Live Updates after a process restart.
+        BagTrackerService.sync(this)
+
+        setContent {
+            LiveBagsTheme {
+                Scaffold(modifier = Modifier.fillMaxSize(), containerColor = LB.Bg) { padding ->
+                    App(Modifier.padding(padding))
+                }
+                SeekerConnectDialogs(vm.dialogs)
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(intent: Intent?) {
+        intent ?: return
+        if (intent.action == ACTION_OPEN_BAG) {
+            intent.getStringExtra(EXTRA_BAG_ID)?.let { vm.home(); vm.navigate(Screen.BagDetail(it)) }
+            return
+        }
+        val data = intent.data ?: return
+        if (BuildConfig.DEBUG && data.scheme == "livebags" && data.host == "debug" && data.path == "/open") {
+            val mint = data.getQueryParameter("mint") ?: return
+            vm.debugOpen(
+                mint = mint,
+                sizeUsd = data.getQueryParameter("size")?.toDoubleOrNull() ?: 100.0,
+                tpPct = data.getQueryParameter("tp")?.toDoubleOrNull() ?: 5.0,
+                slPct = data.getQueryParameter("sl")?.toDoubleOrNull() ?: 5.0,
+            )
+        }
+    }
+
+    @Composable
+    private fun App(modifier: Modifier) {
+        val stack by vm.stack.collectAsStateWithLifecycle()
+        val bags by vm.store.bags.collectAsStateWithLifecycle()
+        val quotes by vm.openQuotes.collectAsStateWithLifecycle(initialValue = emptyMap())
+        val wallet by vm.wallet.collectAsStateWithLifecycle()
+        val toast by vm.toast.collectAsStateWithLifecycle()
+
+        // Re-read notification / Live Update permissions whenever the user comes back to the app.
+        val refresh = remember { mutableIntStateOf(0) }
+        LifecycleResumeEffect(Unit) {
+            refresh.intValue++
+            onPauseOrDispose { }
+        }
+        val live = remember(refresh.intValue) {
+            LiveStatus(LiveUpdates.canNotify(this@MainActivity), LiveUpdates.canPromote(this@MainActivity))
+        }
+        val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+            refresh.intValue++
+            BagTrackerService.sync(this@MainActivity)
+        }
+        val askNotifications = {
+            if (Build.VERSION.SDK_INT >= 33) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            else startActivity(LiveUpdates.promotionSettingsIntent(this@MainActivity))
+        }
+        LaunchedEffect(Unit) {
+            if (Build.VERSION.SDK_INT >= 33 && !LiveUpdates.canNotify(this@MainActivity)) {
+                notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+        LaunchedEffect(toast) {
+            toast?.let { Toast.makeText(this@MainActivity, it, Toast.LENGTH_LONG).show(); vm.consumeToast() }
+        }
+        BackHandler(enabled = stack.size > 1) { vm.back() }
+
+        androidx.compose.foundation.layout.Box(modifier) {
+            when (val screen = stack.last()) {
+                Screen.Home -> HomeScreen(
+                    bags = bags,
+                    quotes = quotes,
+                    wallet = wallet,
+                    live = live,
+                    onConnect = { vm.connect(this@MainActivity) },
+                    onDisconnect = { vm.disconnect() },
+                    onNewPaperBag = { vm.navigate(Screen.Search) },
+                    onImport = { vm.navigate(Screen.Import) },
+                    onOpenBag = { vm.navigate(Screen.BagDetail(it.id)) },
+                    onEnableNotifications = askNotifications,
+                    onEnableLiveUpdates = { startActivity(LiveUpdates.promotionSettingsIntent(this@MainActivity)) },
+                )
+                Screen.Search -> {
+                    val s by vm.search.collectAsStateWithLifecycle()
+                    SearchScreen(s, vm::onQuery, { vm.navigate(Screen.Token(it)) }, { vm.back() })
+                }
+                is Screen.Token -> {
+                    val t by vm.token.collectAsStateWithLifecycle()
+                    TokenScreen(t, { token, size, tp, sl -> vm.openPaperBag(token, size, tp, sl) }, { vm.back() })
+                }
+                is Screen.BagDetail -> {
+                    val candles by vm.bagCandles.collectAsStateWithLifecycle()
+                    val bag = bags.firstOrNull { it.id == screen.id }
+                    BagDetailScreen(
+                        bag = bag,
+                        price = bag?.let { quotes[it.mint]?.priceUsd },
+                        candles = candles[screen.id].orEmpty(),
+                        onTogglePin = { b -> vm.togglePin(b) },
+                        onClose = { b -> vm.closeBag(b) },
+                        onDelete = { b -> vm.deleteBag(b) },
+                        onBack = { if (!vm.back()) vm.home() },
+                    )
+                }
+                Screen.Import -> {
+                    val s by vm.importState.collectAsStateWithLifecycle()
+                    ImportScreen(s, wallet, { vm.connect(this@MainActivity) }, vm::importHolding, { vm.back() })
+                }
+            }
+        }
+    }
+
+    companion object {
+        const val ACTION_OPEN_BAG = "com.castlemints.livebags.OPEN_BAG"
+        const val EXTRA_BAG_ID = "bag_id"
+    }
+}

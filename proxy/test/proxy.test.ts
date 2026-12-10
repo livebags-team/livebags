@@ -1,0 +1,130 @@
+// Synthetic CoinGecko-shaped payloads (documented field names, made-up values) — no key needed.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createApp } from "../src/app.ts";
+import { normalizeOhlcv, normalizePnl, normalizePrices, normalizeSearch, normalizeToken } from "../src/normalize.ts";
+
+const BONK = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
+const WSOL = "So11111111111111111111111111111111111111112";
+const POOL = "6oFWm7KPLfxnwMb3z5xwBoXNSPP3JJyirAPqPSiVcnsp";
+const KEY = "test-key-should-never-leak";
+
+test("normalizePrices parses string values and keeps requested addresses", () => {
+  const raw = { data: { attributes: {
+    token_prices: { [BONK]: "0.0000231", [WSOL]: "142.5" },
+    h24_price_change_percentage: { [BONK]: "-3.25" },
+    total_reserve_in_usd: { [BONK]: "1200000.5" },
+  } } };
+  const out = normalizePrices(raw, [BONK, WSOL]);
+  assert.equal(out[BONK].priceUsd, 0.0000231);
+  assert.equal(out[BONK].change24hPct, -3.25);
+  assert.equal(out[BONK].liquidityUsd, 1200000.5);
+  assert.equal(out[WSOL].priceUsd, 142.5);
+  assert.equal(out[WSOL].change24hPct, null);
+});
+
+test("normalizeToken picks the deepest pool and safety facts", () => {
+  const tokenRaw = {
+    data: { attributes: { name: "Bonk", symbol: "BONK", image_url: "https://img/bonk.png", price_usd: "0.00002", volume_usd: { h24: "5000" }, total_reserve_in_usd: "900" } },
+    included: [
+      { id: "solana_A", type: "pool", attributes: { address: "A", name: "BONK / SOL", reserve_in_usd: "100" }, relationships: { dex: { data: { id: "raydium" } } } },
+      { id: "solana_B", type: "pool", attributes: { address: "B", name: "BONK / USDC", reserve_in_usd: "800" }, relationships: { dex: { data: { id: "orca" } } } },
+    ],
+  };
+  const infoRaw = { data: { attributes: { gt_score: "88.1", mint_authority: null, freeze_authority: null, holders: { count: 900000, distribution_percentage: { top_10: "12.5" } } } } };
+  const t = normalizeToken(BONK, tokenRaw, infoRaw);
+  assert.equal(t.symbol, "BONK");
+  assert.equal(t.topPool?.address, "B");
+  assert.equal(t.topPool?.dex, "orca");
+  assert.equal(t.safety.gtScore, 88.1);
+  assert.equal(t.safety.top10Pct, 12.5);
+  assert.equal(t.safety.mintAuthority, null);
+});
+
+test("normalizeOhlcv returns oldest first and drops bad rows", () => {
+  const raw = { data: { attributes: { ohlcv_list: [[300, 3, 3, 3, 3, 1], [100, 1, 1, 1, 1, 1], ["x"], [200, 2, 2, 2, 2, null]] } } };
+  const c = normalizeOhlcv(raw);
+  assert.deepEqual(c.map((x) => x.t), [100, 200, 300]);
+  assert.equal(c[1].v, 0);
+});
+
+test("normalizeSearch flips SOL-based pools to the real token and dedupes", () => {
+  const raw = {
+    data: [
+      { id: "solana_P1", attributes: { address: "P1", name: "SOL / BONK", quote_token_price_usd: "0.00002", reserve_in_usd: "10" }, relationships: { base_token: { data: { id: `solana_${WSOL}` } }, quote_token: { data: { id: `solana_${BONK}` } } } },
+      { id: "solana_P2", attributes: { address: "P2", name: "BONK / SOL", base_token_price_usd: "0.000021", reserve_in_usd: "500" }, relationships: { base_token: { data: { id: `solana_${BONK}` } }, quote_token: { data: { id: `solana_${WSOL}` } } } },
+    ],
+    included: [{ id: `solana_${BONK}`, type: "token", attributes: { name: "Bonk", symbol: "BONK", image_url: "missing.png" } }],
+  };
+  const hits = normalizeSearch(raw);
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].address, BONK);
+  assert.equal(hits[0].poolAddress, "P2");
+  assert.equal(hits[0].imageUrl, null);
+});
+
+test("normalizePnl treats a 0.0 average buy price as unknown", () => {
+  const raw = { data: { attributes: { token_stats: [
+    { address: BONK, symbol: "BONK", average_buy_price_usd: "0.0000180", total_buy_count: 3 },
+    { address: WSOL, symbol: "SOL", average_buy_price_usd: "0.0", total_buy_count: 0 },
+  ] } } };
+  const p = normalizePnl(raw);
+  assert.equal(p[0].averageBuyPriceUsd, 0.000018);
+  assert.equal(p[1].averageBuyPriceUsd, null);
+});
+
+function fakeFetch(calls: { url: string; headers: Record<string, string> }[], status = 200) {
+  return (async (url: string | URL, init?: RequestInit) => {
+    calls.push({ url: String(url), headers: (init?.headers ?? {}) as Record<string, string> });
+    const body = { data: { attributes: { token_prices: { [BONK]: "0.00002" }, h24_price_change_percentage: { [BONK]: "1.5" } } } };
+    return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  }) as typeof fetch;
+}
+
+test("prices route sends the key upstream, caches, and never returns it", async () => {
+  const calls: { url: string; headers: Record<string, string> }[] = [];
+  const app = createApp({ apiKey: KEY, plan: "pro", fetchImpl: fakeFetch(calls) });
+  const r1 = await app.request(`/v1/prices?addresses=${BONK}`);
+  const text = await r1.text();
+  assert.equal(r1.status, 200);
+  assert.ok(!text.includes(KEY));
+  const body = JSON.parse(text);
+  assert.equal(body.prices[BONK].priceUsd, 0.00002);
+  assert.equal(body.attribution, "Data by CoinGecko API");
+  assert.equal(calls[0].headers["x-cg-pro-api-key"], KEY);
+  assert.ok(calls[0].url.startsWith("https://pro-api.coingecko.com/api/v3/onchain/simple/networks/solana/token_price/"));
+  await app.request(`/v1/prices?addresses=${BONK}`);
+  assert.equal(calls.length, 1, "second call should be served from cache");
+});
+
+test("demo plan uses the public host and demo header", async () => {
+  const calls: { url: string; headers: Record<string, string> }[] = [];
+  const app = createApp({ apiKey: KEY, plan: "demo", fetchImpl: fakeFetch(calls) });
+  await app.request(`/v1/prices?addresses=${BONK}`);
+  assert.ok(calls[0].url.startsWith("https://api.coingecko.com/api/v3/"));
+  assert.equal(calls[0].headers["x-cg-demo-api-key"], KEY);
+});
+
+test("bad input is rejected before any upstream call", async () => {
+  const calls: { url: string; headers: Record<string, string> }[] = [];
+  const app = createApp({ apiKey: KEY, plan: "pro", fetchImpl: fakeFetch(calls) });
+  assert.equal((await app.request(`/v1/prices?addresses=not-an-address`)).status, 400);
+  assert.equal((await app.request(`/v1/ohlcv/${POOL}?timeframe=minute&aggregate=7`)).status, 400);
+  assert.equal((await app.request(`/v1/search?q=a`)).status, 400);
+  assert.equal((await app.request(`/v1/anything-else`)).status, 404);
+  assert.equal(calls.length, 0);
+});
+
+test("upstream auth failure maps to 402 without leaking details", async () => {
+  const app = createApp({ apiKey: KEY, plan: "pro", fetchImpl: fakeFetch([], 401) });
+  const r = await app.request(`/v1/wallet/${BONK}/pnl`);
+  assert.equal(r.status, 402);
+  assert.ok(!(await r.text()).includes(KEY));
+});
+
+test("missing key returns 503 and health reports it", async () => {
+  const app = createApp({ apiKey: "", plan: "pro", fetchImpl: fakeFetch([]) });
+  assert.equal((await app.request(`/v1/prices?addresses=${BONK}`)).status, 503);
+  const h = await (await app.request(`/health`)).json();
+  assert.equal(h.keyConfigured, false);
+});
