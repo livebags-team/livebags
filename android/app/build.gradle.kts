@@ -6,8 +6,8 @@ plugins {
 
 // Base URL of the LiveBags proxy (it holds the CoinGecko key; the app never does).
 // Override with -Plivebags.proxyUrl=https://... or in ~/.gradle/gradle.properties.
-// Default points the Android emulator at a proxy running on the host machine.
-val proxyUrl: String = (findProperty("livebags.proxyUrl") as String?) ?: "http://10.0.2.2:8787"
+// Default is the hosted proxy; CI passes -Plivebags.proxyUrl=http://10.0.2.2:8787 for its local one.
+val proxyUrl: String = (findProperty("livebags.proxyUrl") as String?) ?: "https://livebags-proxy.vercel.app"
 
 android {
     namespace = "com.castlemints.livebags"
