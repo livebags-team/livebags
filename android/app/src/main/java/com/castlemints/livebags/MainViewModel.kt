@@ -151,6 +151,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // ---- Updates ----
     private val _update = MutableStateFlow<UpdateChecker.Update?>(null)
     val update: StateFlow<UpdateChecker.Update?> = _update.asStateFlow()
+    private var lastUpdateCheck = 0L
+
+    /** Checks for a newer build. Called at start and whenever the app comes back to the front (max once a minute). */
+    fun checkForUpdate(force: Boolean = false) {
+        val now = System.currentTimeMillis()
+        if (!force && now - lastUpdateCheck < 60_000) return
+        lastUpdateCheck = now
+        viewModelScope.launch { UpdateChecker(proxy.http).check()?.let { _update.value = it } }
+    }
 
     init {
         seekerConnect.authorization
@@ -162,7 +171,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
             .launchIn(viewModelScope)
         viewModelScope.launch { runCatching { seekerConnect.restore() } }
-        viewModelScope.launch { _update.value = UpdateChecker(proxy.http).check() }
+        checkForUpdate()
     }
 
     /** Live prices for every open bag, polled only while the UI is visible (collected with lifecycle). */

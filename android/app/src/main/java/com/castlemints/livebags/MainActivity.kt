@@ -157,6 +157,8 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // Bring the Live Update back if the phone stopped the tracker while the app was in the background.
         BagTrackerService.sync(this)
+        // The tracker keeps the app alive, so a fresh start can be rare: look for updates on every return.
+        vm.checkForUpdate()
     }
 
     @Composable
