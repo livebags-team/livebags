@@ -57,9 +57,17 @@ class BagTrackerService : LifecycleService() {
         // Redraw straight away when Bagsy is tapped, and keep frames quick while the zipper is moving.
         if (zipWatch?.isActive != true) zipWatch = lifecycleScope.launch {
             launch { ZipState.ticks.collect { refreshNotifications() } }
+            var lastDrawn = ""
             while (isActive) {
                 delay(ZIP_FRAME_MS)
-                if (ZipState.active()) refreshNotifications()
+                if (!ZipState.active()) { lastDrawn = ""; continue }
+                // Redraw only when a zipper frame actually changes: while armed the card is still,
+                // so a second tap isn't swallowed by a redraw landing mid-touch.
+                val sig = app.store.pinnedOpen().joinToString { "${it.id}:${ZipState.frame(it.id)}" }
+                if (sig != lastDrawn) {
+                    lastDrawn = sig
+                    refreshNotifications()
+                }
             }
         }
         // Below Android 16 the card is custom: pulse its live dot and glow between price ticks (no network).

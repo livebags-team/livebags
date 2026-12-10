@@ -95,14 +95,17 @@ sleep 2
 XY=$(bagsy_xy)
 echo "Bagsy at: ${XY:-not found}" | tee "$OUT/bagsy-tap.txt"
 if [ -n "$XY" ]; then
+  adb logcat -c
   adb shell input tap $XY
   sleep 0.9
   shot 11-zip-armed
-  XY2=$(bagsy_xy); adb shell input tap ${XY2:-$XY}
+  sleep 0.6
+  adb shell input tap $XY
   sleep 0.5
   shot 12-zip-closing
   sleep 3
   shot 13-bag-secured
+  adb logcat -d -v time > "$OUT/logcat-taps.txt" || true
 fi
 adb shell dumpsys notification --noredact | grep -iE "Bag secured|Bag closed" | head -3 > "$OUT/secured.txt" || true
 adb shell cmd statusbar collapse
