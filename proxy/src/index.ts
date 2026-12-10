@@ -1,5 +1,8 @@
-// Vercel / serverless entry: the default export is the Hono app.
-import { configFromEnv, createApp } from "./proxy";
+// Vercel entry: the default export is a Hono app (Vercel's Hono preset looks for this file).
+import { Hono } from "hono";
+import { configFromEnv, createApp } from "./proxy.js";
 
-const app = createApp(configFromEnv(process.env));
+const app = new Hono();
+app.route("/", createApp(configFromEnv(process.env)));
+
 export default app;

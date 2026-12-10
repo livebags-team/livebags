@@ -1,6 +1,6 @@
 import { readFileSync, existsSync } from "node:fs";
 import { serve } from "@hono/node-server";
-import { configFromEnv, createApp } from "./proxy";
+import { configFromEnv, createApp } from "./proxy.js";
 
 // Minimal .env loader so the key is read in-process and never printed.
 function loadDotEnv(path: string) {
