@@ -102,6 +102,23 @@ object NotificationArt {
         c.drawRoundRect(RectF(left, top, entryX, bottom), round, round, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(70, 239, 68, 68) })
         c.drawRoundRect(RectF(entryX, top, right, bottom), round, round, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(70, 34, 197, 94) })
 
+        // Idle "breathing": even when the price is flat, a soft light sweeps along the track every ~4 s
+        // so the card never looks frozen (Duolingo's "every animation has a beat").
+        val idle = trend == 0 && !mo.reduceMotion
+        if (!mo.reduceMotion) {
+            val span = right - left
+            val band = span * 0.22f
+            val period = if (idle) 8 else 12
+            val cx = left - band + (span + 2 * band) * ((phase % period) / period.toFloat())
+            val clip = Path().apply { addRoundRect(RectF(left, top, right, bottom), round, round, Path.Direction.CW) }
+            c.save(); c.clipPath(clip)
+            c.drawRect(cx - band, top, cx + band, bottom, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                shader = LinearGradient(cx - band, 0f, cx + band, 0f,
+                    intArrayOf(Color.TRANSPARENT, Color.argb(if (idle) 110 else 60, 255, 255, 255), Color.TRANSPARENT), null, Shader.TileMode.CLAMP)
+            })
+            c.restore()
+        }
+
         // Fill from entry to the price with a bright gradient and a glow underneath.
         val a = minOf(entryX, x); val b = maxOf(entryX, x)
         if (b - a > 1f) {
@@ -192,6 +209,15 @@ object NotificationArt {
                 c.drawPath(path, p)
             }
         }
+        // Idle sonar: rings ripple out from the tracker while it waits for the next move.
+        if (idle) {
+            val step = phase % 4
+            val rr = r * (0.9f + 0.28f * step)
+            c.drawCircle(x, h / 2f, rr, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE; strokeWidth = h * 0.06f
+                color = Color.argb(200 - step * 45, Color.red(col), Color.green(col), Color.blue(col))
+            })
+        }
         // Tracker: glow, coloured ring, white core.
         if (glow) c.drawCircle(x, h / 2f, r * 1.0f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.argb(140, Color.red(col), Color.green(col), Color.blue(col))
@@ -200,13 +226,18 @@ object NotificationArt {
         val rider = mo.rider
         if (rider != null) {
             // Bagsy rides the bar like a courier on a delivery map, with a little hop every other frame.
-            val hop = if (mo.reduceMotion || trend == 0) 0f else if (phase % 2 == 0) -h * 0.08f else 0f
+            val hop = when {
+                mo.reduceMotion -> 0f
+                trend == 0 -> if (phase % 4 == 0) -h * 0.05f else 0f // gentle bob while waiting
+                else -> if (phase % 2 == 0) -h * 0.08f else 0f
+            }
             val rh = h * 1.0f
             val rw = rh * rider.width / rider.height
             c.drawBitmap(rider, null, RectF(x - rw / 2, (h - rh) / 2 + hop, x + rw / 2, (h + rh) / 2 + hop), Paint(Paint.FILTER_BITMAP_FLAG))
         } else {
-            c.drawCircle(x, h / 2f, r * 0.82f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col })
-            c.drawCircle(x, h / 2f, r * 0.55f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE })
+            val breathe = if (idle && phase % 2 == 0) 1.1f else 1f
+            c.drawCircle(x, h / 2f, r * 0.82f * breathe, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col })
+            c.drawCircle(x, h / 2f, r * 0.55f * breathe, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE })
         }
         // Milestone burst (25/50/75% of the way): confetti flies out from the tracker for a few frames.
         if (!mo.reduceMotion && mo.burstAge in 0..5) {

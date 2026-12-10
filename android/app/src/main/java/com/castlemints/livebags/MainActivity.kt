@@ -90,6 +90,8 @@ class MainActivity : ComponentActivity() {
             val d = resources.displayMetrics.density
             val w = (320 * d).toInt(); val h = (30 * d).toInt()
             val states = listOf(
+                Triple("Flat, idle (frame A)", 1.0, NotificationArt.Motion(frame = 2)),
+                Triple("Flat, idle (frame B)", 1.0, NotificationArt.Motion(frame = 5)),
                 Triple("Rising, calm", 1.01, NotificationArt.Motion(frame = 0, trend = 1, energy = 0.2f)),
                 Triple("Rising fast", 1.025, NotificationArt.Motion(frame = 3, trend = 1, energy = 1f)),
                 Triple("Milestone burst", 1.0255, NotificationArt.Motion(frame = 5, trend = 1, energy = 0.6f, burstAge = 1)),
