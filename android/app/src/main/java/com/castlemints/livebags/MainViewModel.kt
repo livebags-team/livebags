@@ -209,7 +209,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val bag = Bag(
                 id = BagStore.newId(),
                 mint = token.address,
-                symbol = token.symbol ?: "?",
+                symbol = (token.symbol ?: "?").uppercase(),
                 name = token.name ?: token.symbol ?: "Token",
                 logoUrl = token.imageUrl,
                 poolAddress = token.topPool?.address,
@@ -256,7 +256,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val bag = Bag(
             id = BagStore.newId(),
             mint = h.address,
-            symbol = h.symbol ?: "?",
+            symbol = (h.symbol ?: "?").uppercase(),
             name = h.name ?: h.symbol ?: "Token",
             mode = BagMode.WALLET,
             entryPriceUsd = avg ?: price,
@@ -297,6 +297,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Debug builds only: open a paper bag straight from a deep link (used by CI screenshots). */
     fun debugOpen(mint: String, sizeUsd: Double, tpPct: Double, slPct: Double) = viewModelScope.launch {
+        val recent = store.bags.value.any { it.mint == mint && it.isOpen && System.currentTimeMillis() - it.openedAt < 60_000 }
+        if (recent) return@launch
         runCatching { proxy.token(mint) }
             .onSuccess { openPaperBag(it, sizeUsd, tpPct, slPct) }
             .onFailure { e -> _toast.value = friendly(e) }

@@ -46,7 +46,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        handleIntent(intent)
+        // Only act on the launch intent once; recreations (rotation, theme) must not replay it.
+        if (savedInstanceState == null) handleIntent(intent)
         // Resume Live Updates after a process restart.
         BagTrackerService.sync(this)
 
