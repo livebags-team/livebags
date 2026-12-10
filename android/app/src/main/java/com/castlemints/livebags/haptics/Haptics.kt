@@ -34,7 +34,11 @@ object Haptics {
     private const val KEY_SOUND = "sound_on"
 
     /** Step sizes the user can pick for the ticker. */
-    val STEP_OPTIONS = listOf(0.2, 0.5, 1.0, 2.0, 5.0, 10.0, 25.0, 50.0, 75.0, 100.0)
+    val STEP_OPTIONS = listOf(1.0, 5.0, 25.0, 50.0, 100.0)
+
+    /** Range allowed for a custom step. */
+    const val MIN_STEP = 0.1
+    const val MAX_STEP = 100.0
 
     fun isSoundOn(context: Context): Boolean = context.getSharedPreferences(PREFS, 0).getBoolean(KEY_SOUND, false)
 

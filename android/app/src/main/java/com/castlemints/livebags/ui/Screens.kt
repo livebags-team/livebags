@@ -253,9 +253,7 @@ fun HomeScreen(
                         androidx.compose.material3.Switch(checked = hapticsOn, onCheckedChange = onToggleHaptics)
                     }
                     Text("Vibrate on every move of", color = LB.Muted, fontSize = 12.sp)
-                    val opts = com.castlemints.livebags.haptics.Haptics.STEP_OPTIONS
-                    ChipRow(opts.take(5), hapticStep, { fmtStep(it) }) { onHapticStep(it) }
-                    ChipRow(opts.drop(5), hapticStep, { fmtStep(it) }) { onHapticStep(it) }
+                    StepPicker(hapticStep, onHapticStep)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Tick sound", fontWeight = FontWeight.Medium)
@@ -708,4 +706,65 @@ fun ImportScreen(
     }
 }
 
-private fun fmtStep(v: Double): String = (if (v < 1) "%.1f".format(java.util.Locale.US, v) else v.toInt().toString()) + "%"
+private fun fmtStep(v: Double): String =
+    (if (v == Math.floor(v)) v.toInt().toString() else java.math.BigDecimal(v).round(java.math.MathContext(3)).stripTrailingZeros().toPlainString()) + "%"
+
+/** 1% / 5% / 25% / 50% / 100% presets plus a Custom chip that takes any value. */
+@Composable
+private fun StepPicker(selected: Double, onSelect: (Double) -> Unit) {
+    val opts = com.castlemints.livebags.haptics.Haptics.STEP_OPTIONS
+    val isCustom = opts.none { it == selected }
+    var editing by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        opts.forEach { v ->
+            val on = v == selected
+            Box(
+                Modifier.weight(1f).clip(RoundedCornerShape(50))
+                    .background(if (on) LB.Purple.copy(alpha = 0.22f) else LB.SurfaceHi)
+                    .clickable { onSelect(v) }.padding(vertical = 9.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text(fmtStep(v), color = if (on) LB.Purple else LB.Text, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, fontSize = 13.sp) }
+        }
+        Box(
+            Modifier.weight(1.4f).clip(RoundedCornerShape(50))
+                .background(if (isCustom) LB.Purple.copy(alpha = 0.22f) else LB.SurfaceHi)
+                .clickable { editing = true }.padding(vertical = 9.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                if (isCustom) fmtStep(selected) else "Custom",
+                color = if (isCustom) LB.Purple else LB.Text,
+                fontWeight = if (isCustom) FontWeight.Bold else FontWeight.Normal, fontSize = 13.sp,
+            )
+        }
+    }
+    if (editing) {
+        var text by remember { mutableStateOf(if (isCustom) fmtStep(selected).removeSuffix("%") else "") }
+        val value = text.toDoubleOrNull()
+        val H = com.castlemints.livebags.haptics.Haptics
+        val valid = value != null && value >= H.MIN_STEP && value <= H.MAX_STEP
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { editing = false },
+            containerColor = LB.Surface,
+            title = { Text("Custom step") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Vibrate each time a live bag moves by this much.", color = LB.Muted, fontSize = 13.sp)
+                    OutlinedTextField(
+                        value = text,
+                        onValueChange = { v -> text = v.filter { it.isDigit() || it == '.' }.take(6) },
+                        suffix = { Text("%") },
+                        singleLine = true,
+                        isError = text.isNotEmpty() && !valid,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    )
+                    if (text.isNotEmpty() && !valid) Text("Enter a value from 0.1 to 100", color = LB.Red, fontSize = 12.sp)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { if (valid) { onSelect(value!!); editing = false } }, enabled = valid) { Text("Save") }
+            },
+            dismissButton = { TextButton(onClick = { editing = false }) { Text("Cancel", color = LB.Muted) } },
+        )
+    }
+}

@@ -223,7 +223,7 @@ object LiveUpdates {
             v.setImageViewBitmap(
                 R.id.bar,
                 NotificationArt.targetBar(
-                    bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct, (320 * density).toInt(), (22 * density).toInt(),
+                    bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct, (320 * density).toInt(), (26 * density).toInt(),
                     extras.pulse, BagMath.trend(extras.history), extras.phase,
                 ),
             )
@@ -240,7 +240,7 @@ object LiveUpdates {
             v.setImageViewBitmap(
                 R.id.bar,
                 NotificationArt.targetBar(
-                    bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct, (300 * density).toInt(), (12 * density).toInt(),
+                    bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct, (300 * density).toInt(), (16 * density).toInt(),
                     extras.pulse, BagMath.trend(extras.history), extras.phase,
                 ),
             )
