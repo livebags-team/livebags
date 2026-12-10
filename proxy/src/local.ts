@@ -16,6 +16,15 @@ loadDotEnv(new URL("../.env", import.meta.url).pathname);
 const config = configFromEnv(process.env);
 const port = Number(process.env.PORT ?? 8787);
 
-serve({ fetch: createApp(config).fetch, port, hostname: "0.0.0.0" }, () => {
+const api = createApp(config);
+// Local runs log each request (method, path without query, status, time) for debugging; no secrets.
+const logged = async (req: Request) => {
+  const t = Date.now();
+  const res = await api.fetch(req);
+  console.log(`${req.method} ${new URL(req.url).pathname} -> ${res.status} ${Date.now() - t}ms`);
+  return res;
+};
+
+serve({ fetch: logged, port, hostname: "0.0.0.0" }, () => {
   console.log(`LiveBags proxy on :${port} (plan=${config.plan}, key ${config.apiKey ? "configured" : "MISSING"})`);
 });

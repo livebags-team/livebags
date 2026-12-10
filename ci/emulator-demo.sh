@@ -24,6 +24,7 @@ adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 # Proxy runs on the CI host; the emulator reaches it at 10.0.2.2.
 adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/open?mint=$BONK\&size=100\&tp=5\&sl=5" $PKG
 sleep 25
+adb logcat -d -s LiveBags:V > "$OUT/livebags-log.txt" || true
 shot 01-bag-detail
 adb shell input keyevent KEYCODE_BACK
 sleep 3

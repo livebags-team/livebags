@@ -528,8 +528,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val recent = store.bags.value.any { it.mint == mint && it.isOpen && System.currentTimeMillis() - it.openedAt < 60_000 }
         if (recent) return@launch
         runCatching { proxy.token(mint) }
-            .onSuccess { openPaperBag(it, sizeUsd, tpPct, slPct) }
-            .onFailure { e -> _toast.value = friendly(e) }
+            .onSuccess {
+                android.util.Log.i("LiveBags", "debugOpen: token ${it.symbol} ok, opening paper bag")
+                openPaperBag(it, sizeUsd, tpPct, slPct)
+            }
+            .onFailure { e ->
+                android.util.Log.w("LiveBags", "debugOpen failed: ${e.javaClass.simpleName}: ${e.message}")
+                _toast.value = friendly(e)
+            }
     }
 
     private fun friendly(e: Throwable): String = when (e) {

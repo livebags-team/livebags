@@ -106,7 +106,10 @@ export function createApp(config: ProxyConfig) {
   });
 
   app.onError((err, c) => {
-    if (err instanceof UpstreamError) return c.json({ error: err.message }, err.status as any);
+    if (err instanceof UpstreamError) {
+      console.warn(`upstream ${err.status}: ${err.message}`);
+      return c.json({ error: err.message }, err.status as any);
+    }
     console.error("proxy error:", err instanceof Error ? err.message : "unknown");
     return c.json({ error: "Internal error" }, 500);
   });
