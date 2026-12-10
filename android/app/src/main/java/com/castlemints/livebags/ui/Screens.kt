@@ -84,16 +84,26 @@ fun HomeScreen(
     onOpenBag: (Bag) -> Unit,
     onEnableNotifications: () -> Unit,
     onEnableLiveUpdates: () -> Unit,
+    hapticsOn: Boolean,
+    onToggleHaptics: (Boolean) -> Unit,
+    onFeel: () -> Unit,
+    onPreviewDesk: () -> Unit,
+    onDeskSettings: () -> Unit,
 ) {
     val open = bags.filter { it.isOpen }.sortedWith(compareByDescending<Bag> { it.pinned }.thenByDescending { it.openedAt })
     val closed = bags.filter { !it.isOpen }.sortedByDescending { it.closedAt ?: 0 }
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Header("LiveBags") {
-                if (wallet.address == null) {
-                    SeekerConnectButton(onClick = onConnect, enabled = !wallet.busy)
-                } else {
+                if (wallet.address != null) {
                     TextButton(onClick = onDisconnect) { Text(Fmt.shortAddress(wallet.address), color = LB.Muted) }
+                }
+            }
+        }
+        if (wallet.address == null) {
+            item {
+                Row(Modifier.padding(horizontal = 16.dp)) {
+                    SeekerConnectButton(onClick = onConnect, enabled = !wallet.busy)
                 }
             }
         }
@@ -144,6 +154,40 @@ fun HomeScreen(
         if (closed.isNotEmpty()) {
             item { SectionTitle("Closed") }
             items(closed.take(20), key = { it.id }) { bag -> BagRow(bag, bag.closedPriceUsd, onOpenBag) }
+        }
+        item { SectionTitle("Phone-only") }
+        item {
+            Card(Modifier.padding(horizontal = 16.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Haptic ticker", fontWeight = FontWeight.Bold)
+                            Text(
+                                "Feel each 1% move of a live bag: a rise-and-click up, a fall-and-thud down, ticks near take-profit, thuds near stop-loss.",
+                                color = LB.Muted, fontSize = 13.sp,
+                            )
+                        }
+                        androidx.compose.material3.Switch(checked = hapticsOn, onCheckedChange = onToggleHaptics)
+                    }
+                    OutlinedButton(onClick = onFeel, enabled = open.isNotEmpty()) { Text("Feel my bags now") }
+                    Text("Tip: add the \"Feel my bags\" tile to Quick Settings to check your PnL without looking.", color = LB.Muted, fontSize = 12.sp)
+                }
+            }
+        }
+        item {
+            Card(Modifier.padding(horizontal = 16.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Desk mode", fontWeight = FontWeight.Bold)
+                    Text(
+                        "Set LiveBags as your screen saver and your phone becomes a live PnL board while it charges on your desk or nightstand.",
+                        color = LB.Muted, fontSize = 13.sp,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = onPreviewDesk) { Text("Preview") }
+                        OutlinedButton(onClick = onDeskSettings) { Text("Set as screen saver") }
+                    }
+                }
+            }
         }
         item { Attribution(Modifier.padding(16.dp), extra = "PnL and targets calculated by LiveBags") }
     }

@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -19,10 +20,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.castlemints.livebags.data.BagMath
+import com.castlemints.livebags.desk.DeskActivity
+import com.castlemints.livebags.haptics.Haptics
 import com.castlemints.livebags.live.BagTrackerService
 import com.castlemints.livebags.live.LiveUpdates
 import com.castlemints.livebags.ui.BagDetailScreen
@@ -67,6 +72,10 @@ class MainActivity : ComponentActivity() {
             return
         }
         val data = intent.data ?: return
+        if (BuildConfig.DEBUG && data.scheme == "livebags" && data.host == "debug" && data.path == "/desk") {
+            startActivity(Intent(this, DeskActivity::class.java))
+            return
+        }
         if (BuildConfig.DEBUG && data.scheme == "livebags" && data.host == "debug" && data.path == "/open") {
             val mint = data.getQueryParameter("mint") ?: return
             vm.debugOpen(
@@ -85,6 +94,7 @@ class MainActivity : ComponentActivity() {
         val quotes by vm.openQuotes.collectAsStateWithLifecycle(initialValue = emptyMap())
         val wallet by vm.wallet.collectAsStateWithLifecycle()
         val toast by vm.toast.collectAsStateWithLifecycle()
+        val hapticsOn = remember { mutableStateOf(Haptics.isEnabled(this@MainActivity)) }
 
         // Re-read notification / Live Update permissions whenever the user comes back to the app.
         val refresh = remember { mutableIntStateOf(0) }
@@ -127,6 +137,20 @@ class MainActivity : ComponentActivity() {
                     onOpenBag = { vm.navigate(Screen.BagDetail(it.id)) },
                     onEnableNotifications = askNotifications,
                     onEnableLiveUpdates = { startActivity(LiveUpdates.promotionSettingsIntent(this@MainActivity)) },
+                    hapticsOn = hapticsOn.value,
+                    onToggleHaptics = { on -> Haptics.setEnabled(this@MainActivity, on); hapticsOn.value = on },
+                    onFeel = {
+                        val lead = bags.filter { it.isOpen }.let { o -> o.firstOrNull { it.pinned } ?: o.firstOrNull() }
+                        if (lead != null) {
+                            val p = quotes[lead.mint]?.priceUsd ?: lead.lastPriceUsd ?: lead.entryPriceUsd
+                            Haptics.readout(this@MainActivity, BagMath.pnlPct(lead.entryPriceUsd, p))
+                        }
+                    },
+                    onPreviewDesk = { startActivity(Intent(this@MainActivity, DeskActivity::class.java)) },
+                    onDeskSettings = {
+                        runCatching { startActivity(Intent(Settings.ACTION_DREAM_SETTINGS)) }
+                            .onFailure { startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS)) }
+                    },
                 )
                 Screen.Search -> {
                     val s by vm.search.collectAsStateWithLifecycle()

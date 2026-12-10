@@ -7,6 +7,7 @@ import com.castlemints.livebags.data.BagMode
 import com.castlemints.livebags.data.BagStatus
 import com.castlemints.livebags.data.BagStore
 import com.castlemints.livebags.data.CloseReason
+import com.castlemints.livebags.haptics.Haptics
 
 /** State changes shared by the UI, the notification actions and the tracker service. */
 object BagActions {
@@ -51,5 +52,6 @@ object BagActions {
             LiveUpdates.cancel(context, bag.id)
         }
         LiveUpdates.postTargetHit(context, bag, reason, price)
+        Haptics.play(context, if (reason == CloseReason.TAKE_PROFIT) Haptics.Cue.HIT_TP else Haptics.Cue.HIT_SL)
     }
 }

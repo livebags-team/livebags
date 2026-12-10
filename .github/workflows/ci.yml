@@ -56,8 +56,12 @@ jobs:
           path: android/app/build/reports/
 
   emulator:
-    name: Live Update demo on Android 16 emulator
+    name: Live Update demo (API ${{ matrix.api }})
     needs: [android, proxy]
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ["36.1", "37"]
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
@@ -91,7 +95,7 @@ jobs:
       - name: Run demo on emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 36
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_7
@@ -112,13 +116,13 @@ jobs:
           rm -f /tmp/pub/latest/dumpsys-notification.txt
           cd /tmp/pub
           echo "run ${{ github.run_id }} commit ${{ github.sha }}" > latest/RUN.txt
-          git init -q -b demo-artifacts
+          git init -q -b demo-artifacts-${{ matrix.api }}
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -q -m "Emulator demo for ${{ github.sha }}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" demo-artifacts
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" demo-artifacts-${{ matrix.api }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: emulator-demo
+          name: emulator-demo-${{ matrix.api }}
           path: artifacts/

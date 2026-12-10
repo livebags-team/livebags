@@ -64,3 +64,22 @@ class BagMathTest {
         assertEquals("—", Fmt.usd(null))
     }
 }
+
+class HapticsCueTest {
+    private val H = com.castlemints.livebags.haptics.Haptics
+
+    @Test fun noCueWithoutHistoryOrWhenStepUnchanged() {
+        assertEquals(null, H.cueFor(null, 2.5, 10.0, 10.0, 1.0))
+        assertEquals(null, H.cueFor(2, 2.9, 10.0, 10.0, 1.0))
+    }
+
+    @Test fun stepUpAndDown() {
+        assertEquals(H.Cue.RISE, H.cueFor(2, 3.1, 10.0, 10.0, 1.0))
+        assertEquals(H.Cue.FALL, H.cueFor(0, -0.2, 10.0, 10.0, 1.0))
+    }
+
+    @Test fun nearTargetsWinOverSteps() {
+        assertEquals(H.Cue.NEAR_TP, H.cueFor(8, 9.2, 10.0, 10.0, 1.0))
+        assertEquals(H.Cue.NEAR_SL, H.cueFor(-9, -9.4, 10.0, 10.0, 1.0))
+    }
+}

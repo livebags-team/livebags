@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Haptic ticker -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
         android:name=".LiveBagsApp"
@@ -45,6 +47,40 @@
         <receiver
             android:name=".live.BagActionReceiver"
             android:exported="false" />
+
+        <!-- Quick Settings tile: "Feel my bags" taps out your PnL as vibrations. -->
+        <service
+            android:name=".haptics.FeelTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_bag"
+            android:label="Feel my bags"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Desk mode: Android's screen saver while charging (the counterpart of iPhone StandBy). -->
+        <service
+            android:name=".desk.DeskDream"
+            android:exported="true"
+            android:label="LiveBags desk"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.dream"
+                android:resource="@xml/dream_info" />
+        </service>
+
+        <activity
+            android:name=".desk.DeskActivity"
+            android:exported="false"
+            android:label="LiveBags desk"
+            android:screenOrientation="unspecified"
+            android:theme="@style/Theme.LiveBags" />
     </application>
 
 </manifest>

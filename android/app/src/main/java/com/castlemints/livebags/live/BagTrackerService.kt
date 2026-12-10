@@ -16,6 +16,7 @@ import com.castlemints.livebags.app
 import com.castlemints.livebags.data.Bag
 import com.castlemints.livebags.data.BagMath
 import com.castlemints.livebags.data.CloseReason
+import com.castlemints.livebags.haptics.Haptics
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -30,6 +31,7 @@ class BagTrackerService : LifecycleService() {
     private var loop: Job? = null
     private var foregroundId: Int? = null
     private val posted = mutableSetOf<String>()
+    private val lastStep = mutableMapOf<String, Int>()
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
@@ -59,6 +61,8 @@ class BagTrackerService : LifecycleService() {
                 .onFailure { Log.w(TAG, "price poll failed: ${it.message}") }
                 .getOrNull()
             val now = System.currentTimeMillis()
+            val step = Haptics.stepPct(this)
+            var cue: Haptics.Cue? = null
             for (bag in pinned) {
                 val price = quotes?.get(bag.mint)?.priceUsd
                 if (price != null && price > 0) {
@@ -72,8 +76,14 @@ class BagTrackerService : LifecycleService() {
                         }
                         BagMath.Outcome.NONE -> Unit
                     }
+                    val pct = BagMath.pnlPct(bag.entryPriceUsd, price)
+                    val c = Haptics.cueFor(lastStep[bag.id], pct, bag.takeProfitPct, bag.stopLossPct, step)
+                    lastStep[bag.id] = Haptics.stepOf(pct, step)
+                    // One cue per poll; warnings near a target beat plain step ticks.
+                    if (c != null && (cue == null || c.ordinal > cue.ordinal)) cue = c
                 }
             }
+            cue?.let { Haptics.play(this, it) }
             refreshNotifications()
             delay(POLL_MS)
         }

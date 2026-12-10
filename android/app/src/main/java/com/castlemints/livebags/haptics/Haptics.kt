@@ -1,0 +1,157 @@
+package com.castlemints.livebags.haptics
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.os.Build
+import android.os.VibrationAttributes
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import androidx.core.content.edit
+import kotlin.math.abs
+import kotlin.math.floor
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+/**
+ * The haptic ticker: a small vibration language so you can feel your bags without looking.
+ *
+ *  - rising  — each new +step% of PnL: a quick rise and a click
+ *  - falling — each new −step% of PnL: a quick fall and a thud
+ *  - near TP — three light ticks when within 1% of take-profit
+ *  - near SL — two heavy thuds when within 1% of stop-loss
+ *  - TP hit  — a slow rise and two clicks;  SL hit — three long thuds
+ *  - readout — "Feel my bags": one tap per percent of PnL (up to 10), rising taps for profit, low thuds for loss
+ *
+ * Uses composed haptic primitives where the vibrator supports them, plain waveforms otherwise.
+ */
+object Haptics {
+    enum class Cue { RISE, FALL, NEAR_TP, NEAR_SL, HIT_TP, HIT_SL }
+
+    private const val PREFS = "haptics"
+    private const val KEY_ON = "ticker_on"
+    private const val KEY_STEP = "step_pct"
+
+    fun isEnabled(context: Context): Boolean = context.getSharedPreferences(PREFS, 0).getBoolean(KEY_ON, true)
+
+    fun setEnabled(context: Context, on: Boolean) = context.getSharedPreferences(PREFS, 0).edit { putBoolean(KEY_ON, on) }
+
+    fun stepPct(context: Context): Double = context.getSharedPreferences(PREFS, 0).getFloat(KEY_STEP, 1f).toDouble()
+
+    fun setStepPct(context: Context, step: Double) = context.getSharedPreferences(PREFS, 0).edit { putFloat(KEY_STEP, step.toFloat()) }
+
+    /** Which PnL "step" a bag is on, e.g. +2.4% with a 1% step is step 2. */
+    fun stepOf(pnlPct: Double, step: Double): Int = floor(pnlPct / step).toInt()
+
+    /**
+     * Decides which cue (if any) to play when a bag's PnL moves from [previousStep] to [pnlPct].
+     * Pure so it can be unit tested; near-target cues win over step cues.
+     */
+    fun cueFor(previousStep: Int?, pnlPct: Double, tpPct: Double, slPct: Double, step: Double): Cue? {
+        val now = stepOf(pnlPct, step)
+        if (previousStep == null || now == previousStep) return null
+        val toTp = tpPct - pnlPct
+        val toSl = pnlPct + slPct
+        return when {
+            toTp in 0.0..1.0 -> Cue.NEAR_TP
+            toSl in 0.0..1.0 -> Cue.NEAR_SL
+            now > previousStep -> Cue.RISE
+            else -> Cue.FALL
+        }
+    }
+
+    private fun vibrator(context: Context): Vibrator? =
+        if (Build.VERSION.SDK_INT >= 31) context.getSystemService(VibratorManager::class.java)?.defaultVibrator
+        else @Suppress("DEPRECATION") context.getSystemService(Vibrator::class.java)
+
+    fun play(context: Context, cue: Cue) {
+        if (!isEnabled(context)) return
+        val v = vibrator(context) ?: return
+        if (!v.hasVibrator()) return
+        vibrate(context, v, composed(v, cue) ?: waveform(cue))
+    }
+
+    /** "Feel my bags": taps out the PnL of the lead bag. */
+    fun readout(context: Context, pnlPct: Double) {
+        val v = vibrator(context) ?: return
+        if (!v.hasVibrator()) return
+        val taps = min(10, abs(pnlPct).roundToInt().coerceAtLeast(1))
+        val up = pnlPct >= 0
+        val effect = if (Build.VERSION.SDK_INT >= 30 && supports(v, VibrationEffect.Composition.PRIMITIVE_CLICK, VibrationEffect.Composition.PRIMITIVE_THUD)) {
+            VibrationEffect.startComposition().apply {
+                addPrimitive(if (up) VibrationEffect.Composition.PRIMITIVE_QUICK_RISE else VibrationEffect.Composition.PRIMITIVE_QUICK_FALL, 0.8f)
+                repeat(taps) { i ->
+                    addPrimitive(
+                        if (up) VibrationEffect.Composition.PRIMITIVE_CLICK else VibrationEffect.Composition.PRIMITIVE_THUD,
+                        if (up) 0.5f + 0.05f * i else 0.9f,
+                        if (i == 0) 250 else 140,
+                    )
+                }
+            }.compose()
+        } else {
+            val timings = LongArray(taps * 2) { if (it % 2 == 0) 120L else if (up) 25L else 70L }
+            val amps = IntArray(taps * 2) { if (it % 2 == 0) 0 else if (up) 150 else 255 }
+            VibrationEffect.createWaveform(timings, amps, -1)
+        }
+        vibrate(context, v, effect)
+    }
+
+    private fun supports(v: Vibrator, vararg primitives: Int): Boolean =
+        Build.VERSION.SDK_INT >= 30 && v.areAllPrimitivesSupported(*primitives)
+
+    private fun composed(v: Vibrator, cue: Cue): VibrationEffect? {
+        if (Build.VERSION.SDK_INT < 30) return null
+        val needed = when (cue) {
+            Cue.RISE -> intArrayOf(VibrationEffect.Composition.PRIMITIVE_QUICK_RISE, VibrationEffect.Composition.PRIMITIVE_CLICK)
+            Cue.FALL -> intArrayOf(VibrationEffect.Composition.PRIMITIVE_QUICK_FALL, VibrationEffect.Composition.PRIMITIVE_THUD)
+            Cue.NEAR_TP -> intArrayOf(VibrationEffect.Composition.PRIMITIVE_TICK)
+            Cue.NEAR_SL -> intArrayOf(VibrationEffect.Composition.PRIMITIVE_THUD)
+            Cue.HIT_TP -> intArrayOf(VibrationEffect.Composition.PRIMITIVE_SLOW_RISE, VibrationEffect.Composition.PRIMITIVE_CLICK)
+            Cue.HIT_SL -> intArrayOf(VibrationEffect.Composition.PRIMITIVE_THUD)
+        }
+        if (!supports(v, *needed)) return null
+        return VibrationEffect.startComposition().apply {
+            when (cue) {
+                Cue.RISE -> {
+                    addPrimitive(VibrationEffect.Composition.PRIMITIVE_QUICK_RISE, 0.7f)
+                    addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.8f, 40)
+                }
+                Cue.FALL -> {
+                    addPrimitive(VibrationEffect.Composition.PRIMITIVE_QUICK_FALL, 0.7f)
+                    addPrimitive(VibrationEffect.Composition.PRIMITIVE_THUD, 0.8f, 40)
+                }
+                Cue.NEAR_TP -> repeat(3) { addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, 0.6f, if (it == 0) 0 else 80) }
+                Cue.NEAR_SL -> repeat(2) { addPrimitive(VibrationEffect.Composition.PRIMITIVE_THUD, 1f, if (it == 0) 0 else 160) }
+                Cue.HIT_TP -> {
+                    addPrimitive(VibrationEffect.Composition.PRIMITIVE_SLOW_RISE, 1f)
+                    addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 1f, 60)
+                    addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 1f, 90)
+                }
+                Cue.HIT_SL -> repeat(3) { addPrimitive(VibrationEffect.Composition.PRIMITIVE_THUD, 1f, if (it == 0) 0 else 220) }
+            }
+        }.compose()
+    }
+
+    private fun waveform(cue: Cue): VibrationEffect {
+        // [off, on, off, on, ...] in ms, with matching amplitudes.
+        val (timings, amps) = when (cue) {
+            Cue.RISE -> longArrayOf(0, 20, 60, 35) to intArrayOf(0, 90, 0, 200)
+            Cue.FALL -> longArrayOf(0, 35, 60, 20) to intArrayOf(0, 220, 0, 90)
+            Cue.NEAR_TP -> longArrayOf(0, 15, 80, 15, 80, 15) to intArrayOf(0, 120, 0, 120, 0, 120)
+            Cue.NEAR_SL -> longArrayOf(0, 70, 160, 70) to intArrayOf(0, 255, 0, 255)
+            Cue.HIT_TP -> longArrayOf(0, 200, 60, 30, 90, 30) to intArrayOf(0, 120, 0, 255, 0, 255)
+            Cue.HIT_SL -> longArrayOf(0, 300, 220, 300, 220, 300) to intArrayOf(0, 255, 0, 255, 0, 255)
+        }
+        return VibrationEffect.createWaveform(timings, amps, -1)
+    }
+
+    private fun vibrate(context: Context, v: Vibrator, effect: VibrationEffect) {
+        // Notification usage so ticks still play from the tracker service while the screen is off.
+        if (Build.VERSION.SDK_INT >= 33) {
+            v.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_NOTIFICATION))
+        } else {
+            @Suppress("DEPRECATION")
+            v.vibrate(effect, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT).build())
+        }
+    }
+}
