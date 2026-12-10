@@ -20,6 +20,10 @@ export interface ProxyConfig {
   /** Solana RPC used only to check transaction status. */
   rpcUrl?: string;
   fetchImpl?: typeof fetch;
+  /** Read-only GitHub token so the app can find and download builds while the repo is private. */
+  githubToken?: string;
+  /** owner/repo that publishes the "dev-latest" release. */
+  githubRepo?: string;
   /** Requests per minute per client IP. */
   rateLimitPerMinute?: number;
 }
@@ -108,6 +112,56 @@ export function createApp(config: ProxyConfig) {
   });
 
   app.get("/health", (c) => c.json({ ok: true, plan: config.plan, keyConfigured: Boolean(config.apiKey) }));
+
+  // App updates. The repo can be private, so the proxy reads the "dev-latest" release with its own
+  // read-only token and hands the app a short-lived download link. The token never leaves the server.
+  const ghRelease = async () => {
+    if (!config.githubToken) throw new UpstreamError(503, "Updates are not configured");
+    const res = await doFetch(`https://api.github.com/repos/${config.githubRepo}/releases/tags/dev-latest`, {
+      headers: {
+        Accept: "application/vnd.github+json",
+        Authorization: `Bearer ${config.githubToken}`,
+        "User-Agent": "livebags-proxy",
+      },
+    });
+    if (!res.ok) throw new UpstreamError(res.status === 404 ? 404 : 502, "Release not found");
+    return (await res.json()) as {
+      body?: string;
+      published_at?: string;
+      assets?: { id: number; name: string }[];
+    };
+  };
+
+  app.get("/v1/app/latest", async (c) => {
+    const rel = await ghRelease();
+    const commit = /\(([0-9a-f]{7})\)/.exec(rel.body ?? "")?.[1] ?? null;
+    const apk = rel.assets?.find((a) => a.name === "livebags.apk");
+    c.header("Cache-Control", "public, max-age=60");
+    return c.json({
+      commit,
+      publishedAt: rel.published_at ?? null,
+      downloadUrl: apk ? new URL("/v1/app/apk", c.req.url).toString() : null,
+    });
+  });
+
+  app.get("/v1/app/apk", async (c) => {
+    const rel = await ghRelease();
+    const apk = rel.assets?.find((a) => a.name === "livebags.apk");
+    if (!apk) throw new UpstreamError(404, "No APK in the latest build");
+    const res = await doFetch(`https://api.github.com/repos/${config.githubRepo}/releases/assets/${apk.id}`, {
+      headers: {
+        Accept: "application/octet-stream",
+        Authorization: `Bearer ${config.githubToken}`,
+        "User-Agent": "livebags-proxy",
+      },
+      redirect: "manual",
+    });
+    const location = res.headers.get("location");
+    if (!location) throw new UpstreamError(502, "Download unavailable");
+    // GitHub answers with a signed, short-lived storage link; send the phone straight there.
+    c.header("Cache-Control", "no-store");
+    return c.redirect(location, 302);
+  });
 
   app.get("/v1/prices", async (c) => {
     const addresses = [...new Set((c.req.query("addresses") ?? "").split(",").map((s) => s.trim()).filter(Boolean))];
@@ -271,5 +325,7 @@ export function configFromEnv(env: Record<string, string | undefined>): ProxyCon
     plan,
     jupiterApiKey: env.JUPITER_API_KEY || undefined,
     rpcUrl: env.SOLANA_RPC_URL || undefined,
+    githubToken: env.GITHUB_TOKEN || undefined,
+    githubRepo: env.GITHUB_REPO || "livebags-team/livebags",
   };
 }

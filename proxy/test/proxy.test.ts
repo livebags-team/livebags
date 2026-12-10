@@ -181,3 +181,30 @@ test("swap tx requires a quote and a valid public key", async () => {
   assert.equal(ok.status, 200);
   assert.equal((await ok.json()).swapTransaction, "AQID");
 });
+
+test("app updates: latest build and APK link come from the private release via the server token", async () => {
+  const seen: { url: string; auth: string | null }[] = [];
+  const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    const headers = new Headers(init?.headers);
+    seen.push({ url, auth: headers.get("authorization") });
+    if (url.endsWith("/releases/tags/dev-latest")) {
+      return new Response(JSON.stringify({ body: "Build (abc1234)", published_at: "2026-12-10T19:00:00Z", assets: [{ id: 42, name: "livebags.apk" }] }), { status: 200 });
+    }
+    if (url.endsWith("/releases/assets/42")) {
+      return new Response(null, { status: 302, headers: { location: "https://objects.example/signed-apk" } });
+    }
+    return new Response("nope", { status: 404 });
+  }) as typeof fetch;
+  const app = createApp({ apiKey: "k", plan: "demo", fetchImpl, githubToken: "gh-test", githubRepo: "o/r" });
+  const latest = await (await app.request("http://proxy.test/v1/app/latest")).json();
+  assert.equal(latest.commit, "abc1234");
+  assert.equal(latest.downloadUrl, "http://proxy.test/v1/app/apk");
+  const apk = await app.request("http://proxy.test/v1/app/apk");
+  assert.equal(apk.status, 302);
+  assert.equal(apk.headers.get("location"), "https://objects.example/signed-apk");
+  assert.ok(seen.every((s) => s.auth === "Bearer gh-test"));
+  // Without a token the endpoints say so instead of failing oddly.
+  const off = createApp({ apiKey: "k", plan: "demo", fetchImpl });
+  assert.equal((await off.request("http://proxy.test/v1/app/latest")).status, 503);
+});

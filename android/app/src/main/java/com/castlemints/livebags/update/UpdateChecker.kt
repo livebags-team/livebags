@@ -6,6 +6,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -20,6 +21,8 @@ class UpdateChecker(private val http: OkHttpClient) {
     suspend fun check(): Update? = withContext(Dispatchers.IO) {
         val mine = BuildConfig.GIT_SHA
         if (mine == "dev") return@withContext null // local builds don't nag
+        // The repo is private, so ask our proxy first: it reads the release with a server-side token.
+        fromProxy(mine)?.let { return@withContext it }
         runCatching {
             val req = Request.Builder()
                 .url("https://api.github.com/repos/livebags-team/livebags/releases/tags/dev-latest")
@@ -39,4 +42,16 @@ class UpdateChecker(private val http: OkHttpClient) {
             }
         }.getOrNull()
     }
+
+    private fun fromProxy(mine: String): Update? = runCatching {
+        val req = Request.Builder().url(BuildConfig.PROXY_URL.trimEnd('/') + "/v1/app/latest").build()
+        http.newCall(req).execute().use { res ->
+            if (!res.isSuccessful) return@use null
+            val obj = Json.parseToJsonElement(res.body?.string().orEmpty()).jsonObject
+            val latest = obj["commit"]?.jsonPrimitive?.contentOrNull ?: return@use null
+            if (mine.startsWith(latest)) return@use null
+            val url = obj["downloadUrl"]?.jsonPrimitive?.contentOrNull ?: return@use null
+            Update(latest, url, url)
+        }
+    }.getOrNull()
 }
