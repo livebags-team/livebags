@@ -1,0 +1,138 @@
+12-10 10:18:38.907   594   728 D InstallDependencyHelper: No missing dependency for com.castlemints.livebags
+12-10 10:18:40.667   594   699 D BackupManagerService: [UserID:0] restoreAtInstall pkg=com.castlemints.livebags token=1 restoreSet=0
+12-10 10:18:40.699   594   699 I PackageManager: installation completed for package:com.castlemints.livebags. Final code path: /data/app/~~um4IiB7ApRD0o348rtQ-9Q==/com.castlemints.livebags-wd7rO0XXNk40KP5hNJo5NA==
+12-10 10:18:40.707   594   699 I AppsFilter: interaction: PackageSetting{129b911 com.android.microdroid.empty_payload/10191} -> PackageSetting{56ebfe4 com.castlemints.livebags/10216} BLOCKED
+12-10 10:18:40.717   594   967 D BackgroundInstallControlService: handlePackageAdd: checking com.castlemints.livebags
+12-10 10:18:40.717   594   967 D BackgroundInstallControlService: handlePackageAdd com.castlemints.livebags: installer (null) doesn't have INSTALL_PACKAGES permission, skipping
+12-10 10:18:42.020   594  1746 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=livebags://debug/... flg=0x10000000 xflg=0x4 pkg=com.castlemints.livebags cmp=com.castlemints.livebags/.MainActivity} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-10 10:18:42.629  2205  2205 I emints.livebags: Late-enabling -Xcheck:jni
+12-10 10:18:42.746  2205  2205 I emints.livebags: Using CollectorTypeCMC GC.
+12-10 10:18:42.747  2205  2205 W emints.livebags: Unexpected CPU variant for x86: x86_64.
+12-10 10:18:42.747  2205  2205 W emints.livebags: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-10 10:18:42.753   594   666 I AppsFilter: interaction: PackageSetting{d182b82 com.android.microdroid.empty_payload/10191} -> PackageSetting{9185293 com.castlemints.livebags/10216} BLOCKED
+12-10 10:18:42.754   594   666 E TransitionController: Set visible without transition ActivityRecord{218977840 u0 com.castlemints.livebags/.MainActivity t7} playing=false caller=com.android.server.wm.EnsureActivitiesVisibleHelper.makeVisibleAndRestartIfNeeded:246 
+12-10 10:18:43.010   594   673 I ActivityManager: Start proc 2205:com.castlemints.livebags/u0a216 for next-top-activity {com.castlemints.livebags/com.castlemints.livebags.MainActivity}
+12-10 10:18:44.354  2205  2205 D nativeloader: Configuring clns-9 for other apk /data/app/~~um4IiB7ApRD0o348rtQ-9Q==/com.castlemints.livebags-wd7rO0XXNk40KP5hNJo5NA==/base.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~um4IiB7ApRD0o348rtQ-9Q==/com.castlemints.livebags-wd7rO0XXNk40KP5hNJo5NA==/lib/x86_64:/data/app/~~um4IiB7ApRD0o348rtQ-9Q==/com.castlemints.livebags-wd7rO0XXNk40KP5hNJo5NA==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.castlemints.livebags
+12-10 10:18:44.357  2205  2205 I emints.livebags: AssetManager2(0x7f90526203f8) locale list changing from [] to [en-US]
+12-10 10:18:44.395  2205  2205 V GraphicsEnvironment: com.castlemints.livebags is not listed in per-application setting
+12-10 10:18:44.395  2205  2205 V GraphicsEnvironment: com.castlemints.livebags is not listed in ANGLE allowlist or settings, returning default
+12-10 10:18:44.544   594   665 E AppHibernationService: Package com.castlemints.livebags is not installed for user 0
+12-10 10:18:44.544   594   665 E AppHibernationService: Package com.castlemints.livebags is not installed for any user
+12-10 10:18:44.544   594   665 E AppHibernationService: Package com.castlemints.livebags is not installed for user 0
+12-10 10:18:44.544   594   665 E AppHibernationService: Package com.castlemints.livebags is not installed for any user
+12-10 10:18:44.556  2205  2205 V ActivityThread: getPackageInfo() caused update to cached ApplicationInfo for package com.castlemints.livebags
+12-10 10:18:44.569  2205  2205 I emints.livebags: AssetManager2(0x7f9052612f78) locale list changing from [] to [en-US]
+12-10 10:18:44.615  2205  2205 I emints.livebags: AssetManager2(0x7f9052613bf8) locale list changing from [] to [en-US]
+12-10 10:18:44.911   594   909 D CoreBackPreview: Window{a37194f u0 com.castlemints.livebags/com.castlemints.livebags.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@1507e86, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-10 10:18:45.771   594   950 I AppWidgetServiceImpl: Updating package stopped masked state for uid 10216 package com.castlemints.livebags isStopped false
+12-10 10:18:45.780   594   975 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10216, mPackageName='com.castlemints.livebags, mAppProcessToken='null'}
+12-10 10:18:45.856   594   594 I AppsFilter: interaction: PackageSetting{d182b82 com.android.microdroid.empty_payload/10191} -> PackageSetting{9185293 com.castlemints.livebags/10216} BLOCKED
+12-10 10:18:45.886   514   730 D NativePermissionController: updatePackagesForUid, UidPackageState{uid: 10216, packageNames: [com.castlemints.livebags]}
+12-10 10:18:46.314  2205  2205 I emints.livebags: hiddenapi: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (runtime_flags=0, domain=platform, api=unsupported) from Landroidx/compose/ui/platform/AndroidComposeView$Companion; (domain=app) using reflection: allowed
+12-10 10:18:46.387   594   767 I ImeTracker: com.castlemints.livebags:4fff92c6: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-10 10:18:46.390  2205  2205 I ImeTracker: com.castlemints.livebags:4fff92c6: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-10 10:18:46.401   594   663 I ActivityTaskManager: Displayed com.castlemints.livebags/.MainActivity for user 0: +4s706ms
+12-10 10:18:46.423  1488  1488 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=com.castlemints.livebags, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-10 10:18:46.434   594  1745 W PackageConfigPersister: App-specific configuration not found for packageName: com.castlemints.livebags and userId: 0
+12-10 10:18:46.878   594   671 D LauncherAppsService: onPackageAdded: triggering onPackageAdded for user=UserHandle{0}, packageName=com.castlemints.livebags
+12-10 10:18:46.878   594   671 D LauncherAppsService: onPackageAdded: triggering onPackageAdded for user=UserHandle{0}, packageName=com.castlemints.livebags
+12-10 10:18:46.878   594   671 D LauncherAppsService: onPackageAdded: triggering onPackageAdded for user=UserHandle{0}, packageName=com.castlemints.livebags
+12-10 10:18:46.969  1619  1619 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.castlemints.livebags], userId:[0], reason:[package is added.].
+12-10 10:18:46.971  1199  1435 I SatelliteAppTracker: onPackageAdded : com.castlemints.livebags
+12-10 10:18:46.979  1199  1435 I SatelliteAppTracker: onPackageModified : com.castlemints.livebags
+12-10 10:18:47.261  2205  2214 I emints.livebags: Compiler allocated 5042KB to compile void android.view.ViewRootImpl.performTraversals()
+12-10 10:18:47.569  1014  1014 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.castlemints.livebags, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-10 10:18:48.443   594   966 D ShortcutService: adding package: com.castlemints.livebags userId=0
+12-10 10:18:48.449   594   966 D ShortcutService: changing package: com.castlemints.livebags userId=0
+12-10 10:18:48.493  1278  1312 D LauncherAppsCallbackImpl: onPackageAdded triggered for packageName=com.castlemints.livebags, user=UserHandle{0}
+12-10 10:18:48.968  1199  1199 D CarrierSvcBindHelper: onPackageAdded: com.castlemints.livebags
+12-10 10:18:49.060  1199  1430 D ImsResolver: maybeAddedImsService, packageName: com.castlemints.livebags
+12-10 10:18:49.060  1199  1430 V ImsResolver: searchForImsServices: package=com.castlemints.livebags, users=[UserHandle{0}]
+12-10 10:18:49.060  1199  1430 V ImsResolver: searchForImsServices: package=com.castlemints.livebags, users=[UserHandle{0}]
+12-10 10:18:49.070  1199  1199 W VvmPkgInstalledRcvr: carrierVvmPkgAdded: carrier vvm packages doesn't contain com.castlemints.livebags
+12-10 10:18:49.070  1199  1199 D CarrierSvcBindHelper: onPackageModified: com.castlemints.livebags
+12-10 10:18:49.090  1199  1199 D SatelliteController: packageStateChanged: package:com.castlemints.livebags DefaultSmsPackageName:com.google.android.apps.messaging
+12-10 10:18:49.091  1199  1430 D ImsResolver: maybeAddedImsService, packageName: com.castlemints.livebags
+12-10 10:18:49.091  1199  1430 V ImsResolver: searchForImsServices: package=com.castlemints.livebags, users=[UserHandle{0}]
+12-10 10:18:49.091  1199  1430 V ImsResolver: searchForImsServices: package=com.castlemints.livebags, users=[UserHandle{0}]
+12-10 10:18:49.658   594   699 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{7913c99 com.google.android.googlequicksearchbox/10146} BLOCKED
+12-10 10:18:49.659   594   699 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{a39b5e com.google.android.as/10144} BLOCKED
+12-10 10:18:49.662   594   699 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{fe95c0c com.google.android.photopicker/10194} BLOCKED
+12-10 10:18:49.662   594   699 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{db00955 com.google.android.inputmethod.latin/10152} BLOCKED
+12-10 10:18:50.511  2205  2658 D ProfileInstaller: Installing profile for com.castlemints.livebags
+12-10 10:18:50.829  1278  1312 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.castlemints.livebags/com.castlemints.livebags.MainActivity}
+12-10 10:18:51.016  1278  1312 D AlphabeticIndexCompat: computeSectionName: cs: LiveBags sectionName: L
+12-10 10:18:51.046  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:18:51.047  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:18:51.632   594  2043 W NotificationService: Toast already killed. pkg=com.castlemints.livebags token=android.os.BinderProxy@91b7ec2
+12-10 10:18:51.976   594   645 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{eb93b10 com.google.android.documentsui/10103} BLOCKED
+12-10 10:18:52.356  1619  2436 I AiAiEcho: AppIndexer Package:[com.castlemints.livebags] UserProfile:[0] Enabled:[true].
+12-10 10:18:52.363  1619  2436 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.castlemints.livebags], userId:[0], reason:[package is updated.].
+12-10 10:18:55.695  2205  2215 I emints.livebags: Background concurrent mark compact GC freed 3378KB AllocSpace bytes, 0(0B) LOS objects, 49% free, 4631KB/9263KB, paused 50us,1.221ms total 601.118ms
+12-10 10:18:56.341  1500  2347 I Blockstore: [DataStoreImpl] Clearing Blockstore Data for package com.castlemints.livebags [CONTEXT service_id=258 ]
+12-10 10:18:56.979  1334  2329 I FontLog : Package com.castlemints.livebags has no metadata [CONTEXT service_id=132 ]
+12-10 10:18:56.980  1278  1312 D SessionCommitReceiver: Removing unneeded PromiseIcon for package: com.castlemints.livebags, install reason: 0, alreadyAddedPromiseIcon: false
+12-10 10:18:59.686   594   699 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{fc1fce5 com.google.android.googlequicksearchbox/10146} BLOCKED
+12-10 10:18:59.695   594   699 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{1094186 com.android.camera2/10154} BLOCKED
+12-10 10:18:59.696   594   699 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{68bea47 com.google.android.rkpdapp/10202} BLOCKED
+12-10 10:18:59.696   594   699 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{4de9274 com.google.android.partnersetup/10139} BLOCKED
+12-10 10:18:59.696   594   699 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{d1be39d com.google.android.cellbroadcastreceiver/10199} BLOCKED
+12-10 10:19:00.326   594  2034 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{77820c com.google.android.dialer/10135} BLOCKED
+12-10 10:19:05.095   594  1231 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{2962916 com.google.android.healthconnect.controller/10208} BLOCKED
+12-10 10:19:07.204   594  1346 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{29f72ca com.google.android.settings.intelligence/10136} BLOCKED
+12-10 10:19:07.209   594  1346 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{4fbc117 com.google.android.settings.intelligence/10136} BLOCKED
+12-10 10:19:11.238   594   699 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{34644d8 com.google.android.googlequicksearchbox/10146} BLOCKED
+12-10 10:19:11.238   594   699 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{4f55031 com.google.android.dialer/10135} BLOCKED
+12-10 10:19:11.238   594   699 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{1c84316 com.google.android.rkpdapp/10202} BLOCKED
+12-10 10:19:11.238   594   699 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{fb97497 com.google.android.settings.intelligence/10136} BLOCKED
+12-10 10:19:11.877  1278  1312 D PackageUpdatedTask: Package updated: mOp=UPDATE packages=[com.castlemints.livebags], user=UserHandle{0}
+12-10 10:19:11.995  1278  1312 D AlphabeticIndexCompat: computeSectionName: cs: LiveBags sectionName: L
+12-10 10:19:11.996  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:11.996  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:12.187   594  2024 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{d0c10eb com.google.android.apps.messaging/10145} BLOCKED
+12-10 10:19:12.223   594  1092 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{99c9a42 com.google.android.apps.safetyhub/10137} BLOCKED
+12-10 10:19:12.626  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:12.654  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:12.772  1009  1062 V WindowManagerShell: Transition requested (#11): android.os.BinderProxy@8f1f439 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=7 effectiveUid=10216 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.VIEW dat=livebags://debug/... flg=0x10000000 pkg=com.castlemints.livebags cmp=com.castlemints.livebags/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.castlemints.livebags/com.castlemints.livebags.MainActivity} numActivities=0 lastActiveTime=60102 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@4848a7e} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=true lastNonFullscreenBounds=Rect(291, 691 - 790, 1771) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 0, 0) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=undefined}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 11 }
+12-10 10:19:14.146   594   663 V WindowManager: Sent Transition (#11) createdAt=12-10 10:19:12.679 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=7 effectiveUid=10216 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.VIEW dat=livebags://debug/... flg=0x10000000 pkg=com.castlemints.livebags cmp=com.castlemints.livebags/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.castlemints.livebags/com.castlemints.livebags.MainActivity} numActivities=0 lastActiveTime=60102 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{852373d Task{3f47da8 #7 type=standard A=10216:com.castlemints.livebags}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=true lastNonFullscreenBounds=Rect(291, 691 - 790, 1771) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 0, 0) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=undefined}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 11 }
+12-10 10:19:14.146   594   663 V WindowManager:         {WCT{RemoteToken{852373d Task{3f47da8 #7 type=standard A=10216:com.castlemints.livebags}}} m=CLOSE f=NONE leash=Surface(name=Task=7)/@0x67d5dfc sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1},
+12-10 10:19:15.283   594  1346 D CoreBackPreview: Window{a37194f u0 com.castlemints.livebags/com.castlemints.livebags.MainActivity}: Setting back callback null
+12-10 10:19:16.070  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:16.071  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:18.975  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:18.975  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:19.041  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:19.041  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:19.121  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:19.121  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:20.867  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:20.868  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:21.419   594   699 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{452310e com.google.android.apps.messaging/10145} BLOCKED
+12-10 10:19:21.419   594   699 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{c5572f com.google.android.apps.safetyhub/10137} BLOCKED
+12-10 10:19:23.137  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:23.138  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:24.429  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:24.429  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:24.559  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:24.560  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:24.608  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:24.608  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:24.917   594   748 D ActivityManager: freezing 2205 com.castlemints.livebags
+12-10 10:19:26.794   594   699 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{4af4042 com.google.android.apps.messaging/10145} BLOCKED
+12-10 10:19:26.873  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:26.873  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:28.232   594   699 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{86c8b0e com.google.android.as/10144} BLOCKED
+12-10 10:19:32.033   594   699 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{1c42c0 com.google.android.apps.messaging/10145} BLOCKED
+12-10 10:19:32.484  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:32.484  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:35.164   594   699 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{d37fbc2 com.google.android.youtube/10153} BLOCKED
+12-10 10:19:35.164   594   699 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{58982b3 com.google.android.apps.maps/10159} BLOCKED
+12-10 10:19:35.698  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:35.698  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:35.961  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:35.961  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:37.449   594   699 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{cb9fcf5 com.google.android.apps.messaging/10145} BLOCKED
+12-10 10:19:37.551  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:37.551  1278  1278 D AlphabeticalAppsList: addAppsWithSections: adding sectionName: L with appInfoTitle: LiveBags
+12-10 10:19:46.517   594   699 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{5deddd0 com.google.android.as/10144} BLOCKED
+12-10 10:19:46.517   594   699 I AppsFilter: interaction: PackageSetting{9185293 com.castlemints.livebags/10216} -> PackageSetting{65a01c9 com.google.android.photopicker/10194} BLOCKED
