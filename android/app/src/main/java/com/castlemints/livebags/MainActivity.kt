@@ -112,7 +112,6 @@ class MainActivity : ComponentActivity() {
         val hapticsOn = remember { mutableStateOf(Haptics.isEnabled(this@MainActivity)) }
         val trade by vm.trade.collectAsStateWithLifecycle()
         val update by vm.update.collectAsStateWithLifecycle()
-        val keepAliveNeeded = remember(refresh.intValue) { !KeepAlive.isUnrestricted(this@MainActivity) }
         val openUrl: (String) -> Unit = { url -> runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) } }
 
         // Re-read notification / Live Update permissions whenever the user comes back to the app.
@@ -121,6 +120,7 @@ class MainActivity : ComponentActivity() {
             refresh.intValue++
             onPauseOrDispose { }
         }
+        val keepAliveNeeded = remember(refresh.intValue) { !KeepAlive.isUnrestricted(this@MainActivity) }
         val live = remember(refresh.intValue) {
             LiveStatus(LiveUpdates.canNotify(this@MainActivity), LiveUpdates.canPromote(this@MainActivity))
         }
