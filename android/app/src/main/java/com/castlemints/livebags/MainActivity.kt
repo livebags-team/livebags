@@ -77,6 +77,14 @@ class MainActivity : ComponentActivity() {
             startActivity(Intent(this, DeskActivity::class.java))
             return
         }
+        if (BuildConfig.DEBUG && data.scheme == "livebags" && data.host == "debug" && data.path == "/discover") {
+            vm.home(); vm.navigate(Screen.Search)
+            return
+        }
+        if (BuildConfig.DEBUG && data.scheme == "livebags" && data.host == "debug" && data.path == "/token") {
+            data.getQueryParameter("mint")?.let { vm.home(); vm.navigate(Screen.Token(it)) }
+            return
+        }
         if (BuildConfig.DEBUG && data.scheme == "livebags" && data.host == "debug" && data.path == "/open") {
             val mint = data.getQueryParameter("mint") ?: return
             vm.debugOpen(

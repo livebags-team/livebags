@@ -59,6 +59,17 @@ shot 06-desk-mode
 adb shell settings put system user_rotation 0
 adb shell input keyevent KEYCODE_BACK
 
+# New screens: Discover (trending movers) and the open-bag card.
+adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/discover" $PKG
+sleep 12
+shot 07-discover
+adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/token?mint=$BONK" $PKG
+sleep 12
+shot 08-token
+adb shell input swipe 540 1800 540 700 300
+sleep 2
+shot 09-open-bag-card
+
 # Evidence for the report: is the notification promoted, and what does the chip say?
 adb shell dumpsys notification --noredact > "$OUT/dumpsys-notification.txt" 2>&1 || true
 # Pull out our app's records in full so the promoted flag / chip text are visible.
