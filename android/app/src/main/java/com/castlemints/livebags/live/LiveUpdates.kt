@@ -97,9 +97,33 @@ object LiveUpdates {
     }
 
     /** Extra material the tracker keeps per bag: recent prices for the sparkline, the token logo, and the pulse phase. */
-    data class Extras(val history: List<Double> = emptyList(), val logo: android.graphics.Bitmap? = null, val phase: Int = 0) {
+    data class Extras(
+        val history: List<Double> = emptyList(),
+        val logo: android.graphics.Bitmap? = null,
+        val phase: Int = 0,
+        /** Frames since a milestone (25/50/75% of the way to a target) was crossed; -1 = none. */
+        val burstAge: Int = -1,
+        val reduceMotion: Boolean = false,
+    ) {
         val pulse: Boolean get() = phase % 2 == 0
     }
+
+    /** 0..1: how fast the price is moving (≈1 at a 1% move over the last few ticks). */
+    private fun energy(history: List<Double>): Float {
+        if (history.size < 2) return 0f
+        val ref = history[maxOf(0, history.size - 5)]
+        if (ref <= 0) return 0f
+        return (kotlin.math.abs(history.last() / ref - 1) * 100).toFloat().coerceIn(0f, 1f)
+    }
+
+    private fun motion(context: Context, extras: Extras, pct: Double, riderPx: Int?) = NotificationArt.Motion(
+        frame = extras.phase,
+        trend = BagMath.trend(extras.history),
+        energy = energy(extras.history),
+        burstAge = extras.burstAge,
+        rider = riderPx?.let { NotificationArt.rider(context, pct, it) },
+        reduceMotion = extras.reduceMotion,
+    )
 
     data class Texts(val title: String, val text: String, val chip: String, val sub: String)
 
@@ -223,12 +247,21 @@ object LiveUpdates {
             v.setImageViewBitmap(
                 R.id.bar,
                 NotificationArt.targetBar(
-                    bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct, (320 * density).toInt(), (26 * density).toInt(),
-                    extras.pulse, BagMath.trend(extras.history), extras.phase,
+                    bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct, (320 * density).toInt(), (30 * density).toInt(),
+                    motion(context, extras, pct, (30 * density).toInt()),
                 ),
             )
             val (gaining, share) = BagMath.towardTarget(bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct)
-            v.setTextViewText(R.id.progress_text, if (gaining) "▲ $share% of the way to take-profit" else "▼ $share% of the way to stop-loss")
+            v.setTextViewText(
+                R.id.progress_text,
+                when {
+                    gaining && share >= 80 -> "✨ Almost there · $share% of the way to take-profit"
+                    !gaining && share >= 80 -> "⚠ Close to stop-loss · $share% of the way"
+                    extras.burstAge in 0..5 -> "🎉 $share% of the way to ${if (gaining) "take-profit" else "stop-loss"}"
+                    gaining -> "▲ $share% of the way to take-profit"
+                    else -> "▼ $share% of the way to stop-loss"
+                },
+            )
             v.setTextColor(R.id.progress_text, if (gaining) GREEN else RED)
             v.setTextViewText(R.id.sl, "🛡 SL ${Fmt.usd(BagMath.stopLossPrice(bag.entryPriceUsd, bag.stopLossPct))}")
             v.setTextViewText(R.id.tp, "TP ${Fmt.usd(BagMath.takeProfitPrice(bag.entryPriceUsd, bag.takeProfitPct))} 🏁")
@@ -241,7 +274,7 @@ object LiveUpdates {
                 R.id.bar,
                 NotificationArt.targetBar(
                     bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct, (300 * density).toInt(), (16 * density).toInt(),
-                    extras.pulse, BagMath.trend(extras.history), extras.phase,
+                    motion(context, extras, pct, null),
                 ),
             )
         }

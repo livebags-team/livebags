@@ -36,6 +36,8 @@ class BagTrackerService : LifecycleService() {
     private val logos = mutableMapOf<String, android.graphics.Bitmap?>()
     private val seeded = mutableSetOf<String>()
     private var phase = 0
+    private val lastMilestone = mutableMapOf<String, Int>()
+    private val burstAt = mutableMapOf<String, Int>()
     private var pulseLoop: Job? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -53,8 +55,13 @@ class BagTrackerService : LifecycleService() {
         // Below Android 16 the card is custom: pulse its live dot and glow between price ticks (no network).
         if (Build.VERSION.SDK_INT < 36 && pulseLoop?.isActive != true) pulseLoop = lifecycleScope.launch {
             while (isActive) {
-                delay(PULSE_MS)
-                phase = (phase + 1) % 6
+                // Android drops notification updates above ~5 per second per app, so pace frames by bag count.
+                val n = app.store.pinnedOpen().size.coerceAtLeast(1)
+                delay(FRAME_MS * n)
+                // Nobody sees the card with the screen off: skip frames to save battery.
+                val pm = getSystemService(android.os.PowerManager::class.java)
+                if (pm != null && !pm.isInteractive) continue
+                phase++
                 refreshNotifications()
             }
         }
@@ -63,7 +70,30 @@ class BagTrackerService : LifecycleService() {
 
     private fun priceOf(bag: Bag): Double = bag.lastPriceUsd ?: bag.entryPriceUsd
 
-    private fun extrasFor(bag: Bag) = LiveUpdates.Extras(history[bag.id]?.toList().orEmpty(), logos[bag.id], phase)
+    private fun extrasFor(bag: Bag) = LiveUpdates.Extras(
+        history = history[bag.id]?.toList().orEmpty(),
+        logo = logos[bag.id],
+        phase = phase,
+        burstAge = burstAt[bag.id]?.let { phase - it }?.takeIf { it in 0..5 } ?: -1,
+        reduceMotion = reduceMotion(),
+    )
+
+    /** Honour the system "remove animations" setting. */
+    private fun reduceMotion(): Boolean = runCatching {
+        android.provider.Settings.Global.getFloat(contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    }.getOrDefault(false)
+
+    /** Celebrate crossing 25/50/75% of the way to take-profit (or warn toward stop-loss). */
+    private fun checkMilestone(bag: Bag, price: Double) {
+        val (gaining, share) = BagMath.towardTarget(bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct)
+        val level = (share / 25).coerceAtMost(3) * (if (gaining) 1 else -1)
+        val prev = lastMilestone.put(bag.id, level) ?: return // first sighting: no celebration
+        val sameSide = prev == 0 || (prev > 0) == (level > 0)
+        if (level != 0 && sameSide && kotlin.math.abs(level) > kotlin.math.abs(prev)) {
+            burstAt[bag.id] = phase
+            Haptics.play(this, if (gaining) Haptics.Cue.RISE else Haptics.Cue.FALL)
+        }
+    }
 
     private fun record(bagId: String, price: Double) {
         val h = history.getOrPut(bagId) { ArrayDeque() }
@@ -126,6 +156,7 @@ class BagTrackerService : LifecycleService() {
                 if (price != null && price > 0) {
                     app.store.update(bag.id) { it.copy(lastPriceUsd = price, lastPriceAt = now) }
                     record(bag.id, price)
+                    checkMilestone(bag, price)
                     when (BagMath.outcome(bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct)) {
                         BagMath.Outcome.TAKE_PROFIT -> {
                             BagActions.onTargetHit(this, bag, CloseReason.TAKE_PROFIT, price); continue
@@ -196,7 +227,7 @@ class BagTrackerService : LifecycleService() {
     companion object {
         private const val TAG = "BagTracker"
         const val POLL_MS = 15_000L
-        private const val PULSE_MS = 1_000L
+        private const val FRAME_MS = 500L
         private const val HISTORY = 60
         private const val PLACEHOLDER_ID = 9_999
 

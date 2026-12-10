@@ -61,7 +61,27 @@ object NotificationArt {
      * Stop-loss -> entry -> take-profit bar: a thick dark track tinted red on the loss side and green on the
      * gain side, a bright gradient fill from entry to the price, a ringed glowing tracker and marching chevrons.
      */
-    fun targetBar(entry: Double, current: Double, tpPct: Double, slPct: Double, w: Int, h: Int, glow: Boolean, trend: Int = 0, phase: Int = 0): Bitmap {
+    /**
+     * Motion inputs for one frame of the bar.
+     * [frame] advances ~2x per second; [energy] 0..1 is how fast the price is moving;
+     * [burstAge] counts frames since a 25/50/75% milestone was crossed (-1 = none); [rider] is Bagsy as the tracker.
+     */
+    data class Motion(
+        val frame: Int = 0,
+        val trend: Int = 0,
+        val energy: Float = 0f,
+        val burstAge: Int = -1,
+        val rider: Bitmap? = null,
+        val reduceMotion: Boolean = false,
+    )
+
+    fun targetBar(entry: Double, current: Double, tpPct: Double, slPct: Double, w: Int, h: Int, glow: Boolean, trend: Int = 0, phase: Int = 0): Bitmap =
+        targetBar(entry, current, tpPct, slPct, w, h, Motion(frame = phase, trend = trend))
+
+    fun targetBar(entry: Double, current: Double, tpPct: Double, slPct: Double, w: Int, h: Int, mo: Motion): Bitmap {
+        val glow = mo.frame % 2 == 0
+        val trend = if (mo.reduceMotion) 0 else mo.trend
+        val phase = mo.frame
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val m = BagMath.progressModel(entry, current, tpPct, slPct)
@@ -97,6 +117,56 @@ object NotificationArt {
             // Glossy highlight on the upper half.
             c.drawRoundRect(RectF(a + round * 0.4f, top + barH * 0.12f, b - round * 0.4f, top + barH * 0.42f), round, round,
                 Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(60, 255, 255, 255) })
+            // Material 3 Expressive-style wave flowing through the fill. Its height follows how fast the price moves.
+            if (!mo.reduceMotion) {
+                val amp = barH * (0.08f + 0.22f * mo.energy.coerceIn(0f, 1f))
+                val wl = barH * 2.2f
+                val shift = (phase % 8) / 8f * wl * (if (rising) 1 else -1)
+                val wave = Path()
+                var px = a
+                wave.moveTo(px, h / 2f)
+                while (px <= b) {
+                    val y = h / 2f + amp * kotlin.math.sin(((px - a + shift) / wl) * 2 * Math.PI).toFloat()
+                    wave.lineTo(px, y); px += 2f
+                }
+                c.save()
+                c.clipRect(a + round * 0.3f, top, b - round * 0.3f, bottom)
+                c.drawPath(wave, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    style = Paint.Style.STROKE; strokeWidth = barH * 0.16f; strokeCap = Paint.Cap.ROUND
+                    color = Color.argb(150, 255, 255, 255)
+                })
+                c.restore()
+            }
+        }
+        // Almost there: gold sparkles twinkle at the take-profit end; a red heartbeat pulses at the stop-loss end.
+        val share = BagMath.towardTarget(entry, current, tpPct, slPct)
+        if (!mo.reduceMotion && share.second >= 80) {
+            if (share.first) {
+                val gold = 0xFFFACC15.toInt()
+                for (i in 0 until 3) {
+                    val on = (phase + i) % 3 == 0
+                    val sx = right - r * (0.3f + i * 0.9f); val sy = h * (if (i % 2 == 0) 0.22f else 0.78f)
+                    sparkle(c, sx, sy, h * (if (on) 0.2f else 0.11f), Color.argb(if (on) 255 else 120, 250, 204, 21))
+                }
+                c.drawRoundRect(RectF(right - r * 0.6f, top, right, bottom), round, round, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = gold })
+            } else {
+                val beat = if (phase % 2 == 0) 1f else 0.55f
+                c.drawCircle(left, h / 2f, r * beat, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = Color.argb((160 * beat).toInt(), 239, 68, 68)
+                    maskFilter = BlurMaskFilter(r * 0.5f, BlurMaskFilter.Blur.NORMAL)
+                })
+            }
+        }
+        // Comet trail behind the tracker, opposite to the direction of travel.
+        if (trend != 0) {
+            val back = if (trend > 0) -1 else 1
+            val tc = if (trend > 0) GREEN else RED
+            for (i in 1..5) {
+                val tx = x + back * r * 0.55f * i
+                if (tx < left || tx > right) continue
+                val alpha = (170 - i * 30).coerceAtLeast(20)
+                c.drawCircle(tx, h / 2f, barH * (0.42f - i * 0.06f), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(alpha, Color.red(tc), Color.green(tc), Color.blue(tc)) })
+            }
         }
         // Entry marker.
         c.drawRoundRect(RectF(entryX - h * 0.05f, top - h * 0.06f, entryX + h * 0.05f, bottom + h * 0.06f), h * 0.05f, h * 0.05f,
@@ -127,9 +197,55 @@ object NotificationArt {
             color = Color.argb(140, Color.red(col), Color.green(col), Color.blue(col))
             maskFilter = BlurMaskFilter(r * 0.45f, BlurMaskFilter.Blur.NORMAL)
         })
-        c.drawCircle(x, h / 2f, r * 0.82f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col })
-        c.drawCircle(x, h / 2f, r * 0.55f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE })
+        val rider = mo.rider
+        if (rider != null) {
+            // Bagsy rides the bar like a courier on a delivery map, with a little hop every other frame.
+            val hop = if (mo.reduceMotion || trend == 0) 0f else if (phase % 2 == 0) -h * 0.08f else 0f
+            val rh = h * 1.0f
+            val rw = rh * rider.width / rider.height
+            c.drawBitmap(rider, null, RectF(x - rw / 2, (h - rh) / 2 + hop, x + rw / 2, (h + rh) / 2 + hop), Paint(Paint.FILTER_BITMAP_FLAG))
+        } else {
+            c.drawCircle(x, h / 2f, r * 0.82f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col })
+            c.drawCircle(x, h / 2f, r * 0.55f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE })
+        }
+        // Milestone burst (25/50/75% of the way): confetti flies out from the tracker for a few frames.
+        if (!mo.reduceMotion && mo.burstAge in 0..5) {
+            val t = (mo.burstAge + 1) / 6f
+            val colors = intArrayOf(0xFFFACC15.toInt(), GREEN, 0xFF9945FF.toInt(), Color.WHITE, 0xFF38BDF8.toInt(), 0xFFF472B6.toInt())
+            for (i in 0 until 10) {
+                val ang = (i / 10f) * 2 * Math.PI + i * 0.3
+                val dist = h * (0.4f + 1.4f * t)
+                val px = x + (kotlin.math.cos(ang) * dist).toFloat()
+                val py = h / 2f + (kotlin.math.sin(ang) * dist * 0.5f).toFloat()
+                if (px < 0 || px > w) continue
+                val a = (255 * (1 - t)).toInt().coerceIn(0, 255)
+                val cc = colors[i % colors.size]
+                if (i % 2 == 0) sparkle(c, px, py, h * 0.16f * (1 - t * 0.5f), Color.argb(a, Color.red(cc), Color.green(cc), Color.blue(cc)))
+                else c.drawCircle(px, py, h * 0.07f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(a, Color.red(cc), Color.green(cc), Color.blue(cc)) })
+            }
+        }
         return bmp
+    }
+
+    /** Four-pointed star. */
+    private fun sparkle(c: Canvas, cx: Float, cy: Float, s: Float, color: Int) {
+        val p = Path().apply {
+            moveTo(cx, cy - s); quadTo(cx, cy, cx + s, cy); quadTo(cx, cy, cx, cy + s); quadTo(cx, cy, cx - s, cy); quadTo(cx, cy, cx, cy - s); close()
+        }
+        c.drawPath(p, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
+    }
+
+    private val riders = mutableMapOf<Int, Bitmap>()
+
+    /** Bagsy (in the current mood) rendered once per mood for riding the bar. */
+    fun rider(context: android.content.Context, pnlPct: Double, heightPx: Int): Bitmap? {
+        val res = bagsyFor(pnlPct)
+        return riders.getOrPut(res * 31 + heightPx) {
+            val d = androidx.core.content.ContextCompat.getDrawable(context, res) ?: return null
+            val wpx = (heightPx * d.intrinsicWidth.toFloat() / d.intrinsicHeight).toInt().coerceAtLeast(1)
+            val b = Bitmap.createBitmap(wpx, heightPx, Bitmap.Config.ARGB_8888)
+            d.setBounds(0, 0, wpx, heightPx); d.draw(Canvas(b)); b
+        }
     }
 
     /** Bagsy's mood follows the bag. */
