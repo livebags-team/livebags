@@ -97,7 +97,9 @@ object LiveUpdates {
     }
 
     /** Extra material the tracker keeps per bag: recent prices for the sparkline, the token logo, and the pulse phase. */
-    data class Extras(val history: List<Double> = emptyList(), val logo: android.graphics.Bitmap? = null, val pulse: Boolean = true)
+    data class Extras(val history: List<Double> = emptyList(), val logo: android.graphics.Bitmap? = null, val phase: Int = 0) {
+        val pulse: Boolean get() = phase % 2 == 0
+    }
 
     data class Texts(val title: String, val text: String, val chip: String, val sub: String)
 
@@ -219,14 +221,27 @@ object LiveUpdates {
             )
             v.setImageViewBitmap(
                 R.id.bar,
-                NotificationArt.targetBar(bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct, (320 * density).toInt(), (22 * density).toInt(), extras.pulse),
+                NotificationArt.targetBar(
+                    bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct, (320 * density).toInt(), (22 * density).toInt(),
+                    extras.pulse, BagMath.trend(extras.history), extras.phase,
+                ),
             )
+            val (gaining, share) = BagMath.towardTarget(bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct)
+            v.setTextViewText(R.id.progress_text, if (gaining) "▲ $share% of the way to take-profit" else "▼ $share% of the way to stop-loss")
+            v.setTextColor(R.id.progress_text, if (gaining) GREEN else RED)
             v.setTextViewText(R.id.sl, "🛡 SL ${Fmt.usd(BagMath.stopLossPrice(bag.entryPriceUsd, bag.stopLossPct))}")
             v.setTextViewText(R.id.tp, "TP ${Fmt.usd(BagMath.takeProfitPrice(bag.entryPriceUsd, bag.takeProfitPct))} 🏁")
         } else {
             v.setImageViewBitmap(
                 R.id.spark,
-                NotificationArt.sparkline(extras.history.ifEmpty { listOf(bag.entryPriceUsd, price) }, bag.entryPriceUsd, (72 * density).toInt(), (30 * density).toInt(), extras.pulse),
+                NotificationArt.sparkline(extras.history.ifEmpty { listOf(bag.entryPriceUsd, price) }, bag.entryPriceUsd, (64 * density).toInt(), (22 * density).toInt(), extras.pulse),
+            )
+            v.setImageViewBitmap(
+                R.id.bar,
+                NotificationArt.targetBar(
+                    bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct, (300 * density).toInt(), (12 * density).toInt(),
+                    extras.pulse, BagMath.trend(extras.history), extras.phase,
+                ),
             )
         }
         return v

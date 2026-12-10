@@ -31,6 +31,34 @@ object Haptics {
     private const val PREFS = "haptics"
     private const val KEY_ON = "ticker_on"
     private const val KEY_STEP = "step_pct"
+    private const val KEY_SOUND = "sound_on"
+
+    /** Step sizes the user can pick for the ticker. */
+    val STEP_OPTIONS = listOf(0.2, 0.5, 1.0, 2.0, 5.0, 10.0, 25.0, 50.0, 75.0, 100.0)
+
+    fun isSoundOn(context: Context): Boolean = context.getSharedPreferences(PREFS, 0).getBoolean(KEY_SOUND, false)
+
+    fun setSoundOn(context: Context, on: Boolean) = context.getSharedPreferences(PREFS, 0).edit { putBoolean(KEY_SOUND, on) }
+
+    /** Short tick sound on the notification stream (follows the phone's volume and silent mode). */
+    private fun tone(context: Context, cue: Cue) {
+        if (!isSoundOn(context)) return
+        val am = context.getSystemService(android.media.AudioManager::class.java)
+        if (am != null && am.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL) return
+        val (t, ms) = when (cue) {
+            Cue.RISE -> android.media.ToneGenerator.TONE_PROP_BEEP to 90
+            Cue.FALL -> android.media.ToneGenerator.TONE_PROP_NACK to 120
+            Cue.NEAR_TP -> android.media.ToneGenerator.TONE_PROP_BEEP2 to 160
+            Cue.NEAR_SL -> android.media.ToneGenerator.TONE_SUP_ERROR to 200
+            Cue.HIT_TP -> android.media.ToneGenerator.TONE_PROP_ACK to 300
+            Cue.HIT_SL -> android.media.ToneGenerator.TONE_SUP_ERROR to 400
+        }
+        runCatching {
+            val g = android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION, 70)
+            g.startTone(t, ms)
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ g.release() }, ms + 100L)
+        }
+    }
 
     fun isEnabled(context: Context): Boolean = context.getSharedPreferences(PREFS, 0).getBoolean(KEY_ON, true)
 
@@ -65,6 +93,7 @@ object Haptics {
         else @Suppress("DEPRECATION") context.getSystemService(Vibrator::class.java)
 
     fun play(context: Context, cue: Cue) {
+        tone(context, cue)
         if (!isEnabled(context)) return
         val v = vibrator(context) ?: return
         if (!v.hasVibrator()) return

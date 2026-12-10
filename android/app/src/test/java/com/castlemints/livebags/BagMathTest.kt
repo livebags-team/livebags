@@ -106,3 +106,25 @@ class TradeMathTest {
         assertEquals(0.0, T.fillPriceUsd("500000000", 200.0, "0", 5), 0.0)
     }
 }
+
+class ProgressTextTest {
+    @Test fun towardTarget() {
+        assertEquals(true to 50, BagMath.towardTarget(1.0, 1.05, 10.0, 10.0))
+        assertEquals(false to 30, BagMath.towardTarget(1.0, 0.97, 10.0, 10.0))
+        assertEquals(true to 100, BagMath.towardTarget(1.0, 1.5, 10.0, 10.0))
+        assertEquals(true to 0, BagMath.towardTarget(1.0, 1.0, 10.0, 10.0))
+    }
+
+    @Test fun trend() {
+        assertEquals(1, BagMath.trend(listOf(1.0, 1.0, 1.0, 1.0, 1.01)))
+        assertEquals(-1, BagMath.trend(listOf(1.0, 1.0, 0.99)))
+        assertEquals(0, BagMath.trend(listOf(1.0, 1.0)))
+        assertEquals(0, BagMath.trend(listOf(1.0)))
+    }
+
+    @Test fun smallHapticSteps() {
+        assertEquals(Haptics.Cue.RISE, Haptics.cueFor(2, 0.61, 10.0, 10.0, 0.2))
+        assertEquals(null, Haptics.cueFor(0, 20.0, 100.0, 50.0, 25.0))
+        assertEquals(Haptics.Cue.RISE, Haptics.cueFor(0, 26.0, 100.0, 50.0, 25.0))
+    }
+}

@@ -135,4 +135,13 @@
             android:textColor="#FF22C55E"
             android:textSize="11sp" />
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/progress_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:gravity="center_horizontal"
+        android:textSize="12sp"
+        android:textStyle="bold" />
 </LinearLayout>

@@ -35,7 +35,7 @@ class BagTrackerService : LifecycleService() {
     private val history = mutableMapOf<String, ArrayDeque<Double>>()
     private val logos = mutableMapOf<String, android.graphics.Bitmap?>()
     private val seeded = mutableSetOf<String>()
-    private var pulse = true
+    private var phase = 0
     private var pulseLoop: Job? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -54,7 +54,7 @@ class BagTrackerService : LifecycleService() {
         if (Build.VERSION.SDK_INT < 36 && pulseLoop?.isActive != true) pulseLoop = lifecycleScope.launch {
             while (isActive) {
                 delay(PULSE_MS)
-                pulse = !pulse
+                phase = (phase + 1) % 6
                 refreshNotifications()
             }
         }
@@ -63,7 +63,7 @@ class BagTrackerService : LifecycleService() {
 
     private fun priceOf(bag: Bag): Double = bag.lastPriceUsd ?: bag.entryPriceUsd
 
-    private fun extrasFor(bag: Bag) = LiveUpdates.Extras(history[bag.id]?.toList().orEmpty(), logos[bag.id], pulse)
+    private fun extrasFor(bag: Bag) = LiveUpdates.Extras(history[bag.id]?.toList().orEmpty(), logos[bag.id], phase)
 
     private fun record(bagId: String, price: Double) {
         val h = history.getOrPut(bagId) { ArrayDeque() }
@@ -196,7 +196,7 @@ class BagTrackerService : LifecycleService() {
     companion object {
         private const val TAG = "BagTracker"
         const val POLL_MS = 15_000L
-        private const val PULSE_MS = 1_500L
+        private const val PULSE_MS = 1_000L
         private const val HISTORY = 60
         private const val PLACEHOLDER_ID = 9_999
 

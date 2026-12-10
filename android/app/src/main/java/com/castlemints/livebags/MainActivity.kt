@@ -110,6 +110,8 @@ class MainActivity : ComponentActivity() {
         val wallet by vm.wallet.collectAsStateWithLifecycle()
         val toast by vm.toast.collectAsStateWithLifecycle()
         val hapticsOn = remember { mutableStateOf(Haptics.isEnabled(this@MainActivity)) }
+        val hapticStep = remember { mutableStateOf(Haptics.stepPct(this@MainActivity)) }
+        val soundOn = remember { mutableStateOf(Haptics.isSoundOn(this@MainActivity)) }
         val trade by vm.trade.collectAsStateWithLifecycle()
         val update by vm.update.collectAsStateWithLifecycle()
         val openUrl: (String) -> Unit = { url -> runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) } }
@@ -164,6 +166,10 @@ class MainActivity : ComponentActivity() {
                     onEnableLiveUpdates = { startActivity(LiveUpdates.promotionSettingsIntent(this@MainActivity)) },
                     hapticsOn = hapticsOn.value,
                     onToggleHaptics = { on -> Haptics.setEnabled(this@MainActivity, on); hapticsOn.value = on },
+                    hapticStep = hapticStep.value,
+                    onHapticStep = { v -> Haptics.setStepPct(this@MainActivity, v); hapticStep.value = v },
+                    soundOn = soundOn.value,
+                    onToggleSound = { on -> Haptics.setSoundOn(this@MainActivity, on); soundOn.value = on },
                     onFeel = {
                         val lead = bags.filter { it.isOpen }.let { o -> o.firstOrNull { it.pinned } ?: o.firstOrNull() }
                         if (lead != null) {

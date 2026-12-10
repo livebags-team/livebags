@@ -58,7 +58,7 @@ object NotificationArt {
     }
 
     /** Stop-loss -> entry -> take-profit bar with a red-to-green gradient and a glowing tracker. */
-    fun targetBar(entry: Double, current: Double, tpPct: Double, slPct: Double, w: Int, h: Int, glow: Boolean): Bitmap {
+    fun targetBar(entry: Double, current: Double, tpPct: Double, slPct: Double, w: Int, h: Int, glow: Boolean, trend: Int = 0, phase: Int = 0): Bitmap {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val m = BagMath.progressModel(entry, current, tpPct, slPct)
@@ -79,6 +79,26 @@ object NotificationArt {
         val a = minOf(entryX, x); val b = maxOf(entryX, x)
         if (b - a > 1f) c.drawRoundRect(RectF(a, top, b, top + barH), barH / 2, barH / 2, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col })
         c.drawRect(entryX - h * 0.04f, top - h * 0.1f, entryX + h * 0.04f, top + barH + h * 0.1f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(200, 255, 255, 255) })
+        // Marching chevrons ahead of the tracker: toward take-profit when rising, toward stop-loss when falling.
+        if (trend != 0) {
+            val dir = if (trend > 0) 1 else -1
+            val chevCol = if (trend > 0) GREEN else RED
+            val gap = h * 0.62f
+            val size = barH * 1.15f
+            val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = h * 0.09f; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
+            for (i in 0 until 3) {
+                val cx = x + dir * (r * 0.9f + gap * (i + 0.6f))
+                if (cx < left || cx > right) continue
+                val lit = (phase % 3) == i
+                p.color = Color.argb(if (lit) 255 else 95, Color.red(chevCol), Color.green(chevCol), Color.blue(chevCol))
+                val path = Path().apply {
+                    moveTo(cx - dir * size * 0.45f, h / 2f - size * 0.7f)
+                    lineTo(cx + dir * size * 0.45f, h / 2f)
+                    lineTo(cx - dir * size * 0.45f, h / 2f + size * 0.7f)
+                }
+                c.drawPath(path, p)
+            }
+        }
         if (glow) c.drawCircle(x, h / 2f, r * 0.95f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.argb(120, Color.red(col), Color.green(col), Color.blue(col))
             maskFilter = BlurMaskFilter(r * 0.4f, BlurMaskFilter.Blur.NORMAL)

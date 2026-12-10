@@ -100,6 +100,10 @@ fun HomeScreen(
     onEnableLiveUpdates: () -> Unit,
     hapticsOn: Boolean,
     onToggleHaptics: (Boolean) -> Unit,
+    hapticStep: Double,
+    onHapticStep: (Double) -> Unit,
+    soundOn: Boolean,
+    onToggleSound: (Boolean) -> Unit,
     onFeel: () -> Unit,
     onPreviewDesk: () -> Unit,
     onDeskSettings: () -> Unit,
@@ -242,11 +246,22 @@ fun HomeScreen(
                         Column(Modifier.weight(1f)) {
                             Text("Haptic ticker", fontWeight = FontWeight.Bold)
                             Text(
-                                "Feel each 1% move of a live bag: a rise-and-click up, a fall-and-thud down, ticks near take-profit, thuds near stop-loss.",
+                                "Feel every ${fmtStep(hapticStep)} move of a live bag: a rise-and-click up, a fall-and-thud down, ticks near take-profit, thuds near stop-loss.",
                                 color = LB.Muted, fontSize = 13.sp,
                             )
                         }
                         androidx.compose.material3.Switch(checked = hapticsOn, onCheckedChange = onToggleHaptics)
+                    }
+                    Text("Vibrate on every move of", color = LB.Muted, fontSize = 12.sp)
+                    val opts = com.castlemints.livebags.haptics.Haptics.STEP_OPTIONS
+                    ChipRow(opts.take(5), hapticStep, { fmtStep(it) }) { onHapticStep(it) }
+                    ChipRow(opts.drop(5), hapticStep, { fmtStep(it) }) { onHapticStep(it) }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Tick sound", fontWeight = FontWeight.Medium)
+                            Text("A short beep with each cue (follows your ringer mode).", color = LB.Muted, fontSize = 12.sp)
+                        }
+                        androidx.compose.material3.Switch(checked = soundOn, onCheckedChange = onToggleSound)
                     }
                     OutlinedButton(onClick = onFeel, enabled = open.isNotEmpty()) { Text("Feel my bags now") }
                     Text("Tip: add the \"Feel my bags\" tile to Quick Settings to check your PnL without looking.", color = LB.Muted, fontSize = 12.sp)
@@ -692,3 +707,5 @@ fun ImportScreen(
         }
     }
 }
+
+private fun fmtStep(v: Double): String = (if (v < 1) "%.1f".format(java.util.Locale.US, v) else v.toInt().toString()) + "%"

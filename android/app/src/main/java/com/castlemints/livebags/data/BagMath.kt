@@ -53,6 +53,32 @@ object BagMath {
         )
     }
 
+    /**
+     * How far along the way to a target the price is, 0..100.
+     * Positive side: share of the entry -> take-profit distance covered. Negative side: share of entry -> stop-loss.
+     */
+    fun towardTarget(entry: Double, current: Double, tpPct: Double, slPct: Double): Pair<Boolean, Int> {
+        return if (current >= entry) {
+            val span = takeProfitPrice(entry, tpPct) - entry
+            true to (if (span <= 0) 0 else ((current - entry) / span * 100).roundToInt().coerceIn(0, 100))
+        } else {
+            val span = entry - stopLossPrice(entry, slPct)
+            false to (if (span <= 0) 0 else ((entry - current) / span * 100).roundToInt().coerceIn(0, 100))
+        }
+    }
+
+    /** Direction of the latest move from a short price history: +1 rising, -1 falling, 0 flat. */
+    fun trend(history: List<Double>, lookback: Int = 4): Int {
+        if (history.size < 2) return 0
+        val last = history.last()
+        val ref = history[maxOf(0, history.size - 1 - lookback)]
+        return when {
+            last > ref * 1.000001 -> 1
+            last < ref * 0.999999 -> -1
+            else -> 0
+        }
+    }
+
     /** Text for the status-bar chip. Kept to 7 characters or fewer. */
     fun chipText(pnlPct: Double): String {
         val sign = if (pnlPct >= 0) "+" else "−"
