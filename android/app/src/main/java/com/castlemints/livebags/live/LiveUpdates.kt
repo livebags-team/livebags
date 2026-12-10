@@ -208,7 +208,8 @@ object LiveUpdates {
         v.setTextColor(R.id.pnl_pct, col)
         // A real ticking clock: Chronometer updates itself every second inside the notification.
         val base = android.os.SystemClock.elapsedRealtime() - (System.currentTimeMillis() - bag.openedAt)
-        v.setChronometer(R.id.live_clock, base, "LIVE · %s", true)
+        // Compact card: just the ticking time next to the pulsing dot; expanded card spells out LIVE.
+        v.setChronometer(R.id.live_clock, base, if (layout == R.layout.notif_bag_big) "LIVE · %s" else "%s", true)
         v.setInt(R.id.live_dot, "setImageAlpha", if (extras.pulse) 255 else 70)
         v.setImageViewResource(R.id.bagsy, NotificationArt.bagsyFor(pct))
         if (layout == R.layout.notif_bag_big) {
