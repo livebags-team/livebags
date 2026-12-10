@@ -82,7 +82,7 @@ jobs:
           COINGECKO_PLAN: ${{ secrets.COINGECKO_PLAN || 'pro' }}
         run: |
           npm ci
-          nohup npx tsx src/server.ts > ../proxy.log 2>&1 &
+          nohup npx tsx src/local.ts > ../proxy.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8787/health && break; sleep 1; done
           echo
           curl -s "http://127.0.0.1:8787/v1/prices?addresses=DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263,So11111111111111111111111111111111111111112" | head -c 600 || true

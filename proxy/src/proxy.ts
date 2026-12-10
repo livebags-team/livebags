@@ -9,7 +9,7 @@ import {
   normalizePrices,
   normalizeSearch,
   normalizeToken,
-} from "./normalize.ts";
+} from "./normalize";
 
 export interface ProxyConfig {
   apiKey: string;

@@ -1,8 +1,8 @@
 // Synthetic CoinGecko-shaped payloads (documented field names, made-up values) — no key needed.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createApp } from "../src/app.ts";
-import { normalizeOhlcv, normalizePnl, normalizePrices, normalizeSearch, normalizeToken } from "../src/normalize.ts";
+import { createApp } from "../src/proxy";
+import { normalizeOhlcv, normalizePnl, normalizePrices, normalizeSearch, normalizeToken } from "../src/normalize";
 
 const BONK = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 const WSOL = "So11111111111111111111111111111111111111112";
