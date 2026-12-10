@@ -324,11 +324,11 @@ export function createApp(config: ProxyConfig) {
 export function configFromEnv(env: Record<string, string | undefined>): ProxyConfig {
   const plan = env.COINGECKO_PLAN === "demo" ? "demo" : "pro";
   return {
-    apiKey: env.COINGECKO_API_KEY ?? "",
+    apiKey: (env.COINGECKO_API_KEY ?? "").trim(),
     plan,
     jupiterApiKey: env.JUPITER_API_KEY || undefined,
     rpcUrl: env.SOLANA_RPC_URL || undefined,
-    githubToken: env.GITHUB_TOKEN || undefined,
+    githubToken: env.GITHUB_TOKEN?.trim() || undefined,
     githubRepo: env.GITHUB_REPO || "livebags-team/livebags",
   };
 }
