@@ -66,7 +66,8 @@ object LiveUpdates {
 
     fun promotionSettingsIntent(context: Context): Intent {
         val promoted = if (Build.VERSION.SDK_INT >= 36) {
-            Intent(Settings.ACTION_MANAGE_APP_PROMOTED_NOTIFICATIONS)
+            // Android 16 QPR1+ screen for the per-app "Live updates" toggle; falls back below if absent.
+            Intent("android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS")
                 .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
         } else null
         val fallback = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
