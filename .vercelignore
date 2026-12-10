@@ -1,0 +1,6 @@
+# Only the proxy is deployed to Vercel.
+android
+ci
+docs
+.github
+**/node_modules

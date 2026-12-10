@@ -28,6 +28,30 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
+  deploy-proxy:
+    # Vercel's free plan can't auto-deploy a private organization repo, so CI deploys the proxy
+    # with the Vercel CLI after its tests pass. Skips quietly until the VERCEL_TOKEN secret exists.
+    name: Deploy proxy to Vercel
+    needs: proxy
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: team_MioMWSH8pqXTzGLvkReCrwDP
+      VERCEL_PROJECT_ID: prj_n9H5ETnJzSvfM5kDsBj2uRM25YGj
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deploy (production)
+        if: env.VERCEL_TOKEN != ''
+        # The project's Root Directory is "proxy", so deploy from the repo root.
+        run: npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN" > deploy-url.txt && echo "Deployed"
+      - name: No token yet
+        if: env.VERCEL_TOKEN == ''
+        run: echo "VERCEL_TOKEN secret not set; skipping proxy deploy"
+
   android:
     name: Build APK + unit tests
     runs-on: ubuntu-latest
