@@ -282,6 +282,19 @@ fun HomeScreen(
             }
         }
         item { Attribution(Modifier.padding(16.dp), extra = "PnL and targets calculated by LiveBags") }
+        // Diagnostics: copies a plain-text report (why the app last stopped, recent tracker events).
+        item {
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+            var copied by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+            androidx.compose.material3.OutlinedButton(
+                onClick = {
+                    clipboard.setText(androidx.compose.ui.text.AnnotatedString(com.castlemints.livebags.diag.Diag.report(ctx)))
+                    copied = true
+                },
+                modifier = Modifier.padding(start = 16.dp, top = 8.dp),
+            ) { Text(if (copied) "Diagnostics copied, paste it to the developer" else "Copy diagnostics", fontSize = 12.sp) }
+        }
         // Build stamp, so it's easy to confirm which update is installed.
         item {
             Text(

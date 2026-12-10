@@ -17,6 +17,7 @@ class LiveBagsApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.castlemints.livebags.diag.Diag.install(this)
         store = BagStore(this)
         proxy = ProxyClient(BuildConfig.PROXY_URL)
         LiveUpdates.createChannels(this)

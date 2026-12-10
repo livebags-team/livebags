@@ -153,6 +153,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Bring the Live Update back if the phone stopped the tracker while the app was in the background.
+        BagTrackerService.sync(this)
+    }
+
     @Composable
     private fun App(modifier: Modifier) {
         val stack by vm.stack.collectAsStateWithLifecycle()

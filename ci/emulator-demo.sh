@@ -74,23 +74,38 @@ adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/motion"
 sleep 4
 shot 10-motion-states
 
-# Secure the bag: tap Bagsy twice (via the debug link) and watch the zipper close the bag.
+# Secure the bag with REAL taps on Bagsy in the notification shade (as a person would).
+bagsy_xy() {
+  for _ in 1 2 3 4; do
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    b=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -E 'content-desc="Close bag"' | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | tail -1)
+    if [ -n "$b" ]; then
+      echo "$b" | sed -E 's/bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\1 \2 \3 \4/' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'
+      return
+    fi
+    sleep 1
+  done
+}
 adb shell input keyevent KEYCODE_HOME
 sleep 1
-adb shell am start -a android.intent.action.VIEW -d "livebags://debug/zip" $PKG
-sleep 0.8
 adb shell cmd statusbar expand-notifications
-sleep 0.8
-shot 11-zip-armed
-adb shell am start -a android.intent.action.VIEW -d "livebags://debug/zip" $PKG
-sleep 0.4
-adb shell cmd statusbar expand-notifications
-sleep 0.6
-shot 12-zip-closing
-sleep 3
-shot 13-bag-secured
+sleep 2
+XY=$(bagsy_xy)
+echo "Bagsy at: ${XY:-not found}" | tee "$OUT/bagsy-tap.txt"
+if [ -n "$XY" ]; then
+  adb shell input tap $XY
+  sleep 0.9
+  shot 11-zip-armed
+  XY2=$(bagsy_xy); adb shell input tap ${XY2:-$XY}
+  sleep 0.5
+  shot 12-zip-closing
+  sleep 3
+  shot 13-bag-secured
+fi
 adb shell dumpsys notification --noredact | grep -iE "Bag secured|Bag closed" | head -3 > "$OUT/secured.txt" || true
 adb shell cmd statusbar collapse
+# Diagnostics report as the app would copy it (also proves the recorder works).
+adb shell run-as $PKG cat files/diag.log > "$OUT/diag.log" 2>/dev/null || true
 
 # Evidence for the report: is the notification promoted, and what does the chip say?
 adb shell dumpsys notification --noredact > "$OUT/dumpsys-notification.txt" 2>&1 || true

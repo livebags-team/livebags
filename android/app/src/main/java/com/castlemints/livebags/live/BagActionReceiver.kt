@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 class BagActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val bagId = intent.getStringExtra(EXTRA_BAG_ID) ?: return
+        com.castlemints.livebags.diag.Diag.record(context, "notification tap: ${intent.action?.substringAfterLast('.')}")
         when (intent.action) {
             ACTION_UNPIN -> BagActions.setPinned(context, bagId, false)
             ACTION_ZIP -> {

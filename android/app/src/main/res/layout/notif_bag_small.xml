@@ -70,12 +70,16 @@
             android:contentDescription="@null"
             android:scaleType="fitXY" />
 
+        <!-- Bagsy is also the close button, so give the tap a bigger target than the picture. -->
         <ImageView
             android:id="@+id/bagsy"
-            android:layout_width="20dp"
-            android:layout_height="22dp"
-            android:layout_marginStart="6dp"
-            android:contentDescription="@null" />
+            android:layout_width="34dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="2dp"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
+            android:scaleType="fitCenter"
+            android:contentDescription="Close bag" />
     </LinearLayout>
 
     <ImageView

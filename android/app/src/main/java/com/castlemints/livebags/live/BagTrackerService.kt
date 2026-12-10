@@ -43,6 +43,7 @@ class BagTrackerService : LifecycleService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
+        com.castlemints.livebags.diag.Diag.record(this, "tracker start (${app.store.pinnedOpen().size} pinned)")
         val pinned = app.store.pinnedOpen()
         if (pinned.isEmpty()) {
             // Started with nothing to track: satisfy the foreground contract, then leave.
@@ -212,8 +213,17 @@ class BagTrackerService : LifecycleService() {
         }
     }
 
-    /** Re-posts every pinned bag's Live Update and drops the ones no longer pinned. */
+    /** Re-posts every pinned bag's Live Update; a drawing error is logged instead of killing the tracker. */
     private fun refreshNotifications() {
+        try {
+            refreshNotificationsUnsafe()
+        } catch (e: Exception) {
+            Log.e(TAG, "refresh failed", e)
+            com.castlemints.livebags.diag.Diag.record(this, "refresh failed: ${e.javaClass.simpleName}: ${e.message}")
+        }
+    }
+
+    private fun refreshNotificationsUnsafe() {
         val pinned = app.store.pinnedOpen()
         if (pinned.isEmpty()) {
             shutdown()
@@ -239,6 +249,7 @@ class BagTrackerService : LifecycleService() {
             ServiceCompat.startForeground(this, id, notification, type)
         } catch (e: Exception) {
             Log.w(TAG, "startForeground failed: ${e.message}")
+            com.castlemints.livebags.diag.Diag.record(this, "startForeground failed: ${e.javaClass.simpleName}: ${e.message}")
             stopSelf()
         }
     }
@@ -251,6 +262,7 @@ class BagTrackerService : LifecycleService() {
         .build()
 
     private fun shutdown() {
+        com.castlemints.livebags.diag.Diag.record(this, "tracker stop (nothing pinned)")
         pulseLoop?.cancel()
         posted.forEach { LiveUpdates.cancel(this, it) }
         posted.clear()
