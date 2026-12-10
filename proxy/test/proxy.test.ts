@@ -128,3 +128,22 @@ test("missing key returns 503 and health reports it", async () => {
   const h = await (await app.request(`/health`)).json();
   assert.equal(h.keyConfigured, false);
 });
+
+test("trending route maps pools to one hit per token", async () => {
+  const calls: { url: string; headers: Record<string, string> }[] = [];
+  const fetchImpl = (async (url: string | URL) => {
+    calls.push({ url: String(url), headers: {} });
+    const body = {
+      data: [{ id: "solana_P2", attributes: { address: "P2", name: "BONK / SOL", base_token_price_usd: "0.00002", reserve_in_usd: "500", price_change_percentage: { h24: "12.5" } }, relationships: { base_token: { data: { id: `solana_${BONK}` } }, quote_token: { data: { id: `solana_${WSOL}` } } } }],
+      included: [{ id: `solana_${BONK}`, type: "token", attributes: { name: "Bonk", symbol: "BONK", image_url: "https://img/bonk.png" } }],
+    };
+    return new Response(JSON.stringify(body), { status: 200 });
+  }) as typeof fetch;
+  const app = createApp({ apiKey: KEY, plan: "demo", fetchImpl });
+  const r = await app.request("/v1/trending");
+  const body = await r.json();
+  assert.equal(r.status, 200);
+  assert.equal(body.results[0].symbol, "BONK");
+  assert.equal(body.results[0].change24hPct, 12.5);
+  assert.ok(calls[0].url.includes("/onchain/networks/solana/trending_pools"));
+});

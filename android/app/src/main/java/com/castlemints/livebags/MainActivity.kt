@@ -148,6 +148,7 @@ class MainActivity : ComponentActivity() {
                         }
                     },
                     onPreviewDesk = { startActivity(Intent(this@MainActivity, DeskActivity::class.java)) },
+                    onQuickStart = { vm.quickBag("DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263") },
                     onDeskSettings = {
                         runCatching { startActivity(Intent(Settings.ACTION_DREAM_SETTINGS)) }
                             .onFailure { startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS)) }
@@ -155,7 +156,7 @@ class MainActivity : ComponentActivity() {
                 )
                 Screen.Search -> {
                     val s by vm.search.collectAsStateWithLifecycle()
-                    SearchScreen(s, vm::onQuery, { vm.navigate(Screen.Token(it)) }, { vm.back() })
+                    SearchScreen(s, vm::onQuery, { vm.navigate(Screen.Token(it)) }, { vm.quickBag(it) }, { vm.back() })
                 }
                 is Screen.Token -> {
                     val t by vm.token.collectAsStateWithLifecycle()

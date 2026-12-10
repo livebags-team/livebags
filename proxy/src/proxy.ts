@@ -155,6 +155,15 @@ export function createApp(config: ProxyConfig) {
     return ok(c, { results: normalizeSearch(raw).slice(0, 20) });
   });
 
+  // Movers feed for the Discover screen: trending Solana pools, one entry per token.
+  app.get("/v1/trending", async (c) => {
+    const raw = await upstream(
+      `/onchain/networks/${NETWORK}/trending_pools?include=base_token,quote_token&duration=1h`,
+      60_000,
+    );
+    return ok(c, { results: normalizeSearch(raw).slice(0, 20) });
+  });
+
   app.get("/v1/wallet/:address/holdings", async (c) => {
     const address = c.req.param("address");
     if (!isAddress(address)) return c.json({ error: "Invalid wallet address" }, 400);

@@ -2,6 +2,7 @@ package com.castlemints.livebags.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -147,5 +149,66 @@ fun Fact(label: String, value: String, valueColor: Color = LB.Text) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(label, color = LB.Muted, style = MaterialTheme.typography.bodyMedium)
         Text(value, color = valueColor, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+    }
+}
+
+/** Small rounded tag, e.g. "LIQ $1.3M". */
+@Composable
+fun Pill(text: String, color: Color = LB.Muted) {
+    Box(
+        Modifier.clip(RoundedCornerShape(6.dp)).background(LB.SurfaceHi).padding(horizontal = 6.dp, vertical = 2.dp),
+    ) { Text(text, color = color, fontSize = 11.sp, fontWeight = FontWeight.Medium) }
+}
+
+/** ▲ 3.35% / ▼ 1.91% in green or red. */
+@Composable
+fun ChangeText(pct: Double?) {
+    if (pct == null) {
+        Text("—", color = LB.Muted, fontSize = 13.sp)
+        return
+    }
+    Text(
+        (if (pct >= 0) "▲ " else "▼ ") + "%.2f%%".format(java.util.Locale.US, kotlin.math.abs(pct)),
+        color = LB.pnl(pct), fontSize = 13.sp, fontWeight = FontWeight.Medium,
+    )
+}
+
+/** A row of preset chips (Jumper / pump-style presets instead of typing). */
+@Composable
+fun ChipRow(
+    options: List<Double>,
+    selected: Double,
+    label: (Double) -> String,
+    accent: Color = LB.Purple,
+    onSelect: (Double) -> Unit,
+) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        options.forEach { v ->
+            val on = v == selected
+            Box(
+                Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(50))
+                    .background(if (on) accent.copy(alpha = 0.22f) else LB.SurfaceHi)
+                    .clickable { onSelect(v) }
+                    .padding(vertical = 9.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(label(v), color = if (on) accent else LB.Text, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, fontSize = 13.sp)
+            }
+        }
+    }
+}
+
+/** A light confirm tick for taps, like the small motion details in FOMO. */
+@Composable
+fun rememberTap(): () -> Unit {
+    val view = androidx.compose.ui.platform.LocalView.current
+    return remember(view) {
+        {
+            val c = if (android.os.Build.VERSION.SDK_INT >= 30) android.view.HapticFeedbackConstants.CONFIRM
+            else android.view.HapticFeedbackConstants.VIRTUAL_KEY
+            view.performHapticFeedback(c)
+        }
     }
 }

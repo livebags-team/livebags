@@ -61,6 +61,8 @@ class ProxyClient(baseUrl: String, val http: OkHttpClient = defaultHttp()) {
             ),
         ).candles
 
+    suspend fun trending() = json.decodeFromString(SearchResponse.serializer(), get("v1/trending")).results
+
     suspend fun search(q: String) = json.decodeFromString(SearchResponse.serializer(), get("v1/search", mapOf("q" to q))).results
 
     suspend fun holdings(wallet: String) = json.decodeFromString(HoldingsResponse.serializer(), get("v1/wallet/$wallet/holdings"))

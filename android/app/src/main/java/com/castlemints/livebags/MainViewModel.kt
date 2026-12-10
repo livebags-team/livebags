@@ -46,7 +46,14 @@ sealed interface Screen {
 
 data class WalletState(val address: String? = null, val busy: Boolean = false, val message: String? = null)
 
-data class SearchState(val query: String = "", val loading: Boolean = false, val results: List<SearchHit> = emptyList(), val error: String? = null)
+data class SearchState(
+    val query: String = "",
+    val loading: Boolean = false,
+    val results: List<SearchHit> = emptyList(),
+    val trending: List<SearchHit> = emptyList(),
+    val trendingLoading: Boolean = false,
+    val error: String? = null,
+)
 
 data class TokenState(
     val address: String = "",
@@ -134,6 +141,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             is Screen.Token -> loadToken(screen.address)
             is Screen.BagDetail -> loadBagCandles(screen.id)
             Screen.Import -> loadImport()
+            Screen.Search -> loadTrending()
             else -> Unit
         }
     }
@@ -177,6 +185,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 .onSuccess { r -> _search.update { it.copy(results = r, loading = false) } }
                 .onFailure { e -> _search.update { it.copy(loading = false, error = friendly(e)) } }
         }
+    }
+
+    private fun loadTrending() = viewModelScope.launch {
+        if (_search.value.trending.isNotEmpty()) return@launch
+        _search.update { it.copy(trendingLoading = true) }
+        runCatching { proxy.trending() }
+            .onSuccess { r -> _search.update { it.copy(trending = r, trendingLoading = false) } }
+            .onFailure { e -> _search.update { it.copy(trendingLoading = false, error = friendly(e)) } }
+    }
+
+    /** One tap from a list: open a $100 paper bag with ±10% targets (pump-style "tap to ape", minus the risk). */
+    fun quickBag(mint: String) = viewModelScope.launch {
+        runCatching { proxy.token(mint) }
+            .onSuccess { openPaperBag(it, 100.0, 10.0, 10.0) }
+            .onFailure { e -> _toast.value = friendly(e) }
     }
 
     // ---- Token page ----
