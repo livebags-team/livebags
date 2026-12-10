@@ -1,31 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- LiveBags: a bag holding a rising price line and the stop-loss / take-profit bar of its Live Update. -->
+<!-- Bagsy, the LiveBags mascot: a bag whose smile is a rising price line. Kept inside the 66dp safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- handle -->
     <path
-        android:pathData="M45,41V37a9,9 0,0 1,18 0v4"
-        android:strokeColor="#FF9945FF"
-        android:strokeWidth="4"
+        android:pathData="M44,40V35a10,10 0,0 1,20 0v5"
+        android:strokeColor="#FFB98AFF"
+        android:strokeWidth="5"
         android:strokeLineCap="round"
         android:fillColor="#00000000" />
-    <!-- bag body -->
     <path
         android:fillColor="#FF9945FF"
-        android:pathData="M36,41h36a3,3 0,0 1,3 3l1.5,30a5,5 0,0 1,-5 5.2h-35a5,5 0,0 1,-5 -5.2L33,44a3,3 0,0 1,3 -3z" />
-    <!-- rising price line -->
+        android:pathData="M34,40h40a4,4 0,0 1,4 4l2,30a6,6 0,0 1,-6 6.5h-40a6,6 0,0 1,-6 -6.5l2,-30a4,4 0,0 1,4 -4z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M45,54m-4.2,0a4.2,4.2 0,1 1,8.4 0a4.2,4.2 0,1 1,-8.4 0" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M63,54m-4.2,0a4.2,4.2 0,1 1,8.4 0a4.2,4.2 0,1 1,-8.4 0" />
+    <path android:fillColor="#FF0B0F14" android:pathData="M46.2,54.8m-1.9,0a1.9,1.9 0,1 1,3.8 0a1.9,1.9 0,1 1,-3.8 0" />
+    <path android:fillColor="#FF0B0F14" android:pathData="M64.2,54.8m-1.9,0a1.9,1.9 0,1 1,3.8 0a1.9,1.9 0,1 1,-3.8 0" />
     <path
-        android:pathData="M42,61L49,54L55,58L66,47"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="3.5"
+        android:pathData="M41,70L47.5,66L53.5,69L65,61.5"
+        android:strokeColor="#FF22C55E"
+        android:strokeWidth="3.6"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:fillColor="#00000000" />
-    <!-- live update bar: stop-loss (red) -> take-profit (green) with the price tracker -->
-    <path android:fillColor="#FFEF4444" android:pathData="M42,67.5h9a1.5,1.5 0,0 1,0 3h-9a1.5,1.5 0,0 1,0 -3z" />
-    <path android:fillColor="#FF22C55E" android:pathData="M54,67.5h12a1.5,1.5 0,0 1,0 3h-12a1.5,1.5 0,0 1,0 -3z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M61,69m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
 </vector>

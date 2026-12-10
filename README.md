@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/brand/wordmark.png" width="420" alt="livebags"></p>
+
 # LiveBags
 
 **Your open Solana trades, live in your status bar.** LiveBags is a native Android app for the Solana Seeker. Pin a position ("bag") and it becomes an Android 16 **Live Update**: the PnL sits in a status-bar chip, and the lock screen shows a bar running from your stop-loss through your entry to your take-profit, with the live price moving along it. Prices come from the CoinGecko API.

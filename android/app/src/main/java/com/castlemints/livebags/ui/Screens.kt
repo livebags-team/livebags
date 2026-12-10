@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -60,11 +61,19 @@ import com.solanamobile.seekerconnect.compose.SeekerConnectButton
 data class LiveStatus(val notificationsOn: Boolean, val promotionAllowed: Boolean?)
 
 @Composable
-private fun Header(title: String, onBack: (() -> Unit)? = null, trailing: @Composable () -> Unit = {}) {
+private fun Header(title: String, onBack: (() -> Unit)? = null, logo: Boolean = false, trailing: @Composable () -> Unit = {}) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (logo) {
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(com.castlemints.livebags.R.drawable.ic_bagsy),
+                contentDescription = null,
+                modifier = Modifier.size(width = 30.dp, height = 33.dp),
+            )
+            Spacer(Modifier.width(10.dp))
+        }
         if (onBack != null) {
             TextButton(onClick = onBack) { Text("‹ Back", color = LB.Muted) }
             Spacer(Modifier.width(4.dp))
@@ -100,7 +109,7 @@ fun HomeScreen(
     val closed = bags.filter { !it.isOpen }.sortedByDescending { it.closedAt ?: 0 }
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Header("LiveBags") {
+            Header("livebags", logo = true) {
                 if (wallet.address != null) {
                     TextButton(onClick = onDisconnect) { Text(Fmt.shortAddress(wallet.address), color = LB.Muted) }
                 }
