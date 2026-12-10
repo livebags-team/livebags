@@ -282,6 +282,14 @@ fun HomeScreen(
             }
         }
         item { Attribution(Modifier.padding(16.dp), extra = "PnL and targets calculated by LiveBags") }
+        // Build stamp, so it's easy to confirm which update is installed.
+        item {
+            Text(
+                "LiveBags build ${com.castlemints.livebags.BuildConfig.GIT_SHA.take(7)}",
+                color = LB.Muted, fontSize = 11.sp,
+                modifier = Modifier.padding(start = 16.dp, bottom = 24.dp),
+            )
+        }
     }
 }
 

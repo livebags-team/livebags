@@ -11,6 +11,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- Haptic ticker -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Lets the user exempt LiveBags from battery optimisation so Live Updates keep ticking (Xiaomi etc.) -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
@@ -49,6 +50,16 @@
         <receiver
             android:name=".live.BagActionReceiver"
             android:exported="false" />
+
+        <!-- Redraw Live Updates with the new code right after an update, and bring them back after a reboot. -->
+        <receiver
+            android:name=".live.RestartReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Quick Settings tile: "Feel my bags" taps out your PnL as vibrations. -->
         <service

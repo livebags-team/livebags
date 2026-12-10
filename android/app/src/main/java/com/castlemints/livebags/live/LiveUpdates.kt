@@ -1,5 +1,7 @@
 package com.castlemints.livebags.live
 
+import com.castlemints.livebags.app
+
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -348,6 +350,11 @@ object LiveUpdates {
 
     fun cancel(context: Context, bagId: String) {
         NotificationManagerCompat.from(context).cancel(notificationId(bagId))
+    }
+
+    /** Clears every bag's Live Update (not the alerts), e.g. after an app update so the new code redraws them. */
+    fun cancelAll(context: Context) {
+        context.app.store.bags.value.forEach { cancel(context, it.id) }
     }
 
     /** True when the system actually promoted the posted notification (Live Update active). */
