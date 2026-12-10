@@ -43,6 +43,12 @@ data class Bag(
     val closedAt: Long? = null,
     val closeReason: CloseReason? = null,
     val walletAddress: String? = null,
+    /** Token decimals, needed to sell the exact amount. */
+    val decimals: Int? = null,
+    /** Signature of the buy, for real (wallet) bags opened in LiveBags. */
+    val openTxSig: String? = null,
+    /** Signature of the sell that closed the bag. */
+    val closeTxSig: String? = null,
 ) {
     val sizeUsd: Double get() = entryPriceUsd * amountTokens
     val isOpen: Boolean get() = status == BagStatus.OPEN
@@ -86,6 +92,7 @@ data class TokenDetail(
     val name: String? = null,
     val symbol: String? = null,
     val imageUrl: String? = null,
+    val decimals: Int? = null,
     val priceUsd: Double? = null,
     val fdvUsd: Double? = null,
     val marketCapUsd: Double? = null,
@@ -148,3 +155,23 @@ data class TokenPnl(
 
 @Serializable
 data class PnlResponse(val tokens: List<TokenPnl> = emptyList())
+
+// ---- Trading (Jupiter via the proxy) ----
+
+@Serializable
+data class SwapQuote(
+    val inputMint: String,
+    val outputMint: String,
+    val inAmount: String,
+    val outAmount: String,
+    val minOutAmount: String? = null,
+    val priceImpactPct: Double? = null,
+    val slippageBps: Double? = null,
+    val route: List<String> = emptyList(),
+)
+
+@Serializable
+data class SwapTxResponse(val swapTransaction: String, val lastValidBlockHeight: Double? = null)
+
+@Serializable
+data class TxStatus(val status: String? = null, val failed: Boolean = false)

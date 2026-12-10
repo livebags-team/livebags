@@ -84,3 +84,25 @@ class HapticsCueTest {
         assertEquals(Haptics.Cue.NEAR_SL, H.cueFor(-9, -9.4, 10.0, 10.0, 1.0))
     }
 }
+
+class TradeMathTest {
+    private val T = com.castlemints.livebags.trade.TradeMath
+
+    @Test fun lamportsForUsd() {
+        assertEquals(500_000_000L, T.lamportsFor(100.0, 200.0))
+        assertEquals(66_666_666L, T.lamportsFor(10.0, 150.0))
+    }
+
+    @Test fun baseUnitsRoundDown() {
+        assertEquals("1234567", T.toBaseUnits(1.2345679, 6))
+        assertEquals("53140000000", T.toBaseUnits(53_140_000.0, 3))
+        assertEquals(1.5, T.fromBaseUnits("1500000", 6), 1e-12)
+    }
+
+    @Test fun fillAndSalePrices() {
+        // 0.5 SOL at $200 = $100 for 50M tokens (5 decimals) -> $0.000002 each
+        assertEquals(0.000002, T.fillPriceUsd("500000000", 200.0, "5000000000000", 5), 1e-15)
+        assertEquals(0.000002, T.salePriceUsd("5000000000000", 5, "500000000", 200.0), 1e-15)
+        assertEquals(0.0, T.fillPriceUsd("500000000", 200.0, "0", 5), 0.0)
+    }
+}

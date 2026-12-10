@@ -79,6 +79,7 @@ export interface TokenDetail {
   name: string | null;
   symbol: string | null;
   imageUrl: string | null;
+  decimals: number | null;
   priceUsd: number | null;
   fdvUsd: number | null;
   marketCapUsd: number | null;
@@ -110,6 +111,7 @@ export function normalizeToken(address: string, tokenRaw: Json, infoRaw: Json | 
     name: t.name ?? info.name ?? null,
     symbol: t.symbol ?? info.symbol ?? null,
     imageUrl: imageUrl && imageUrl !== "missing.png" ? imageUrl : null,
+    decimals: num(t.decimals),
     priceUsd: num(t.price_usd),
     fdvUsd: num(t.fdv_usd),
     marketCapUsd: num(t.market_cap_usd),
@@ -255,4 +257,32 @@ export function normalizePnl(raw: Json): TokenPnl[] {
         buyCount: num(s.total_buy_count),
       };
     });
+}
+
+export interface SwapQuote {
+  inputMint: string;
+  outputMint: string;
+  inAmount: string;
+  outAmount: string;
+  minOutAmount: string | null;
+  priceImpactPct: number | null;
+  slippageBps: number | null;
+  route: string[];
+}
+
+/** Jupiter /swap/v1/quote -> the few fields the review sheet shows. The raw quote is passed back untouched for /swap. */
+export function normalizeQuote(raw: Json): SwapQuote {
+  const labels: string[] = (raw?.routePlan ?? [])
+    .map((r: Json) => r?.swapInfo?.label)
+    .filter((l: unknown): l is string => typeof l === "string");
+  return {
+    inputMint: raw?.inputMint,
+    outputMint: raw?.outputMint,
+    inAmount: String(raw?.inAmount ?? "0"),
+    outAmount: String(raw?.outAmount ?? "0"),
+    minOutAmount: raw?.otherAmountThreshold != null ? String(raw.otherAmountThreshold) : null,
+    priceImpactPct: num(raw?.priceImpactPct) !== null ? (num(raw?.priceImpactPct) as number) * 100 : null,
+    slippageBps: num(raw?.slippageBps),
+    route: [...new Set(labels)],
+  };
 }

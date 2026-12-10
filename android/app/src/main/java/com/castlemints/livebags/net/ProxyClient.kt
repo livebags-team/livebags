@@ -15,7 +15,16 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import com.castlemints.livebags.data.SwapQuote
+import com.castlemints.livebags.data.SwapTxResponse
+import com.castlemints.livebags.data.TxStatus
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import java.util.concurrent.TimeUnit
 
 class ProxyException(val status: Int, message: String) : Exception(message)
@@ -25,12 +34,17 @@ class ProxyClient(baseUrl: String, val http: OkHttpClient = defaultHttp()) {
     private val base = baseUrl.trimEnd('/').toHttpUrl()
     private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
 
-    private suspend fun get(path: String, query: Map<String, String> = emptyMap()): String = withContext(Dispatchers.IO) {
+    private suspend fun get(path: String, query: Map<String, String> = emptyMap()): String = call(path, query, null)
+
+    private suspend fun call(path: String, query: Map<String, String>, postJson: String?): String = withContext(Dispatchers.IO) {
         val url = base.newBuilder().apply {
             path.trim('/').split('/').forEach { addPathSegment(it) }
             query.forEach { (k, v) -> addQueryParameter(k, v) }
         }.build()
-        http.newCall(Request.Builder().url(url).get().build()).execute().use { res ->
+        val req = Request.Builder().url(url).apply {
+            if (postJson != null) post(postJson.toRequestBody("application/json".toMediaType())) else get()
+        }.build()
+        http.newCall(req).execute().use { res ->
             val body = res.body?.string().orEmpty()
             if (!res.isSuccessful) {
                 val msg = runCatching { json.parseToJsonElement(body).jsonObject["error"]?.jsonPrimitive?.content }.getOrNull()
@@ -68,6 +82,29 @@ class ProxyClient(baseUrl: String, val http: OkHttpClient = defaultHttp()) {
     suspend fun holdings(wallet: String) = json.decodeFromString(HoldingsResponse.serializer(), get("v1/wallet/$wallet/holdings"))
 
     suspend fun pnl(wallet: String) = json.decodeFromString(PnlResponse.serializer(), get("v1/wallet/$wallet/pnl")).tokens
+
+    /** A Jupiter quote: the summary for the review sheet plus the raw quote to hand back for the transaction. */
+    data class Quote(val summary: SwapQuote, val raw: JsonElement)
+
+    suspend fun quote(inputMint: String, outputMint: String, amountBaseUnits: String, slippageBps: Int = 100): Quote {
+        val body = get(
+            "v1/swap/quote",
+            mapOf("inputMint" to inputMint, "outputMint" to outputMint, "amount" to amountBaseUnits, "slippageBps" to slippageBps.toString()),
+        )
+        val obj = json.parseToJsonElement(body).jsonObject
+        return Quote(json.decodeFromJsonElement(SwapQuote.serializer(), obj.getValue("quote")), obj.getValue("raw"))
+    }
+
+    /** Builds the unsigned swap transaction (base64) for [user]. */
+    suspend fun swapTransaction(quote: Quote, user: String): SwapTxResponse {
+        val payload = buildJsonObject {
+            put("quote", quote.raw)
+            put("userPublicKey", user)
+        }
+        return json.decodeFromString(SwapTxResponse.serializer(), call("v1/swap/tx", emptyMap(), payload.toString()))
+    }
+
+    suspend fun txStatus(signature: String): TxStatus = json.decodeFromString(TxStatus.serializer(), get("v1/tx/$signature"))
 
     companion object {
         fun defaultHttp(): OkHttpClient = OkHttpClient.Builder()

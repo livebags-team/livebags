@@ -15,8 +15,14 @@ import com.castlemints.livebags.data.PriceQuote
 import com.castlemints.livebags.data.SearchHit
 import com.castlemints.livebags.data.TokenDetail
 import com.castlemints.livebags.data.TokenPnl
+import com.castlemints.livebags.data.Fmt
 import com.castlemints.livebags.live.BagActions
+import com.castlemints.livebags.net.ProxyClient
 import com.castlemints.livebags.net.ProxyException
+import com.castlemints.livebags.trade.TradeMath
+import com.castlemints.livebags.update.UpdateChecker
+import com.funkatronics.encoders.Base58
+import android.util.Base64
 import com.solanamobile.seekerconnect.DappIdentity
 import com.solanamobile.seekerconnect.SeekerConnect
 import com.solanamobile.seekerconnect.SeekerConnectConfig
@@ -63,6 +69,25 @@ data class TokenState(
     val error: String? = null,
 )
 
+/** The buy / sell flow: quote -> review -> sign in the wallet -> confirm on-chain. */
+sealed interface TradeState {
+    data object Idle : TradeState
+    data class Working(val message: String) : TradeState
+    data class Review(
+        val isBuy: Boolean,
+        val symbol: String,
+        val logoUrl: String?,
+        val payText: String,
+        val receiveText: String,
+        val minReceiveText: String?,
+        val priceImpactPct: Double?,
+        val route: List<String>,
+        val warning: String?,
+    ) : TradeState
+    data class Done(val isBuy: Boolean, val signature: String, val bagId: String?) : TradeState
+    data class Failed(val message: String) : TradeState
+}
+
 data class ImportState(
     val loading: Boolean = false,
     val holdings: List<Holding> = emptyList(),
@@ -106,6 +131,27 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private var searchJob: Job? = null
 
+    // ---- Trading ----
+    private val _trade = MutableStateFlow<TradeState>(TradeState.Idle)
+    val trade: StateFlow<TradeState> = _trade.asStateFlow()
+
+    /** Everything needed to execute the trade currently under review. */
+    private data class Pending(
+        val isBuy: Boolean,
+        val quote: ProxyClient.Quote,
+        val solPriceUsd: Double,
+        val token: TokenDetail?,
+        val bag: Bag?,
+        val decimals: Int,
+        val tpPct: Double,
+        val slPct: Double,
+    )
+    private var pending: Pending? = null
+
+    // ---- Updates ----
+    private val _update = MutableStateFlow<UpdateChecker.Update?>(null)
+    val update: StateFlow<UpdateChecker.Update?> = _update.asStateFlow()
+
     init {
         seekerConnect.authorization
             .onEach { auth ->
@@ -116,6 +162,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
             .launchIn(viewModelScope)
         viewModelScope.launch { runCatching { seekerConnect.restore() } }
+        viewModelScope.launch { _update.value = UpdateChecker(proxy.http).check() }
     }
 
     /** Live prices for every open bag, polled only while the UI is visible (collected with lifecycle). */
@@ -316,6 +363,148 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         BagActions.setPinned(app, bag.id, false)
         store.remove(bag.id)
         home()
+    }
+
+    // ---- Real trades (Jupiter, signed in the Seeker wallet) ----
+
+    private suspend fun solPrice(): Double =
+        proxy.prices(listOf(TradeMath.WSOL))[TradeMath.WSOL]?.priceUsd ?: throw IllegalStateException("No SOL price right now")
+
+    private fun impactWarning(impact: Double?): String? = when {
+        impact == null -> null
+        impact >= 5 -> "High price impact (${"%.1f".format(impact)}%). You'd move the price against yourself; consider a smaller size."
+        impact >= 2 -> "Price impact is ${"%.1f".format(impact)}%."
+        else -> null
+    }
+
+    /** Step 1 of a buy: quote SOL -> token for [sizeUsd] and show the review sheet. */
+    fun reviewBuy(token: TokenDetail, sizeUsd: Double, tpPct: Double, slPct: Double) = viewModelScope.launch {
+        if (_wallet.value.address == null) { _toast.value = "Connect your wallet first"; return@launch }
+        _trade.value = TradeState.Working("Finding the best route…")
+        try {
+            val decimals = token.decimals ?: proxy.token(token.address).decimals
+                ?: throw IllegalStateException("Couldn't read this token's decimals")
+            val sol = solPrice()
+            val lamports = TradeMath.lamportsFor(sizeUsd, sol)
+            val q = proxy.quote(TradeMath.WSOL, token.address, lamports.toString())
+            val out = TradeMath.fromBaseUnits(q.summary.outAmount, decimals)
+            val minOut = q.summary.minOutAmount?.let { TradeMath.fromBaseUnits(it, decimals) }
+            val sym = (token.symbol ?: "?").uppercase()
+            pending = Pending(true, q, sol, token, null, decimals, tpPct, slPct)
+            _trade.value = TradeState.Review(
+                isBuy = true, symbol = sym, logoUrl = token.imageUrl,
+                payText = "${"%.4f".format(TradeMath.fromBaseUnits(q.summary.inAmount, 9))} SOL  (${Fmt.usd(sizeUsd)})",
+                receiveText = "≈ ${Fmt.amount(out)} $sym",
+                minReceiveText = minOut?.let { "${Fmt.amount(it)} $sym" },
+                priceImpactPct = q.summary.priceImpactPct,
+                route = q.summary.route,
+                warning = impactWarning(q.summary.priceImpactPct),
+            )
+        } catch (e: Exception) {
+            _trade.value = TradeState.Failed(friendly(e))
+        }
+    }
+
+    /** Step 1 of a sell: quote the whole bag back to SOL. */
+    fun reviewSell(bag: Bag) = viewModelScope.launch {
+        if (_wallet.value.address == null) { _toast.value = "Connect your wallet to sell"; return@launch }
+        _trade.value = TradeState.Working("Finding the best route…")
+        try {
+            val decimals = bag.decimals ?: proxy.token(bag.mint).decimals
+                ?: throw IllegalStateException("Couldn't read this token's decimals")
+            val raw = TradeMath.toBaseUnits(bag.amountTokens, decimals)
+            if (raw == "0") throw IllegalStateException("Nothing to sell")
+            val sol = solPrice()
+            val q = proxy.quote(bag.mint, TradeMath.WSOL, raw)
+            val solOut = TradeMath.fromBaseUnits(q.summary.outAmount, 9)
+            pending = Pending(false, q, sol, null, bag, decimals, bag.takeProfitPct, bag.stopLossPct)
+            _trade.value = TradeState.Review(
+                isBuy = false, symbol = bag.symbol, logoUrl = bag.logoUrl,
+                payText = "${Fmt.amount(bag.amountTokens)} ${bag.symbol}",
+                receiveText = "≈ ${"%.4f".format(solOut)} SOL  (${Fmt.usd(solOut * sol)})",
+                minReceiveText = q.summary.minOutAmount?.let { "${"%.4f".format(TradeMath.fromBaseUnits(it, 9))} SOL" },
+                priceImpactPct = q.summary.priceImpactPct,
+                route = q.summary.route,
+                warning = impactWarning(q.summary.priceImpactPct),
+            )
+        } catch (e: Exception) {
+            _trade.value = TradeState.Failed(friendly(e))
+        }
+    }
+
+    /** Step 2: build the transaction, have the wallet sign and send it, then wait for confirmation. */
+    fun confirmTrade(host: ComponentActivity) = host.lifecycleScope.launch {
+        val p = pending ?: return@launch
+        val user = _wallet.value.address ?: run { _trade.value = TradeState.Failed("Wallet disconnected"); return@launch }
+        try {
+            _trade.value = TradeState.Working("Preparing transaction…")
+            val tx = proxy.swapTransaction(p.quote, user)
+            val bytes = Base64.decode(tx.swapTransaction, Base64.DEFAULT)
+            _trade.value = TradeState.Working("Approve in your wallet…")
+            val sigBytes = seekerConnect.signAndSendTransactions(host, listOf(bytes)).single()
+            val sig = Base58.encodeToString(sigBytes)
+            _trade.value = TradeState.Working("Confirming on Solana…")
+            var confirmed = false
+            repeat(40) {
+                if (confirmed) return@repeat
+                delay(1500)
+                val st = runCatching { proxy.txStatus(sig) }.getOrNull()
+                if (st?.failed == true) throw IllegalStateException("The transaction failed on-chain (price may have moved). Nothing was swapped.")
+                if (st?.status == "confirmed" || st?.status == "finalized") confirmed = true
+            }
+            if (!confirmed) throw IllegalStateException("Sent, but not confirmed yet. Check your wallet history for $sig")
+            val bagId = if (p.isBuy) recordBuy(p, sig, user) else recordSell(p, sig)
+            pending = null
+            _trade.value = TradeState.Done(p.isBuy, sig, bagId)
+        } catch (e: SeekerConnectException) {
+            _trade.value = TradeState.Failed("Wallet: ${e.code}")
+        } catch (e: Exception) {
+            _trade.value = TradeState.Failed(e.message ?: friendly(e))
+        }
+    }
+
+    private fun recordBuy(p: Pending, sig: String, user: String): String {
+        val t = p.token!!
+        val entry = TradeMath.fillPriceUsd(p.quote.summary.inAmount, p.solPriceUsd, p.quote.summary.outAmount, p.decimals)
+        val bag = Bag(
+            id = BagStore.newId(),
+            mint = t.address,
+            symbol = (t.symbol ?: "?").uppercase(),
+            name = t.name ?: t.symbol ?: "Token",
+            logoUrl = t.imageUrl,
+            poolAddress = t.topPool?.address,
+            mode = BagMode.WALLET,
+            entryPriceUsd = entry,
+            amountTokens = TradeMath.fromBaseUnits(p.quote.summary.outAmount, p.decimals),
+            takeProfitPct = p.tpPct,
+            stopLossPct = p.slPct,
+            openedAt = System.currentTimeMillis(),
+            lastPriceUsd = entry,
+            lastPriceAt = System.currentTimeMillis(),
+            walletAddress = user,
+            decimals = p.decimals,
+            openTxSig = sig,
+        )
+        store.add(bag)
+        if (!BagActions.setPinned(app, bag.id, true)) {
+            _toast.value = "Bought. Pin limit reached, so this bag isn't live yet."
+        }
+        _stack.update { listOf(Screen.Home, Screen.BagDetail(bag.id)) }
+        loadBagCandles(bag.id)
+        return bag.id
+    }
+
+    private fun recordSell(p: Pending, sig: String): String {
+        val bag = p.bag!!
+        val exit = TradeMath.salePriceUsd(p.quote.summary.inAmount, p.decimals, p.quote.summary.outAmount, p.solPriceUsd)
+        BagActions.close(app, bag.id, exit, CloseReason.MANUAL)
+        store.update(bag.id) { it.copy(closeTxSig = sig) }
+        return bag.id
+    }
+
+    fun dismissTrade() {
+        pending = null
+        _trade.value = TradeState.Idle
     }
 
     /** Debug builds only: open a paper bag straight from a deep link (used by CI screenshots). */

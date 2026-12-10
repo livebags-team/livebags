@@ -4,6 +4,7 @@ import {
   ATTRIBUTION,
   NETWORK,
   normalizeHoldings,
+  normalizeQuote,
   normalizeOhlcv,
   normalizePnl,
   normalizePrices,
@@ -14,6 +15,10 @@ import {
 export interface ProxyConfig {
   apiKey: string;
   plan: "pro" | "demo";
+  /** Optional Jupiter key (api.jup.ag); without it the keyless lite API is used. */
+  jupiterApiKey?: string;
+  /** Solana RPC used only to check transaction status. */
+  rpcUrl?: string;
   fetchImpl?: typeof fetch;
   /** Requests per minute per client IP. */
   rateLimitPerMinute?: number;
@@ -178,11 +183,93 @@ export function createApp(config: ProxyConfig) {
     return ok(c, { tokens: normalizePnl(raw) });
   });
 
+  // ---------------- Trading (Jupiter) ----------------
+  const jupBase = config.jupiterApiKey ? "https://api.jup.ag/swap/v1" : "https://lite-api.jup.ag/swap/v1";
+  const jupHeaders: Record<string, string> = { accept: "application/json", "content-type": "application/json" };
+  if (config.jupiterApiKey) jupHeaders["x-api-key"] = config.jupiterApiKey;
+
+  async function jupiter(path: string, init?: RequestInit): Promise<any> {
+    const res = await doFetch(jupBase + path, { ...init, headers: jupHeaders });
+    const text = await res.text();
+    if (!res.ok) {
+      let reason = `Jupiter returned ${res.status}`;
+      try {
+        const j = JSON.parse(text);
+        if (typeof j?.error === "string") reason = j.error.slice(0, 160);
+        else if (typeof j?.errorCode === "string") reason = j.errorCode;
+      } catch {}
+      throw new UpstreamError(res.status === 429 ? 429 : 502, reason);
+    }
+    return JSON.parse(text);
+  }
+
+  app.get("/v1/swap/quote", async (c) => {
+    const inputMint = c.req.query("inputMint") ?? "";
+    const outputMint = c.req.query("outputMint") ?? "";
+    const amount = c.req.query("amount") ?? "";
+    const slippageBps = Number(c.req.query("slippageBps") ?? 100);
+    if (!isAddress(inputMint) || !isAddress(outputMint) || inputMint === outputMint) {
+      return c.json({ error: "Pass two different token mints" }, 400);
+    }
+    if (!/^[1-9][0-9]{0,19}$/.test(amount)) return c.json({ error: "amount must be a positive integer in base units" }, 400);
+    if (!Number.isInteger(slippageBps) || slippageBps < 10 || slippageBps > 1000) {
+      return c.json({ error: "slippageBps must be 10-1000" }, 400);
+    }
+    const raw = await jupiter(
+      `/quote?inputMint=${inputMint}&outputMint=${outputMint}&amount=${amount}&slippageBps=${slippageBps}&restrictIntermediateTokens=true`,
+    );
+    return c.json({ quote: normalizeQuote(raw), raw, asOf: new Date().toISOString() });
+  });
+
+  app.post("/v1/swap/tx", async (c) => {
+    let body: any;
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json({ error: "JSON body required" }, 400);
+    }
+    const user = body?.userPublicKey;
+    if (typeof user !== "string" || !isAddress(user) || typeof body?.quote !== "object" || body.quote === null) {
+      return c.json({ error: "Pass { quote, userPublicKey }" }, 400);
+    }
+    const out = await jupiter("/swap", {
+      method: "POST",
+      body: JSON.stringify({
+        quoteResponse: body.quote,
+        userPublicKey: user,
+        wrapAndUnwrapSol: true,
+        dynamicComputeUnitLimit: true,
+        prioritizationFeeLamports: { priorityLevelWithMaxLamports: { maxLamports: 1_000_000, priorityLevel: "high" } },
+      }),
+    });
+    if (typeof out?.swapTransaction !== "string") throw new UpstreamError(502, "Jupiter returned no transaction");
+    return c.json({ swapTransaction: out.swapTransaction, lastValidBlockHeight: out.lastValidBlockHeight ?? null });
+  });
+
+  app.get("/v1/tx/:signature", async (c) => {
+    const sig = c.req.param("signature");
+    if (!/^[1-9A-HJ-NP-Za-km-z]{64,90}$/.test(sig)) return c.json({ error: "Invalid signature" }, 400);
+    const res = await doFetch(config.rpcUrl ?? "https://api.mainnet-beta.solana.com", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getSignatureStatuses", params: [[sig], { searchTransactionHistory: true }] }),
+    });
+    if (!res.ok) throw new UpstreamError(502, `RPC returned ${res.status}`);
+    const j: any = await res.json();
+    const v = j?.result?.value?.[0];
+    return c.json({ status: v?.confirmationStatus ?? null, failed: v ? v.err !== null : false });
+  });
+
   app.notFound((c) => c.json({ error: "Not found" }, 404));
   return app;
 }
 
 export function configFromEnv(env: Record<string, string | undefined>): ProxyConfig {
   const plan = env.COINGECKO_PLAN === "demo" ? "demo" : "pro";
-  return { apiKey: env.COINGECKO_API_KEY ?? "", plan };
+  return {
+    apiKey: env.COINGECKO_API_KEY ?? "",
+    plan,
+    jupiterApiKey: env.JUPITER_API_KEY || undefined,
+    rpcUrl: env.SOLANA_RPC_URL || undefined,
+  };
 }

@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- Haptic ticker -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Lets the user exempt LiveBags from battery optimisation so Live Updates keep ticking (Xiaomi etc.) -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application
         android:name=".LiveBagsApp"

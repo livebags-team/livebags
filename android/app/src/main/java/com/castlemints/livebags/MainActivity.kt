@@ -36,6 +36,8 @@ import com.castlemints.livebags.ui.ImportScreen
 import com.castlemints.livebags.ui.LiveStatus
 import com.castlemints.livebags.ui.SearchScreen
 import com.castlemints.livebags.ui.TokenScreen
+import com.castlemints.livebags.ui.TradeSheet
+import com.castlemints.livebags.system.KeepAlive
 import com.castlemints.livebags.ui.theme.LB
 import com.castlemints.livebags.ui.theme.LiveBagsTheme
 import com.solanamobile.seekerconnect.compose.SeekerConnectDialogs
@@ -69,7 +71,11 @@ class MainActivity : ComponentActivity() {
     private fun handleIntent(intent: Intent?) {
         intent ?: return
         if (intent.action == ACTION_OPEN_BAG) {
-            intent.getStringExtra(EXTRA_BAG_ID)?.let { vm.home(); vm.navigate(Screen.BagDetail(it)) }
+            intent.getStringExtra(EXTRA_BAG_ID)?.let { id ->
+                vm.home(); vm.navigate(Screen.BagDetail(id))
+                // "Sell" on a wallet bag's Live Update: go straight to the sell review.
+                if (intent.getBooleanExtra(EXTRA_SELL, false)) vm.store.get(id)?.let { vm.reviewSell(it) }
+            }
             return
         }
         val data = intent.data ?: return
@@ -104,6 +110,10 @@ class MainActivity : ComponentActivity() {
         val wallet by vm.wallet.collectAsStateWithLifecycle()
         val toast by vm.toast.collectAsStateWithLifecycle()
         val hapticsOn = remember { mutableStateOf(Haptics.isEnabled(this@MainActivity)) }
+        val trade by vm.trade.collectAsStateWithLifecycle()
+        val update by vm.update.collectAsStateWithLifecycle()
+        val keepAliveNeeded = remember(refresh.intValue) { !KeepAlive.isUnrestricted(this@MainActivity) }
+        val openUrl: (String) -> Unit = { url -> runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) } }
 
         // Re-read notification / Live Update permissions whenever the user comes back to the app.
         val refresh = remember { mutableIntStateOf(0) }
@@ -132,6 +142,12 @@ class MainActivity : ComponentActivity() {
         }
         BackHandler(enabled = stack.size > 1) { vm.back() }
 
+        TradeSheet(
+            state = trade,
+            onConfirm = { vm.confirmTrade(this@MainActivity) },
+            onDismiss = { vm.dismissTrade() },
+            onViewTx = { sig -> openUrl("https://solscan.io/tx/$sig") },
+        )
         androidx.compose.foundation.layout.Box(modifier) {
             when (val screen = stack.last()) {
                 Screen.Home -> HomeScreen(
@@ -156,6 +172,12 @@ class MainActivity : ComponentActivity() {
                         }
                     },
                     onPreviewDesk = { startActivity(Intent(this@MainActivity, DeskActivity::class.java)) },
+                    updateAvailable = update != null,
+                    onUpdate = { update?.let { openUrl(it.downloadUrl) } },
+                    keepAliveNeeded = keepAliveNeeded,
+                    isXiaomi = KeepAlive.isXiaomi,
+                    onAllowBackground = { runCatching { startActivity(KeepAlive.batteryIntent(this@MainActivity)) } },
+                    onAutostart = { runCatching { startActivity(KeepAlive.autostartIntent(this@MainActivity)) } },
                     onQuickStart = { vm.quickBag("DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263") },
                     onDeskSettings = {
                         runCatching { startActivity(Intent(Settings.ACTION_DREAM_SETTINGS)) }
@@ -168,7 +190,14 @@ class MainActivity : ComponentActivity() {
                 }
                 is Screen.Token -> {
                     val t by vm.token.collectAsStateWithLifecycle()
-                    TokenScreen(t, { token, size, tp, sl -> vm.openPaperBag(token, size, tp, sl) }, { vm.back() })
+                    TokenScreen(
+                        state = t,
+                        walletConnected = wallet.address != null,
+                        onOpen = { token, size, tp, sl -> vm.openPaperBag(token, size, tp, sl) },
+                        onReviewBuy = { token, size, tp, sl -> vm.reviewBuy(token, size, tp, sl) },
+                        onConnect = { vm.connect(this@MainActivity) },
+                        onBack = { vm.back() },
+                    )
                 }
                 is Screen.BagDetail -> {
                     val candles by vm.bagCandles.collectAsStateWithLifecycle()
@@ -179,7 +208,9 @@ class MainActivity : ComponentActivity() {
                         candles = candles[screen.id].orEmpty(),
                         onTogglePin = { b -> vm.togglePin(b) },
                         onClose = { b -> vm.closeBag(b) },
+                        onSell = { b -> vm.reviewSell(b) },
                         onDelete = { b -> vm.deleteBag(b) },
+                        onViewTx = { sig -> openUrl("https://solscan.io/tx/$sig") },
                         onBack = { if (!vm.back()) vm.home() },
                     )
                 }
@@ -194,5 +225,6 @@ class MainActivity : ComponentActivity() {
     companion object {
         const val ACTION_OPEN_BAG = "com.castlemints.livebags.OPEN_BAG"
         const val EXTRA_BAG_ID = "bag_id"
+        const val EXTRA_SELL = "sell"
     }
 }

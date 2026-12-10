@@ -104,6 +104,12 @@ fun HomeScreen(
     onPreviewDesk: () -> Unit,
     onDeskSettings: () -> Unit,
     onQuickStart: () -> Unit,
+    updateAvailable: Boolean,
+    onUpdate: () -> Unit,
+    keepAliveNeeded: Boolean,
+    isXiaomi: Boolean,
+    onAllowBackground: () -> Unit,
+    onAutostart: () -> Unit,
 ) {
     val open = bags.filter { it.isOpen }.sortedWith(compareByDescending<Bag> { it.pinned }.thenByDescending { it.openedAt })
     val closed = bags.filter { !it.isOpen }.sortedByDescending { it.closedAt ?: 0 }
@@ -150,6 +156,39 @@ fun HomeScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         ChangeText(pct)
                         Text("  on ${Fmt.usd(size)} across ${open.size} bag${if (open.size == 1) "" else "s"}", color = LB.Muted, fontSize = 13.sp)
+                    }
+                }
+            }
+        }
+        if (updateAvailable) {
+            item {
+                Row(
+                    Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                        .background(LB.Purple.copy(alpha = 0.18f)).clickable(onClick = onUpdate).padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("New version available", fontWeight = FontWeight.Bold, color = LB.Text)
+                        Text("Tap to download. It installs over this one and keeps your bags.", color = LB.Muted, fontSize = 13.sp)
+                    }
+                    Text("Update", color = LB.Purple, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        if (keepAliveNeeded && open.any { it.pinned }) {
+            item {
+                Card(Modifier.padding(horizontal = 16.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Keep Live Updates ticking", fontWeight = FontWeight.Bold, color = LB.Amber)
+                        Text(
+                            if (isXiaomi) "Xiaomi phones pause background apps to save battery, which freezes your Live Updates. Allow LiveBags to run in the background and turn on Autostart."
+                            else "Your phone may pause LiveBags in the background, which freezes your Live Updates. Allow it to run in the background.",
+                            color = LB.Muted, fontSize = 13.sp,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = onAllowBackground, shape = RoundedCornerShape(50)) { Text("Allow background") }
+                            if (isXiaomi) OutlinedButton(onClick = onAutostart, shape = RoundedCornerShape(50)) { Text("Autostart") }
+                        }
                     }
                 }
             }
@@ -366,7 +405,15 @@ private fun TokenListRow(hit: SearchHit, onClick: () -> Unit, onQuickBag: () -> 
 // ---------------------------------------------------------------- Token -> open paper bag (Jumper-style single card)
 
 @Composable
-fun TokenScreen(state: TokenState, onOpen: (TokenDetail, Double, Double, Double) -> Unit, onBack: () -> Unit) {
+fun TokenScreen(
+    state: TokenState,
+    walletConnected: Boolean,
+    onOpen: (TokenDetail, Double, Double, Double) -> Unit,
+    onReviewBuy: (TokenDetail, Double, Double, Double) -> Unit,
+    onConnect: () -> Unit,
+    onBack: () -> Unit,
+) {
+    var real by remember { mutableStateOf(false) }
     var size by remember { mutableStateOf(100.0) }
     var tp by remember { mutableStateOf(10.0) }
     var sl by remember { mutableStateOf(10.0) }
@@ -396,11 +443,23 @@ fun TokenScreen(state: TokenState, onOpen: (TokenDetail, Double, Double, Double)
                 // The trade card: one panel, presets instead of typing, one contextual button.
                 Card {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Text("Open a paper bag", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(LB.SurfaceHi).padding(4.dp),
+                        ) {
+                            listOf(false to "Paper", true to "Real · SOL").forEach { (isReal, label) ->
+                                val on = real == isReal
+                                Box(
+                                    Modifier.weight(1f).clip(RoundedCornerShape(50))
+                                        .background(if (on) LB.Purple else LB.SurfaceHi)
+                                        .clickable { haptic(); real = isReal }.padding(vertical = 10.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) { Text(label, fontWeight = FontWeight.Bold, color = if (on) androidx.compose.ui.graphics.Color.White else LB.Muted) }
+                            }
+                        }
                         Column(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(LB.SurfaceHi).padding(14.dp),
                         ) {
-                            Text("You put in", color = LB.Muted, fontSize = 12.sp)
+                            Text(if (real) "You spend (in SOL)" else "You put in", color = LB.Muted, fontSize = 12.sp)
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(Fmt.usd(size), fontSize = 34.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                                 Row(
@@ -426,19 +485,36 @@ fun TokenScreen(state: TokenState, onOpen: (TokenDetail, Double, Double, Double)
                         t.priceUsd?.let { p ->
                             PnlBar(p, p, tp, sl)
                         }
+                        val needsWallet = real && !walletConnected
                         Button(
-                            onClick = { haptic(); onOpen(t, size, tp, sl) },
+                            onClick = {
+                                haptic()
+                                when {
+                                    needsWallet -> onConnect()
+                                    real -> onReviewBuy(t, size, tp, sl)
+                                    else -> onOpen(t, size, tp, sl)
+                                }
+                            },
                             enabled = t.priceUsd != null,
                             shape = RoundedCornerShape(50),
                             modifier = Modifier.fillMaxWidth().height(56.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = LB.Purple),
                         ) {
                             Text(
-                                if (t.priceUsd == null) "No live price right now" else "Open & pin Live Update",
+                                when {
+                                    t.priceUsd == null -> "No live price right now"
+                                    needsWallet -> "Connect wallet to trade"
+                                    real -> "Review buy"
+                                    else -> "Open & pin Live Update"
+                                },
                                 fontWeight = FontWeight.Bold, fontSize = 16.sp,
                             )
                         }
-                        Text("Simulated at the live CoinGecko price. No funds move.", color = LB.Muted, fontSize = 12.sp)
+                        Text(
+                            if (real) "Real swap from SOL via Jupiter, signed in your wallet. The bag goes live as soon as it confirms."
+                            else "Simulated at the live CoinGecko price. No funds move.",
+                            color = LB.Muted, fontSize = 12.sp,
+                        )
                     }
                 }
 
@@ -484,7 +560,9 @@ fun BagDetailScreen(
     candles: List<Candle>,
     onTogglePin: (Bag) -> Unit,
     onClose: (Bag) -> Unit,
+    onSell: (Bag) -> Unit,
     onDelete: (Bag) -> Unit,
+    onViewTx: (String) -> Unit,
     onBack: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -520,6 +598,12 @@ fun BagDetailScreen(
                     Fact("Take-profit", "+${bag.takeProfitPct}% · ${Fmt.usd(BagMath.takeProfitPrice(bag.entryPriceUsd, bag.takeProfitPct))}", LB.Green)
                     Fact("Stop-loss", "−${bag.stopLossPct}% · ${Fmt.usd(BagMath.stopLossPrice(bag.entryPriceUsd, bag.stopLossPct))}", LB.Red)
                     Fact("Token", Fmt.shortAddress(bag.mint))
+                    bag.openTxSig?.let { sig ->
+                        Row(Modifier.fillMaxWidth().clickable { onViewTx(sig) }) { Fact("Buy transaction", Fmt.shortAddress(sig) + " ↗", LB.Purple) }
+                    }
+                    bag.closeTxSig?.let { sig ->
+                        Row(Modifier.fillMaxWidth().clickable { onViewTx(sig) }) { Fact("Sell transaction", Fmt.shortAddress(sig) + " ↗", LB.Purple) }
+                    }
                     Spacer(Modifier.height(6.dp))
                     Attribution(extra = "PnL and targets calculated by LiveBags")
                 }
@@ -533,7 +617,13 @@ fun BagDetailScreen(
                 if (bag.mode == BagMode.PAPER) {
                     OutlinedButton(onClick = { onClose(bag) }, modifier = Modifier.fillMaxWidth()) { Text("Close paper bag at live price") }
                 } else {
-                    OutlinedButton(onClick = { onClose(bag) }, modifier = Modifier.fillMaxWidth()) { Text("Stop tracking") }
+                    Button(
+                        onClick = { onSell(bag) },
+                        shape = RoundedCornerShape(50),
+                        modifier = Modifier.fillMaxWidth().height(52.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = LB.Red),
+                    ) { Text("Sell all for SOL", fontWeight = FontWeight.Bold) }
+                    OutlinedButton(onClick = { onClose(bag) }, modifier = Modifier.fillMaxWidth()) { Text("Stop tracking (keep tokens)") }
                 }
             } else {
                 OutlinedButton(onClick = { onDelete(bag) }, modifier = Modifier.fillMaxWidth()) { Text("Delete from history") }

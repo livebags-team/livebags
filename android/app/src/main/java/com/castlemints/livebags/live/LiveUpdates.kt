@@ -77,13 +77,14 @@ object LiveUpdates {
 
     fun canNotify(context: Context): Boolean = NotificationManagerCompat.from(context).areNotificationsEnabled()
 
-    private fun openBagIntent(context: Context, bag: Bag): PendingIntent {
+    private fun openBagIntent(context: Context, bag: Bag, sell: Boolean = false): PendingIntent {
         val i = Intent(context, MainActivity::class.java)
             .setAction(MainActivity.ACTION_OPEN_BAG)
             .putExtra(MainActivity.EXTRA_BAG_ID, bag.id)
+            .putExtra(MainActivity.EXTRA_SELL, sell)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         return PendingIntent.getActivity(
-            context, notificationId(bag.id), i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            context, notificationId(bag.id) + if (sell) 1 else 0, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
     }
 
@@ -113,7 +114,8 @@ object LiveUpdates {
     fun build(context: Context, bag: Bag, price: Double): Notification {
         val t = texts(bag, price)
         val m = BagMath.progressModel(bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct)
-        val closeLabel = if (bag.mode == BagMode.PAPER) "Close bag" else "Open"
+        // Paper bags close right from the notification; real bags open the sell review (the wallet must sign).
+        val closeLabel = if (bag.mode == BagMode.PAPER) "Close bag" else if (bag.decimals != null) "Sell" else "Open"
         return if (Build.VERSION.SDK_INT >= 36) {
             val style = Notification.ProgressStyle()
                 .setStyledByProgress(false)
@@ -141,7 +143,7 @@ object LiveUpdates {
                     Notification.Action.Builder(
                         Icon.createWithResource(context, R.drawable.ic_stat_bag), closeLabel,
                         if (bag.mode == BagMode.PAPER) actionIntent(context, bag, BagActionReceiver.ACTION_CLOSE)
-                        else openBagIntent(context, bag),
+                        else openBagIntent(context, bag, sell = bag.decimals != null),
                     ).build(),
                 )
                 .addAction(
@@ -166,7 +168,7 @@ object LiveUpdates {
                 .addAction(
                     R.drawable.ic_stat_bag, closeLabel,
                     if (bag.mode == BagMode.PAPER) actionIntent(context, bag, BagActionReceiver.ACTION_CLOSE)
-                    else openBagIntent(context, bag),
+                    else openBagIntent(context, bag, sell = bag.decimals != null),
                 )
                 .addAction(R.drawable.ic_stat_bag, "Unpin", actionIntent(context, bag, BagActionReceiver.ACTION_UNPIN))
                 .build()

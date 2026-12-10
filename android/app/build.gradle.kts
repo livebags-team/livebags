@@ -8,6 +8,8 @@ plugins {
 // Override with -Plivebags.proxyUrl=https://... or in ~/.gradle/gradle.properties.
 // Default is the hosted proxy; CI passes -Plivebags.proxyUrl=http://10.0.2.2:8787 for its local one.
 val proxyUrl: String = (findProperty("livebags.proxyUrl") as String?) ?: "https://livebags-proxy.vercel.app"
+// Commit this APK was built from; CI sets it so the app can tell when a newer dev build exists.
+val gitSha: String = (findProperty("livebags.gitSha") as String?) ?: "dev"
 
 android {
     namespace = "com.castlemints.livebags"
@@ -20,6 +22,7 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         buildConfigField("String", "PROXY_URL", "\"$proxyUrl\"")
+        buildConfigField("String", "GIT_SHA", "\"$gitSha\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

@@ -147,3 +147,37 @@ test("trending route maps pools to one hit per token", async () => {
   assert.equal(body.results[0].change24hPct, 12.5);
   assert.ok(calls[0].url.includes("/onchain/networks/solana/trending_pools"));
 });
+
+test("swap quote validates input and passes the raw quote through", async () => {
+  const calls: string[] = [];
+  const fetchImpl = (async (url: string | URL) => {
+    calls.push(String(url));
+    return new Response(JSON.stringify({
+      inputMint: WSOL, outputMint: BONK, inAmount: "100000000", outAmount: "5300000000000",
+      otherAmountThreshold: "5247000000000", priceImpactPct: "0.0012", slippageBps: 100,
+      routePlan: [{ swapInfo: { label: "Raydium" } }, { swapInfo: { label: "Raydium" } }, { swapInfo: { label: "Orca" } }],
+    }), { status: 200 });
+  }) as typeof fetch;
+  const app = createApp({ apiKey: KEY, plan: "demo", fetchImpl });
+  assert.equal((await app.request(`/v1/swap/quote?inputMint=${WSOL}&outputMint=${WSOL}&amount=1`)).status, 400);
+  assert.equal((await app.request(`/v1/swap/quote?inputMint=${WSOL}&outputMint=${BONK}&amount=1.5`)).status, 400);
+  const r = await app.request(`/v1/swap/quote?inputMint=${WSOL}&outputMint=${BONK}&amount=100000000&slippageBps=100`);
+  const b = await r.json();
+  assert.equal(r.status, 200);
+  assert.equal(b.quote.outAmount, "5300000000000");
+  assert.equal(b.quote.minOutAmount, "5247000000000");
+  assert.ok(Math.abs(b.quote.priceImpactPct - 0.12) < 1e-9);
+  assert.deepEqual(b.quote.route, ["Raydium", "Orca"]);
+  assert.equal(b.raw.otherAmountThreshold, "5247000000000");
+  assert.ok(calls[0].startsWith("https://lite-api.jup.ag/swap/v1/quote?"));
+});
+
+test("swap tx requires a quote and a valid public key", async () => {
+  const fetchImpl = (async () => new Response(JSON.stringify({ swapTransaction: "AQID", lastValidBlockHeight: 42 }), { status: 200 })) as typeof fetch;
+  const app = createApp({ apiKey: KEY, plan: "demo", fetchImpl });
+  const bad = await app.request("/v1/swap/tx", { method: "POST", body: JSON.stringify({ quote: {}, userPublicKey: "nope" }), headers: { "content-type": "application/json" } });
+  assert.equal(bad.status, 400);
+  const ok = await app.request("/v1/swap/tx", { method: "POST", body: JSON.stringify({ quote: { a: 1 }, userPublicKey: BONK }), headers: { "content-type": "application/json" } });
+  assert.equal(ok.status, 200);
+  assert.equal((await ok.json()).swapTransaction, "AQID");
+});
