@@ -623,7 +623,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             ?: kotlinx.coroutines.withTimeoutOrNull(3000) { _wallet.first { it.address != null }.address }
         val ctx = getApplication<Application>()
         com.castlemints.livebags.live.ZipState.hold(bag.id)
-        com.castlemints.livebags.haptics.Haptics.zipTick(ctx, false)
+        com.castlemints.livebags.haptics.Haptics.zip(ctx, com.castlemints.livebags.haptics.Haptics.ZipRun.HALF)
         fun stage(text: String, zip: Float) { _trade.value = TradeState.Zipping(bag.symbol, text, zip) }
         try {
             if (user == null) throw IllegalStateException("Connect your wallet to sell this bag")
@@ -657,7 +657,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             if (!confirmed) throw IllegalStateException("Sent, but not confirmed yet. Check your wallet history.")
             // Zip the notification shut, then record the real result.
             com.castlemints.livebags.live.ZipState.finish(bag.id)
-            com.castlemints.livebags.haptics.Haptics.zipTick(ctx, true)
+            com.castlemints.livebags.haptics.Haptics.zip(ctx, com.castlemints.livebags.haptics.Haptics.ZipRun.SHUT)
             val (_, exit, solGot) = recordSellResult(p, sig)
             val pct = BagMath.pnlPct(bag.entryPriceUsd, exit)
             val usd = BagMath.pnlUsd(bag.entryPriceUsd, exit, bag.amountTokens)
