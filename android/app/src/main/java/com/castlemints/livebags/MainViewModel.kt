@@ -48,6 +48,8 @@ sealed interface Screen {
     data class Token(val address: String) : Screen
     data class BagDetail(val id: String) : Screen
     data object Import : Screen
+    /** Debug only: fixed states of the premium pieces, for CI screenshots. */
+    data object Gallery : Screen
 }
 
 data class WalletState(
@@ -282,14 +284,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /** One tap from a list: open a $100 paper bag with ±10% targets (pump-style "tap to ape", minus the risk). */
     private var quickBusy = false
+    private val _quickStarting = MutableStateFlow(false)
+    /** True while the one-tap starter bag is being opened, so its button can say so. */
+    val quickStarting: StateFlow<Boolean> = _quickStarting.asStateFlow()
 
     fun quickBag(mint: String) = viewModelScope.launch {
         if (quickBusy) return@launch
         quickBusy = true
+        _quickStarting.value = true
         runCatching { proxy.token(mint) }
             .onSuccess { openPaperBag(it, 100.0, 10.0, 10.0) }
             .onFailure { e -> _toast.value = friendly(e) }
         quickBusy = false
+        _quickStarting.value = false
     }
 
     // ---- Token page ----

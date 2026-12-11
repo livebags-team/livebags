@@ -78,7 +78,7 @@ private fun Header(title: String, onBack: (() -> Unit)? = null, logo: Boolean = 
             TextButton(onClick = onBack) { Text("‹ Back", color = LB.Muted) }
             Spacer(Modifier.width(4.dp))
         }
-        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
         trailing()
     }
 }
@@ -108,6 +108,7 @@ fun HomeScreen(
     onPreviewDesk: () -> Unit,
     onDeskSettings: () -> Unit,
     onQuickStart: () -> Unit,
+    quickStarting: Boolean,
     updateAvailable: Boolean,
     onUpdate: () -> Unit,
     keepAliveNeeded: Boolean,
@@ -125,13 +126,83 @@ fun HomeScreen(
                 }
             }
         }
+        // Your bags come first: the hero number (or a one-tap start), then every open bag.
+        item {
+            if (open.isEmpty()) {
+                EmptyHero(onQuickStart, quickStarting)
+            } else {
+                PortfolioHero(open, quotes)
+            }
+        }
+        if (open.any { it.pinned } && (!live.notificationsOn || live.promotionAllowed == false)) {
+            item {
+                Card(Modifier.padding(horizontal = 16.dp)) {
+                    Column {
+                        Text("Live Updates are off", color = LB.Gold, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            if (!live.notificationsOn) "Allow notifications so your bags can show live PnL."
+                            else "Turn on Live Updates for LiveBags so your PnL shows as a status-bar chip.",
+                            color = LB.Muted, style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Button(onClick = if (!live.notificationsOn) onEnableNotifications else onEnableLiveUpdates, shape = RoundedCornerShape(50)) {
+                            Text(if (!live.notificationsOn) "Allow notifications" else "Turn on Live Updates")
+                        }
+                    }
+                }
+            }
+        }
+        if (open.isNotEmpty()) {
+            item { SectionTitle("Open · ${open.count { it.pinned }}/${wallet.maxPinned} live") }
+            items(open, key = { it.id }) { bag -> BagRow(bag, quotes[bag.mint]?.priceUsd ?: bag.lastPriceUsd, onOpenBag) }
+        }
+        item {
+            Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Button(onClick = onNewPaperBag, shape = RoundedCornerShape(50), modifier = Modifier.weight(1f).height(48.dp)) { Text("New paper bag") }
+                OutlinedButton(onClick = onImport, shape = RoundedCornerShape(50), modifier = Modifier.weight(1f).height(48.dp)) { Text("Track my wallet", color = LB.Text) }
+            }
+        }
+        if (updateAvailable) {
+            item {
+                Row(
+                    Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                        .background(LB.GoldSoft).clickable(onClick = onUpdate).padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("New version available", style = MaterialTheme.typography.titleMedium, color = LB.Text)
+                        Text("Tap to download. It installs over this one and keeps your bags.", color = LB.Muted, style = MaterialTheme.typography.bodySmall)
+                    }
+                    Text("Update", color = LB.Gold, style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+        if (keepAliveNeeded && open.any { it.pinned }) {
+            item {
+                Card(Modifier.padding(horizontal = 16.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Keep Live Updates ticking", style = MaterialTheme.typography.titleMedium, color = LB.Gold)
+                        Text(
+                            if (isXiaomi) "Xiaomi phones pause background apps to save battery, which freezes your Live Updates. Allow LiveBags to run in the background and turn on Autostart."
+                            else "Your phone may pause LiveBags in the background, which freezes your Live Updates. Allow it to run in the background.",
+                            color = LB.Muted, style = MaterialTheme.typography.bodySmall,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = onAllowBackground, shape = RoundedCornerShape(50)) { Text("Allow background") }
+                            if (isXiaomi) OutlinedButton(onClick = onAutostart, shape = RoundedCornerShape(50)) { Text("Autostart", color = LB.Text) }
+                        }
+                    }
+                }
+            }
+        }
+        // Wallet and Seeker sit under your bags: one tap when you want them, never in the way.
         if (wallet.seeker) {
             item { SeekerBadge(wallet.seekerNumber, Modifier.padding(horizontal = 16.dp)) }
         } else if (wallet.address == null && com.castlemints.livebags.seeker.Seeker.isSeekerDevice) {
             item {
                 Text(
                     "On a Seeker? Connect your Seed Vault wallet to verify it and unlock 5 live bags.",
-                    color = LB.Muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp),
+                    color = LB.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp),
                 )
             }
         }
@@ -141,108 +212,6 @@ fun HomeScreen(
                     SeekerConnectButton(onClick = onConnect, enabled = !wallet.busy)
                 }
             }
-        }
-        item {
-            if (open.isEmpty()) {
-                Card(Modifier.padding(horizontal = 16.dp)) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("Your trades, live on your lock screen", fontWeight = FontWeight.Bold, fontSize = 20.sp)
-                        Text(
-                            "Pin a bag and its PnL rides in your status bar, on your lock screen and in your pocket as vibrations.",
-                            color = LB.Muted,
-                        )
-                        Button(
-                            onClick = onQuickStart,
-                            shape = RoundedCornerShape(50),
-                            modifier = Modifier.fillMaxWidth().height(52.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = LB.Purple),
-                        ) { Text("Try it: \$100 paper bag on BONK", fontWeight = FontWeight.Bold) }
-                        Text("No wallet or funds needed. Prices are live.", color = LB.Muted, fontSize = 12.sp)
-                    }
-                }
-            } else {
-                val pnl = open.sumOf { BagMath.pnlUsd(it.entryPriceUsd, quotes[it.mint]?.priceUsd ?: it.lastPriceUsd ?: it.entryPriceUsd, it.amountTokens) }
-                val size = open.sumOf { it.sizeUsd }
-                val pct = if (size > 0) pnl / size * 100 else 0.0
-                Column(Modifier.padding(horizontal = 16.dp)) {
-                    Text("Open PnL", color = LB.Muted, fontSize = 13.sp)
-                    Text(Fmt.signedUsd(pnl), fontSize = 40.sp, fontWeight = FontWeight.Bold, color = LB.pnl(pnl))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        ChangeText(pct)
-                        Text("  on ${Fmt.usd(size)} across ${open.size} bag${if (open.size == 1) "" else "s"}", color = LB.Muted, fontSize = 13.sp)
-                    }
-                }
-            }
-        }
-        if (updateAvailable) {
-            item {
-                Row(
-                    Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                        .background(LB.Purple.copy(alpha = 0.18f)).clickable(onClick = onUpdate).padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text("New version available", fontWeight = FontWeight.Bold, color = LB.Text)
-                        Text("Tap to download. It installs over this one and keeps your bags.", color = LB.Muted, fontSize = 13.sp)
-                    }
-                    Text("Update", color = LB.Purple, fontWeight = FontWeight.Bold)
-                }
-            }
-        }
-        if (keepAliveNeeded && open.any { it.pinned }) {
-            item {
-                Card(Modifier.padding(horizontal = 16.dp)) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Keep Live Updates ticking", fontWeight = FontWeight.Bold, color = LB.Amber)
-                        Text(
-                            if (isXiaomi) "Xiaomi phones pause background apps to save battery, which freezes your Live Updates. Allow LiveBags to run in the background and turn on Autostart."
-                            else "Your phone may pause LiveBags in the background, which freezes your Live Updates. Allow it to run in the background.",
-                            color = LB.Muted, fontSize = 13.sp,
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = onAllowBackground, shape = RoundedCornerShape(50)) { Text("Allow background") }
-                            if (isXiaomi) OutlinedButton(onClick = onAutostart, shape = RoundedCornerShape(50)) { Text("Autostart") }
-                        }
-                    }
-                }
-            }
-        }
-        if (!live.notificationsOn || live.promotionAllowed == false) {
-            item {
-                Card(Modifier.padding(horizontal = 16.dp)) {
-                    Column {
-                        Text("Live Updates are off", color = LB.Amber, fontWeight = FontWeight.Bold)
-                        Text(
-                            if (!live.notificationsOn) "Allow notifications so your bags can show live PnL."
-                            else "Turn on Live Updates for LiveBags so your PnL shows as a status-bar chip.",
-                            color = LB.Muted,
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        Button(onClick = if (!live.notificationsOn) onEnableNotifications else onEnableLiveUpdates) {
-                            Text(if (!live.notificationsOn) "Allow notifications" else "Turn on Live Updates")
-                        }
-                    }
-                }
-            }
-        }
-        item {
-            Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(onClick = onNewPaperBag, modifier = Modifier.weight(1f)) { Text("New paper bag") }
-                OutlinedButton(onClick = onImport, modifier = Modifier.weight(1f)) { Text("Track my wallet") }
-            }
-        }
-        if (open.isEmpty()) {
-            item {
-                Card(Modifier.padding(horizontal = 16.dp)) {
-                    Text(
-                        "No open bags yet. Start a paper bag on any Solana token (no funds needed), or track a token your wallet holds.",
-                        color = LB.Muted,
-                    )
-                }
-            }
-        } else {
-            item { SectionTitle("Open · ${open.count { it.pinned }}/${wallet.maxPinned} live") }
-            items(open, key = { it.id }) { bag -> BagRow(bag, quotes[bag.mint]?.priceUsd ?: bag.lastPriceUsd, onOpenBag) }
         }
         if (closed.isNotEmpty()) {
             item { SectionTitle("Closed") }
@@ -254,7 +223,7 @@ fun HomeScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("Haptic ticker", fontWeight = FontWeight.Bold)
+                            Text("Haptic ticker", fontWeight = FontWeight.SemiBold)
                             Text(
                                 "Feel every ${fmtStep(hapticStep)} move of a live bag: a rise-and-click up, a fall-and-thud down, ticks near take-profit, thuds near stop-loss.",
                                 color = LB.Muted, fontSize = 13.sp,
@@ -279,7 +248,7 @@ fun HomeScreen(
         item {
             Card(Modifier.padding(horizontal = 16.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Desk mode", fontWeight = FontWeight.Bold)
+                    Text("Desk mode", fontWeight = FontWeight.SemiBold)
                     Text(
                         "Set LiveBags as your screen saver and your phone becomes a live PnL board while it charges on your desk or nightstand.",
                         color = LB.Muted, fontSize = 13.sp,
@@ -317,12 +286,73 @@ fun HomeScreen(
 }
 
 @Composable
+private fun EmptyHero(onQuickStart: () -> Unit, starting: Boolean) {
+    Card(Modifier.padding(horizontal = 16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Your trades, live on your lock screen", style = MaterialTheme.typography.titleLarge)
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "Pin a bag and its PnL rides in your status bar, on your lock screen and in your pocket as vibrations.",
+                        color = LB.Muted, style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                LiveBagsy(pnlPct = 0.0, fullness = 0f, size = 64.dp)
+            }
+            Button(
+                onClick = onQuickStart,
+                enabled = !starting,
+                shape = RoundedCornerShape(50),
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                colors = ButtonDefaults.buttonColors(disabledContainerColor = LB.Gold.copy(alpha = 0.6f), disabledContentColor = LB.OnGold),
+            ) {
+                if (starting) {
+                    CircularProgressIndicator(Modifier.size(18.dp), color = LB.OnGold, strokeWidth = 2.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Text("Opening your bag…")
+                } else {
+                    Text("Try it: \$100 paper bag on BONK")
+                }
+            }
+            Text("No wallet or funds needed. Prices are live.", color = LB.Muted, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun PortfolioHero(open: List<Bag>, quotes: Map<String, PriceQuote>) {
+    fun priceOf(b: Bag) = quotes[b.mint]?.priceUsd ?: b.lastPriceUsd ?: b.entryPriceUsd
+    val pnl = open.sumOf { BagMath.pnlUsd(it.entryPriceUsd, priceOf(it), it.amountTokens) }
+    val size = open.sumOf { it.sizeUsd }
+    val pct = if (size > 0) pnl / size * 100 else 0.0
+    val fullness = if (size > 0) {
+        (open.sumOf { BagMath.fullness(it.entryPriceUsd, priceOf(it), it.takeProfitPct, it.stopLossPct).toDouble() * it.sizeUsd } / size).toFloat()
+    } else 0f
+    Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+        Column(Modifier.weight(1f)) {
+            Text("Open PnL", color = LB.Muted, style = MaterialTheme.typography.labelMedium)
+            RollingText(Fmt.signedUsd(pnl), pnl, MaterialTheme.typography.displayLarge, LB.pnl(pnl))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ChangeText(pct)
+                Text(
+                    "  on ${Fmt.usd(size)} across ${open.size} bag${if (open.size == 1) "" else "s"}",
+                    color = LB.Muted, style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+        LiveBagsy(pnlPct = pct, fullness = fullness, size = 72.dp, modifier = Modifier.padding(bottom = 4.dp))
+    }
+}
+
+@Composable
 private fun SectionTitle(text: String) {
     Text(
         text.uppercase(),
         color = LB.Muted,
         fontSize = 12.sp,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.SemiBold,
         modifier = Modifier.padding(start = 16.dp, top = 8.dp),
     )
 }
@@ -338,8 +368,8 @@ private fun BagRow(bag: Bag, price: Double?, onOpen: (Bag) -> Unit) {
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(bag.symbol, fontWeight = FontWeight.Bold)
-                        if (bag.pinned) Text("  ● LIVE", color = LB.Green, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(bag.symbol, style = MaterialTheme.typography.titleMedium)
+                        if (bag.pinned) Text("  ● LIVE", color = LB.Gold, style = MaterialTheme.typography.labelSmall)
                     }
                     Text(
                         (if (bag.mode == BagMode.PAPER) "Paper" else "Wallet") + " · " + Fmt.usd(p),
@@ -347,8 +377,9 @@ private fun BagRow(bag: Bag, price: Double?, onOpen: (Bag) -> Unit) {
                     )
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(BagMath.signedPct(pct), color = LB.pnl(pct), fontWeight = FontWeight.Bold)
-                    Text(Fmt.signedUsd(BagMath.pnlUsd(bag.entryPriceUsd, p, bag.amountTokens)), color = LB.pnl(pct), fontSize = 13.sp)
+                    val usd = BagMath.pnlUsd(bag.entryPriceUsd, p, bag.amountTokens)
+                    RollingText(BagMath.signedPct(pct), pct, MaterialTheme.typography.titleMedium, LB.pnl(pct))
+                    RollingText(Fmt.signedUsd(usd), usd, MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"), LB.pnl(pct))
                 }
             }
             if (bag.isOpen) {
@@ -388,15 +419,17 @@ fun SearchScreen(
             shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         )
-        if (state.loading || (showingTrending && state.trendingLoading)) {
-            CircularProgressIndicator(Modifier.padding(24.dp).align(Alignment.CenterHorizontally))
-        }
+        val waiting = state.loading || (showingTrending && state.trendingLoading)
         state.error?.let { Text(it, color = LB.Red, modifier = Modifier.padding(16.dp)) }
         LazyColumn(Modifier.weight(1f)) {
+            // Never a blank list: placeholder rows until the first results land; old results stay while new ones load.
+            if (waiting && list.isEmpty()) {
+                items(7) { SkeletonRow() }
+            }
             item {
                 Text(
                     if (showingTrending) "TRENDING ON SOLANA · LAST HOUR" else "RESULTS",
-                    color = LB.Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                    color = LB.Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
                 )
             }
@@ -427,7 +460,7 @@ private fun TokenListRow(hit: SearchHit, onClick: () -> Unit, onQuickBag: () -> 
         TokenLogo(hit.imageUrl, hit.symbol ?: "?", 44.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text((hit.symbol ?: "?").uppercase(), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text((hit.symbol ?: "?").uppercase(), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Pill("LIQ ${Fmt.usd(hit.liquidityUsd)}")
                 Spacer(Modifier.width(6.dp))
@@ -440,9 +473,9 @@ private fun TokenListRow(hit: SearchHit, onClick: () -> Unit, onQuickBag: () -> 
         }
         Spacer(Modifier.width(10.dp))
         Box(
-            Modifier.clip(RoundedCornerShape(50)).background(LB.Purple.copy(alpha = 0.18f))
+            Modifier.clip(RoundedCornerShape(50)).background(LB.GoldSoft)
                 .clickable { haptic(); onQuickBag() }.padding(horizontal = 10.dp, vertical = 6.dp),
-        ) { Text("+ Bag", color = LB.Purple, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+        ) { Text("+ Bag", color = LB.Gold, style = MaterialTheme.typography.labelLarge) }
     }
 }
 
@@ -466,7 +499,7 @@ fun TokenScreen(
         val t = state.token
         Header((t?.symbol ?: "Token").uppercase(), onBack)
         when {
-            state.loading -> CircularProgressIndicator(Modifier.padding(32.dp).align(Alignment.CenterHorizontally))
+            state.loading -> TokenSkeleton()
             state.error != null -> Text(state.error, color = LB.Red, modifier = Modifier.padding(16.dp))
             t != null -> Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -474,7 +507,7 @@ fun TokenScreen(
                     Spacer(Modifier.width(12.dp))
                     Column {
                         Text(t.name ?: "", color = LB.Muted)
-                        Text(Fmt.usd(t.priceUsd), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                        Text(Fmt.usd(t.priceUsd), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
                     }
                 }
                 PriceChart(state.candles)
@@ -494,10 +527,10 @@ fun TokenScreen(
                                 val on = real == isReal
                                 Box(
                                     Modifier.weight(1f).clip(RoundedCornerShape(50))
-                                        .background(if (on) LB.Purple else LB.SurfaceHi)
+                                        .background(if (on) LB.Gold else LB.SurfaceHi)
                                         .clickable { haptic(); real = isReal }.padding(vertical = 10.dp),
                                     contentAlignment = Alignment.Center,
-                                ) { Text(label, fontWeight = FontWeight.Bold, color = if (on) androidx.compose.ui.graphics.Color.White else LB.Muted) }
+                                ) { Text(label, fontWeight = FontWeight.SemiBold, color = if (on) LB.OnGold else LB.Muted) }
                             }
                         }
                         Column(
@@ -505,14 +538,14 @@ fun TokenScreen(
                         ) {
                             Text(if (real) "You spend (in SOL)" else "You put in", color = LB.Muted, fontSize = 12.sp)
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(Fmt.usd(size), fontSize = 34.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                Text(Fmt.usd(size), style = MaterialTheme.typography.displaySmall, modifier = Modifier.weight(1f))
                                 Row(
                                     Modifier.clip(RoundedCornerShape(50)).background(LB.Bg).padding(horizontal = 10.dp, vertical = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     TokenLogo(t.imageUrl, t.symbol ?: "?", 22.dp)
                                     Spacer(Modifier.width(6.dp))
-                                    Text((t.symbol ?: "?").uppercase(), fontWeight = FontWeight.Bold)
+                                    Text((t.symbol ?: "?").uppercase(), fontWeight = FontWeight.SemiBold)
                                 }
                             }
                             val price = t.priceUsd
@@ -542,7 +575,7 @@ fun TokenScreen(
                             enabled = t.priceUsd != null,
                             shape = RoundedCornerShape(50),
                             modifier = Modifier.fillMaxWidth().height(56.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = LB.Purple),
+                            colors = ButtonDefaults.buttonColors(containerColor = LB.Gold),
                         ) {
                             Text(
                                 when {
@@ -551,7 +584,7 @@ fun TokenScreen(
                                     real -> "Review buy"
                                     else -> "Open & pin Live Update"
                                 },
-                                fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                                fontWeight = FontWeight.SemiBold, fontSize = 16.sp,
                             )
                         }
                         Text(
@@ -564,14 +597,14 @@ fun TokenScreen(
 
                 Card {
                     Column {
-                        Text("Safety check", fontWeight = FontWeight.Bold)
+                        Text("Safety check", fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(4.dp))
                         t.safety.gtScore?.let { Fact("GT Score", "%.0f / 100".format(it)) }
                         val mintOk = t.safety.mintAuthority.isNullOrBlank() || t.safety.mintAuthority == "no"
                         val freezeOk = t.safety.freezeAuthority.isNullOrBlank() || t.safety.freezeAuthority == "no"
-                        Fact("Mint authority", if (mintOk) "Revoked" else "Active", if (mintOk) LB.Green else LB.Amber)
-                        Fact("Freeze authority", if (freezeOk) "Revoked" else "Active", if (freezeOk) LB.Green else LB.Amber)
-                        t.safety.top10Pct?.let { Fact("Top 10 holders", "%.1f%%".format(it), if (it > 50) LB.Amber else LB.Text) }
+                        Fact("Mint authority", if (mintOk) "Revoked" else "Active", if (mintOk) LB.Green else LB.Gold)
+                        Fact("Freeze authority", if (freezeOk) "Revoked" else "Active", if (freezeOk) LB.Green else LB.Gold)
+                        t.safety.top10Pct?.let { Fact("Top 10 holders", "%.1f%%".format(it), if (it > 50) LB.Gold else LB.Text) }
                         t.safety.holders?.let { Fact("Holders", Fmt.amount(it)) }
                         Spacer(Modifier.height(6.dp))
                         Attribution()
@@ -597,6 +630,52 @@ private fun NumberField(label: String, value: String, onChange: (String) -> Unit
 
 // ---------------------------------------------------------------- Bag detail
 
+/** The result of a closed bag, in the same words as the Live Update's result card. */
+@Composable
+private fun ClosedResult(bag: Bag, exit: Double, usd: Double) {
+    val outcome = com.castlemints.livebags.data.CloseWords.outcome(usd)
+    val tint = when (outcome) {
+        com.castlemints.livebags.data.CloseWords.Outcome.PROFIT -> LB.Green
+        com.castlemints.livebags.data.CloseWords.Outcome.LOSS -> LB.Red
+        else -> LB.Text
+    }
+    val why = when (bag.closeReason) {
+        CloseReason.TAKE_PROFIT -> " at take-profit"
+        CloseReason.STOP_LOSS -> " at stop-loss"
+        else -> ""
+    }
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(LB.Surface).padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(com.castlemints.livebags.data.CloseWords.headline(outcome), style = MaterialTheme.typography.titleMedium, color = tint)
+            Text("${bag.symbol} bag closed$why at ${Fmt.usd(exit)}.", style = MaterialTheme.typography.bodySmall, color = LB.Muted)
+        }
+    }
+}
+
+/** Placeholder for the token page while it loads: same shapes, no spinner. */
+@Composable
+private fun TokenSkeleton() {
+    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SkeletonBox(Modifier.size(52.dp), androidx.compose.foundation.shape.CircleShape)
+            Spacer(Modifier.width(12.dp))
+            Column {
+                SkeletonBox(Modifier.width(90.dp).height(13.dp))
+                Spacer(Modifier.height(8.dp))
+                SkeletonBox(Modifier.width(150.dp).height(26.dp))
+            }
+        }
+        SkeletonBox(Modifier.fillMaxWidth().height(180.dp), RoundedCornerShape(16.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            repeat(3) { SkeletonBox(Modifier.width(78.dp).height(20.dp), RoundedCornerShape(6.dp)) }
+        }
+        SkeletonBox(Modifier.fillMaxWidth().height(320.dp), RoundedCornerShape(16.dp))
+    }
+}
+
 @Composable
 fun BagDetailScreen(
     bag: Bag?,
@@ -618,13 +697,21 @@ fun BagDetailScreen(
         val p = (if (bag.isOpen) price ?: bag.lastPriceUsd else bag.closedPriceUsd) ?: bag.entryPriceUsd
         val pct = BagMath.pnlPct(bag.entryPriceUsd, p)
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val usd = BagMath.pnlUsd(bag.entryPriceUsd, p, bag.amountTokens)
+            if (!bag.isOpen) ClosedResult(bag, p, usd)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TokenLogo(bag.logoUrl, bag.symbol, 48.dp)
                 Spacer(Modifier.width(12.dp))
-                Column {
-                    Text(BagMath.signedPct(pct), color = LB.pnl(pct), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-                    Text(Fmt.signedUsd(BagMath.pnlUsd(bag.entryPriceUsd, p, bag.amountTokens)), color = LB.pnl(pct))
+                Column(Modifier.weight(1f)) {
+                    RollingText(BagMath.signedPct(pct), pct, MaterialTheme.typography.headlineLarge, LB.pnl(pct))
+                    RollingText(Fmt.signedUsd(usd), usd, MaterialTheme.typography.titleSmall, LB.pnl(pct))
                 }
+                // The bag itself: fuller toward take-profit, slumped toward stop-loss.
+                LiveBagsy(
+                    pnlPct = pct,
+                    fullness = BagMath.fullness(bag.entryPriceUsd, p, bag.takeProfitPct, bag.stopLossPct),
+                    size = 60.dp,
+                )
             }
             if (bag.isOpen) PnlBar(bag.entryPriceUsd, p, bag.takeProfitPct, bag.stopLossPct)
             PriceChart(
@@ -643,34 +730,37 @@ fun BagDetailScreen(
                     Fact("Stop-loss", "−${bag.stopLossPct}% · ${Fmt.usd(BagMath.stopLossPrice(bag.entryPriceUsd, bag.stopLossPct))}", LB.Red)
                     Fact("Token", Fmt.shortAddress(bag.mint))
                     bag.openTxSig?.let { sig ->
-                        Row(Modifier.fillMaxWidth().clickable { onViewTx(sig) }) { Fact("Buy transaction", Fmt.shortAddress(sig) + " ↗", LB.Purple) }
+                        Row(Modifier.fillMaxWidth().clickable { onViewTx(sig) }) { Fact("Buy transaction", Fmt.shortAddress(sig) + " ↗", LB.Gold) }
                     }
                     bag.closeTxSig?.let { sig ->
-                        Row(Modifier.fillMaxWidth().clickable { onViewTx(sig) }) { Fact("Sell transaction", Fmt.shortAddress(sig) + " ↗", LB.Purple) }
+                        Row(Modifier.fillMaxWidth().clickable { onViewTx(sig) }) { Fact("Sell transaction", Fmt.shortAddress(sig) + " ↗", LB.Gold) }
                     }
                     Spacer(Modifier.height(6.dp))
                     Attribution(extra = "PnL and targets calculated by LiveBags")
                 }
             }
             if (bag.isOpen) {
-                Button(
-                    onClick = { onTogglePin(bag) },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = if (bag.pinned) LB.SurfaceHi else LB.Green),
-                ) { Text(if (bag.pinned) "Unpin Live Update" else "Pin as Live Update", fontWeight = FontWeight.Bold) }
+                // One gesture closes a bag everywhere in the app: press and hold, the zipper runs, it shuts.
                 if (bag.mode == BagMode.PAPER) {
-                    OutlinedButton(onClick = { onClose(bag) }, modifier = Modifier.fillMaxWidth()) { Text("Close paper bag at live price") }
+                    HoldToZip("Hold to zip & close", onZipped = { onClose(bag) })
                 } else {
-                    Button(
-                        onClick = { onSell(bag) },
-                        shape = RoundedCornerShape(50),
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = LB.Red),
-                    ) { Text("Sell all for SOL", fontWeight = FontWeight.Bold) }
-                    OutlinedButton(onClick = { onClose(bag) }, modifier = Modifier.fillMaxWidth()) { Text("Stop tracking (keep tokens)") }
+                    // A wallet bag's hold opens the sell review; the wallet still asks before anything is sold.
+                    HoldToZip("Hold to zip & sell", onZipped = { onSell(bag) })
+                }
+                if (bag.pinned) {
+                    OutlinedButton(onClick = { onTogglePin(bag) }, shape = RoundedCornerShape(50), modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                        Text("Unpin Live Update", color = LB.Text)
+                    }
+                } else {
+                    Button(onClick = { onTogglePin(bag) }, shape = RoundedCornerShape(50), modifier = Modifier.fillMaxWidth().height(52.dp)) {
+                        Text("Pin as Live Update")
+                    }
+                }
+                if (bag.mode != BagMode.PAPER) {
+                    TextButton(onClick = { onClose(bag) }, modifier = Modifier.fillMaxWidth()) { Text("Stop tracking (keep tokens)", color = LB.Muted) }
                 }
             } else {
-                OutlinedButton(onClick = { onDelete(bag) }, modifier = Modifier.fillMaxWidth()) { Text("Delete from history") }
+                TextButton(onClick = { onDelete(bag) }, modifier = Modifier.fillMaxWidth()) { Text("Delete from history", color = LB.Muted) }
             }
             Spacer(Modifier.height(24.dp))
         }
@@ -702,10 +792,10 @@ fun ImportScreen(
             NumberField("Take-profit %", tp, { tp = it }, Modifier.weight(1f))
             NumberField("Stop-loss %", sl, { sl = it }, Modifier.weight(1f))
         }
-        if (state.loading) CircularProgressIndicator(Modifier.padding(24.dp).align(Alignment.CenterHorizontally))
         state.error?.let { Text(it, color = LB.Red, modifier = Modifier.padding(16.dp)) }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item { Spacer(Modifier.height(8.dp)) }
+            if (state.loading && state.holdings.isEmpty()) items(5) { SkeletonRow() }
             items(state.holdings, key = { it.address }) { h ->
                 val avg = state.pnl[h.address]?.averageBuyPriceUsd
                 Card(
@@ -719,7 +809,7 @@ fun ImportScreen(
                         TokenLogo(null, h.symbol ?: "?")
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(h.symbol ?: "?", fontWeight = FontWeight.Bold)
+                            Text(h.symbol ?: "?", fontWeight = FontWeight.SemiBold)
                             Text(
                                 if (avg != null) "Avg buy ${Fmt.usd(avg)}" else "No buy history · entry = today's price",
                                 color = LB.Muted, fontSize = 12.sp,
@@ -751,21 +841,21 @@ private fun StepPicker(selected: Double, onSelect: (Double) -> Unit) {
             val on = v == selected
             Box(
                 Modifier.weight(1f).clip(RoundedCornerShape(50))
-                    .background(if (on) LB.Purple.copy(alpha = 0.22f) else LB.SurfaceHi)
+                    .background(if (on) LB.GoldSoft else LB.SurfaceHi)
                     .clickable { onSelect(v) }.padding(vertical = 9.dp),
                 contentAlignment = Alignment.Center,
-            ) { Text(fmtStep(v), color = if (on) LB.Purple else LB.Text, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, fontSize = 13.sp) }
+            ) { Text(fmtStep(v), color = if (on) LB.Gold else LB.Text, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal, fontSize = 13.sp) }
         }
         Box(
             Modifier.weight(1.4f).clip(RoundedCornerShape(50))
-                .background(if (isCustom) LB.Purple.copy(alpha = 0.22f) else LB.SurfaceHi)
+                .background(if (isCustom) LB.GoldSoft else LB.SurfaceHi)
                 .clickable { editing = true }.padding(vertical = 9.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 if (isCustom) fmtStep(selected) else "Custom",
-                color = if (isCustom) LB.Purple else LB.Text,
-                fontWeight = if (isCustom) FontWeight.Bold else FontWeight.Normal, fontSize = 13.sp,
+                color = if (isCustom) LB.Gold else LB.Text,
+                fontWeight = if (isCustom) FontWeight.SemiBold else FontWeight.Normal, fontSize = 13.sp,
             )
         }
     }
@@ -815,11 +905,11 @@ fun SeekerBadge(memberNumber: Int?, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("✦", color = androidx.compose.ui.graphics.Color(0xFFFACC15), fontSize = 20.sp)
+        Text("✦", color = LB.Gold, fontSize = 20.sp)
         Column {
             Text(
                 "Seeker verified" + (memberNumber?.let { " · Genesis #$it" } ?: ""),
-                color = androidx.compose.ui.graphics.Color(0xFFFDE68A), fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                color = LB.Gold, style = MaterialTheme.typography.titleSmall,
             )
             Text("Seeker perk: 5 live bags on your lock screen", color = LB.Muted, fontSize = 12.sp)
         }

@@ -16,6 +16,22 @@ class BagMathTest {
         assertEquals(20.0, BagMath.pnlUsd(1.0, 1.2, 100.0), 1e-6)
     }
 
+    @Test fun bagFullness() {
+        assertEquals(0f, BagMath.fullness(1.0, 1.0, 10.0, 10.0), 1e-6f)
+        assertEquals(0.5f, BagMath.fullness(1.0, 1.05, 10.0, 10.0), 1e-4f)
+        assertEquals(1f, BagMath.fullness(1.0, 3.0, 10.0, 10.0), 1e-6f)
+        assertEquals(-0.5f, BagMath.fullness(1.0, 0.9, 10.0, 20.0), 1e-4f)
+        assertEquals(-1f, BagMath.fullness(1.0, 0.1, 10.0, 10.0), 1e-6f)
+        val (rx, ry) = BagMath.bagScale(0f)
+        val (fx, fy) = BagMath.bagScale(1f)
+        val (sx, sy) = BagMath.bagScale(-1f)
+        assertEquals(rx, ry, 1e-6f)
+        // Full: bigger both ways but never past the space it was drawn for.
+        org.junit.Assert.assertTrue(fx > rx && fy > ry && fx <= 1f && fy <= 1f)
+        // Empty: wider and shorter.
+        org.junit.Assert.assertTrue(sx > rx && sy < ry)
+    }
+
     @Test fun targets() {
         assertEquals(1.1, BagMath.takeProfitPrice(1.0, 10.0), 1e-12)
         assertEquals(0.95, BagMath.stopLossPrice(1.0, 5.0), 1e-12)

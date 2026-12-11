@@ -23,6 +23,29 @@ object BagMath {
 
     fun stopLossPrice(entry: Double, slPct: Double): Double = entry * (1 - slPct / 100.0)
 
+    /**
+     * How "full" the bag is, from -1 (at stop-loss) through 0 (at entry) to +1 (at take-profit).
+     * Bagsy swells with it on a win and sags on a loss, so you feel the position before you read a number.
+     */
+    fun fullness(entry: Double, current: Double, tpPct: Double, slPct: Double): Float {
+        val pct = pnlPct(entry, current)
+        val f = if (pct >= 0) pct / tpPct.coerceAtLeast(0.01) else pct / slPct.coerceAtLeast(0.01)
+        return f.coerceIn(-1.0, 1.0).toFloat()
+    }
+
+    /**
+     * Width and height scale for Bagsy at a given [fullness]. Kept subtle (a few percent) and inside
+     * a 0.92 resting size so the swollen bag still fits the space it was drawn for.
+     * A full bag grows round; an empty one gets a little wider and shorter, like it slumped.
+     */
+    fun bagScale(fullness: Float): Pair<Float, Float> {
+        val f = fullness.coerceIn(-1f, 1f)
+        val up = f.coerceAtLeast(0f)
+        val down = (-f).coerceAtLeast(0f)
+        val base = 0.92f
+        return base * (1f + 0.085f * up + 0.035f * down) to base * (1f + 0.085f * up - 0.09f * down)
+    }
+
     enum class Outcome { NONE, TAKE_PROFIT, STOP_LOSS }
 
     fun outcome(entry: Double, current: Double, tpPct: Double, slPct: Double): Outcome = when {

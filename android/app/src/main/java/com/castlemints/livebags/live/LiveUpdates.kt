@@ -259,7 +259,7 @@ object LiveUpdates {
         val zipping = zf.armed || zf.closing
         val bagDp = if (!big) 48 else if (zipping) 80 else 52
         val bagView = if (big && zipping) R.id.bagsy_xl else R.id.bagsy
-        v.setImageViewBitmap(bagView, NotificationArt.zipBagsy(context, pct, zf.zip, zf.sparkle, (bagDp * density * 1.25f).toInt()))
+        v.setImageViewBitmap(bagView, NotificationArt.zipBagsy(context, pct, zf.zip, zf.sparkle, (bagDp * density * 1.25f).toInt(), BagMath.fullness(bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct)))
         if (big) {
             v.setViewVisibility(R.id.bagsy, if (zipping) View.GONE else View.VISIBLE)
             v.setViewVisibility(R.id.bagsy_xl, if (zipping) View.VISIBLE else View.GONE)
@@ -368,7 +368,7 @@ object LiveUpdates {
         fun card(layout: Int, dp: Int) = android.widget.RemoteViews(context.packageName, layout).apply {
             setTextViewText(R.id.secured_title, title)
             setTextViewText(R.id.secured_text, text)
-            setImageViewBitmap(R.id.secured_bagsy, NotificationArt.zipBagsy(context, pct, 1f, true, (dp * density * 1.5f).toInt()))
+            setImageViewBitmap(R.id.secured_bagsy, NotificationArt.zipBagsy(context, pct, 1f, true, (dp * density * 1.5f).toInt(), BagMath.fullness(bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct)))
         }
         val n = NotificationCompat.Builder(context, CHANNEL_ALERTS)
             .setSmallIcon(R.drawable.ic_stat_bag)

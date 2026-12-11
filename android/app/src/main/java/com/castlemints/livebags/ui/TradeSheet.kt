@@ -40,7 +40,7 @@ fun TradeSheet(state: TradeState, onConfirm: () -> Unit, onDismiss: () -> Unit, 
             when (state) {
                 is TradeState.Working -> {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        CircularProgressIndicator(Modifier.padding(end = 14.dp), color = LB.Purple)
+                        CircularProgressIndicator(Modifier.padding(end = 14.dp), color = LB.Gold)
                         Text(state.message, fontWeight = FontWeight.Medium)
                     }
                 }
@@ -48,7 +48,7 @@ fun TradeSheet(state: TradeState, onConfirm: () -> Unit, onDismiss: () -> Unit, 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TokenLogo(state.logoUrl, state.symbol, 36.dp)
                         Spacer(Modifier.width(10.dp))
-                        Text(if (state.isBuy) "Buy ${state.symbol}" else "Sell ${state.symbol}", fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                        Text(if (state.isBuy) "Buy ${state.symbol}" else "Sell ${state.symbol}", fontWeight = FontWeight.SemiBold, fontSize = 20.sp)
                     }
                     Panel("You pay", state.payText)
                     Panel("You receive", state.receiveText)
@@ -57,18 +57,18 @@ fun TradeSheet(state: TradeState, onConfirm: () -> Unit, onDismiss: () -> Unit, 
                         Fact(
                             "Price impact",
                             state.priceImpactPct?.let { "%.2f%%".format(it) } ?: "—",
-                            if ((state.priceImpactPct ?: 0.0) >= 2) LB.Amber else LB.Text,
+                            if ((state.priceImpactPct ?: 0.0) >= 2) LB.Gold else LB.Text,
                         )
                         Fact("Route", state.route.joinToString(" → ").ifEmpty { "Jupiter" })
                         Fact("Slippage", "1%")
                     }
-                    state.warning?.let { Text(it, color = LB.Amber, fontSize = 13.sp) }
+                    state.warning?.let { Text(it, color = LB.Gold, fontSize = 13.sp) }
                     Button(
                         onClick = { haptic(); onConfirm() },
                         shape = RoundedCornerShape(50),
                         modifier = Modifier.fillMaxWidth().height(54.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = if (state.isBuy) LB.Purple else LB.Red),
-                    ) { Text(if (state.isBuy) "Buy with Seeker wallet" else "Sell with Seeker wallet", fontWeight = FontWeight.Bold) }
+                        colors = ButtonDefaults.buttonColors(containerColor = if (state.isBuy) LB.Gold else LB.Red, contentColor = if (state.isBuy) LB.OnGold else androidx.compose.ui.graphics.Color.White),
+                    ) { Text(if (state.isBuy) "Buy with Seeker wallet" else "Sell with Seeker wallet", fontWeight = FontWeight.SemiBold) }
                     Text(
                         "Real swap on Solana mainnet via Jupiter. Your wallet shows the exact transaction before you approve.",
                         color = LB.Muted, fontSize = 12.sp,
@@ -76,7 +76,7 @@ fun TradeSheet(state: TradeState, onConfirm: () -> Unit, onDismiss: () -> Unit, 
                     TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Cancel", color = LB.Muted) }
                 }
                 is TradeState.Done -> {
-                    Text(if (state.isBuy) "Bought. Your bag is live." else "Sold. Bag closed.", fontWeight = FontWeight.Bold, fontSize = 20.sp, color = LB.Green)
+                    Text(if (state.isBuy) "Bought. Your bag is live." else "Sold. Bag closed.", fontWeight = FontWeight.SemiBold, fontSize = 20.sp, color = LB.Green)
                     Text("Transaction ${Fmt.shortAddress(state.signature)}", color = LB.Muted)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = onDismiss, shape = RoundedCornerShape(50)) { Text("Done") }
@@ -84,7 +84,7 @@ fun TradeSheet(state: TradeState, onConfirm: () -> Unit, onDismiss: () -> Unit, 
                     }
                 }
                 is TradeState.Failed -> {
-                    Text("Trade didn't go through", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = LB.Red)
+                    Text("Trade didn't go through", fontWeight = FontWeight.SemiBold, fontSize = 18.sp, color = LB.Red)
                     Text(state.message, color = LB.Text)
                     Button(onClick = onDismiss, shape = RoundedCornerShape(50)) { Text("Close") }
                 }
@@ -98,6 +98,6 @@ fun TradeSheet(state: TradeState, onConfirm: () -> Unit, onDismiss: () -> Unit, 
 private fun Panel(label: String, value: String) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(LB.SurfaceHi).padding(14.dp)) {
         Text(label, color = LB.Muted, fontSize = 12.sp)
-        Text(value, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+        Text(value, fontWeight = FontWeight.SemiBold, fontSize = 20.sp)
     }
 }

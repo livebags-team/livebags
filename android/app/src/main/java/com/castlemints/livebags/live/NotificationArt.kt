@@ -283,12 +283,16 @@ object NotificationArt {
      * Bagsy with a zipper across his top. [zip] 0 = wide open with coins peeking out, 0.5 = half zipped,
      * 1 = zipped shut (coins inside). [sparkle] adds the "bag secured" twinkle and a wink.
      */
-    fun zipBagsy(context: android.content.Context, pnlPct: Double, zip: Float, sparkle: Boolean, sizePx: Int): Bitmap {
+    fun zipBagsy(context: android.content.Context, pnlPct: Double, zip: Float, sparkle: Boolean, sizePx: Int, fullness: Float = 0f): Bitmap {
         val d = androidx.core.content.ContextCompat.getDrawable(context, bagsyFor(pnlPct))!!
         val w = sizePx
         val h = (sizePx * 62f / 56f).toInt()
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
+        // The bag reflects the position: it swells toward take-profit and sags toward stop-loss.
+        val (sx, sy) = com.castlemints.livebags.data.BagMath.bagScale(fullness)
+        c.save()
+        c.scale(sx, sy, w / 2f, h.toFloat())
         d.setBounds(0, 0, w, h); d.draw(c)
         val s = w / 56f // artwork units → pixels
         val l = 10.5f * s; val r = 45.5f * s; val y = 22.5f * s
@@ -335,6 +339,7 @@ object NotificationArt {
             sparkle(c, 50f * s, 12f * s, 5f * s, gold)
             sparkle(c, 6f * s, 16f * s, 3.4f * s, Color.WHITE)
         }
+        c.restore()
         return bmp
     }
 

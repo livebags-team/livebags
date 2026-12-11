@@ -30,6 +30,11 @@ adb shell input keyevent KEYCODE_WAKEUP || true
 adb install -r -g "$APK"
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 
+# First open: the app lands straight on Home, no setup screens in the way.
+adb shell am start -W -n $PKG/.MainActivity
+sleep 6
+shot 00-first-open
+
 # Proxy runs on the CI host; the emulator reaches it at 10.0.2.2.
 adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/open?mint=$BONK\&size=100\&tp=5\&sl=5" $PKG
 sleep 25
@@ -119,6 +124,39 @@ if [ -n "$XY" ]; then
 fi
 adb shell dumpsys notification --noredact | grep -iE "Bag secured|Bag closed" | head -3 > "$OUT/secured.txt" || true
 adb shell cmd statusbar collapse
+
+# Premium polish: fixed states of the living Bagsy, the zip track, type and skeletons.
+adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/polish" $PKG
+sleep 4
+shot 14-polish-gallery
+
+# Hold to zip, with REAL long presses on the bag page: a short press that lets go early (must not
+# close), a screenshot mid-hold, then the full hold that zips the bag shut.
+adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/open?mint=$BONK\&size=100\&tp=5\&sl=5" $PKG
+sleep 15
+adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/bag" $PKG
+sleep 4
+shot 15-bag-page
+TXY=$(adb exec-out screencap | python3 ci/find_track.py 2>/dev/null)
+if [ -z "$TXY" ]; then
+  adb shell input swipe 540 1700 540 1100 300
+  sleep 2
+  TXY=$(adb exec-out screencap | python3 ci/find_track.py 2>/dev/null)
+fi
+echo "Hold track at: ${TXY:-not found}" | tee "$OUT/hold-track.txt"
+if [ -n "$TXY" ]; then
+  set -- $TXY
+  adb shell input swipe $1 $2 $1 $2 400
+  sleep 1.5
+  shot 16-hold-released-early
+  adb shell input swipe $1 $2 $1 $2 2200 &
+  sleep 0.75
+  shot 17-hold-mid
+  wait
+  sleep 2
+  shot 18-hold-zipped
+  set --
+fi
 # Diagnostics report as the app would copy it (also proves the recorder works).
 adb shell run-as $PKG cat files/diag.log > "$OUT/diag.log" 2>/dev/null || true
 

@@ -56,7 +56,7 @@ fun TokenLogo(url: String?, symbol: String, size: Dp = 40.dp) {
         modifier = Modifier.size(size).clip(CircleShape).background(LB.SurfaceHi),
         contentAlignment = Alignment.Center,
     ) {
-        Text(symbol.take(1).uppercase(), color = LB.Muted, fontWeight = FontWeight.Bold)
+        Text(symbol.take(1).uppercase(), color = LB.Muted, fontWeight = FontWeight.SemiBold)
         if (url != null) {
             AsyncImage(model = url, contentDescription = symbol, contentScale = ContentScale.Crop, modifier = Modifier.size(size))
         }
@@ -108,7 +108,8 @@ fun PriceChart(
         contentAlignment = Alignment.Center,
     ) {
         if (candles.size < 2) {
-            Text("Loading chart…", color = LB.Muted, style = MaterialTheme.typography.bodySmall)
+            // A quiet placeholder line where the chart will be, instead of "Loading…".
+            SkeletonBox(Modifier.fillMaxWidth().height(156.dp), RoundedCornerShape(10.dp))
             return@Box
         }
         val closes = candles.map { it.c }
@@ -167,9 +168,11 @@ fun ChangeText(pct: Double?) {
         Text("—", color = LB.Muted, fontSize = 13.sp)
         return
     }
-    Text(
+    RollingText(
         (if (pct >= 0) "▲ " else "▼ ") + "%.2f%%".format(java.util.Locale.US, kotlin.math.abs(pct)),
-        color = LB.pnl(pct), fontSize = 13.sp, fontWeight = FontWeight.Medium,
+        pct,
+        MaterialTheme.typography.titleSmall.copy(fontSize = 13.sp),
+        LB.pnl(pct),
     )
 }
 
@@ -179,7 +182,7 @@ fun ChipRow(
     options: List<Double>,
     selected: Double,
     label: (Double) -> String,
-    accent: Color = LB.Purple,
+    accent: Color = LB.Gold,
     onSelect: (Double) -> Unit,
 ) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -194,7 +197,7 @@ fun ChipRow(
                     .padding(vertical = 9.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(label(v), color = if (on) accent else LB.Text, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, fontSize = 13.sp)
+                Text(label(v), color = if (on) accent else LB.Text, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal, fontSize = 13.sp)
             }
         }
     }

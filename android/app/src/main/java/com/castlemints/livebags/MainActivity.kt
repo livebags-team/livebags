@@ -134,6 +134,15 @@ class MainActivity : ComponentActivity() {
             setContentView(col)
             return
         }
+        if (BuildConfig.DEBUG && data.scheme == "livebags" && data.host == "debug" && data.path == "/polish") {
+            vm.home(); vm.navigate(Screen.Gallery)
+            return
+        }
+        if (BuildConfig.DEBUG && data.scheme == "livebags" && data.host == "debug" && data.path == "/bag") {
+            // Opens the first open bag's page (CI uses it to reach the hold-to-zip control).
+            vm.store.bags.value.firstOrNull { it.isOpen }?.let { vm.home(); vm.navigate(Screen.BagDetail(it.id)) }
+            return
+        }
         if (BuildConfig.DEBUG && data.scheme == "livebags" && data.host == "debug" && data.path == "/discover") {
             vm.home(); vm.navigate(Screen.Search)
             return
@@ -173,6 +182,7 @@ class MainActivity : ComponentActivity() {
         val soundOn = remember { mutableStateOf(Haptics.isSoundOn(this@MainActivity)) }
         val trade by vm.trade.collectAsStateWithLifecycle()
         val update by vm.update.collectAsStateWithLifecycle()
+        val quickStarting by vm.quickStarting.collectAsStateWithLifecycle()
         val openUrl: (String) -> Unit = { url -> runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) } }
 
         // Re-read notification / Live Update permissions whenever the user comes back to the app.
@@ -193,8 +203,13 @@ class MainActivity : ComponentActivity() {
             if (Build.VERSION.SDK_INT >= 33) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
             else startActivity(LiveUpdates.promotionSettingsIntent(this@MainActivity))
         }
-        LaunchedEffect(Unit) {
-            if (Build.VERSION.SDK_INT >= 33 && !LiveUpdates.canNotify(this@MainActivity)) {
+        // No permission prompt on first open: the app opens straight to your bags. We ask for
+        // notifications the moment there's a Live Update to show, which is when the ask makes sense.
+        val hasLiveBag = bags.any { it.isOpen && it.pinned }
+        val askedThisRun = remember { mutableStateOf(false) }
+        LaunchedEffect(hasLiveBag) {
+            if (hasLiveBag && !askedThisRun.value && Build.VERSION.SDK_INT >= 33 && !LiveUpdates.canNotify(this@MainActivity)) {
+                askedThisRun.value = true
                 notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
@@ -244,6 +259,7 @@ class MainActivity : ComponentActivity() {
                     onAllowBackground = { runCatching { startActivity(KeepAlive.batteryIntent(this@MainActivity)) } },
                     onAutostart = { runCatching { startActivity(KeepAlive.autostartIntent(this@MainActivity)) } },
                     onQuickStart = { vm.quickBag("DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263") },
+                    quickStarting = quickStarting,
                     onDeskSettings = {
                         runCatching { startActivity(Intent(Settings.ACTION_DREAM_SETTINGS)) }
                             .onFailure { startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS)) }
@@ -279,6 +295,7 @@ class MainActivity : ComponentActivity() {
                         onBack = { if (!vm.back()) vm.home() },
                     )
                 }
+                Screen.Gallery -> com.castlemints.livebags.ui.PolishGallery(onBack = { vm.back() })
                 Screen.Import -> {
                     val s by vm.importState.collectAsStateWithLifecycle()
                     ImportScreen(s, wallet, { vm.connect(this@MainActivity) }, vm::importHolding, { vm.back() })
