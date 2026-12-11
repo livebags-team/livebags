@@ -3,30 +3,21 @@ package com.castlemints.livebags.data
 import kotlin.math.abs
 
 /**
- * What LiveBags says when a bag is zipped shut. A win is "Profit bagged"; a loss is framed as a
- * disciplined exit ("Lesson bagged", live to trade another day) rather than a failure, so the
- * card never scolds and never nudges anyone into chasing the loss back.
+ * What LiveBags says when a bag is zipped shut: "Bag secured" on a win or break-even, "Bag closed"
+ * on a loss, and a second line that names the token, e.g. "BONK bag closed at $0.0000186. Tap to see it."
  */
 object CloseWords {
     enum class Outcome { PROFIT, EVEN, LOSS }
 
-    /** Under half a cent either way counts as even, so "+$0.00" is never called a profit. */
+    /** Under half a cent either way counts as even. */
     fun outcome(pnlUsd: Double): Outcome = when {
         abs(pnlUsd) < 0.005 -> Outcome.EVEN
         pnlUsd > 0 -> Outcome.PROFIT
         else -> Outcome.LOSS
     }
 
-    fun headline(o: Outcome): String = when (o) {
-        Outcome.PROFIT -> "💰 Profit bagged"
-        Outcome.EVEN -> "🤝 Bagged even"
-        Outcome.LOSS -> "🌱 Lesson bagged"
-    }
+    fun headline(o: Outcome): String = if (o == Outcome.LOSS) "Bag closed" else "Bag secured"
 
-    /** One line under the headline; [exit] is the formatted closing price. */
-    fun line(o: Outcome, exit: String): String = when (o) {
-        Outcome.PROFIT -> "Zipped and locked in at $exit. Tap to see it."
-        Outcome.EVEN -> "No gain, no loss. Closed at $exit."
-        Outcome.LOSS -> "Cut and closed at $exit. Live to trade another day."
-    }
+    /** One line under the headline; [symbol] is the token that was closed, [exit] the formatted closing price. */
+    fun line(symbol: String, exit: String): String = "$symbol bag closed at $exit. Tap to see it."
 }

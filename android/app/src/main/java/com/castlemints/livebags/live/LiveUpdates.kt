@@ -361,11 +361,23 @@ object LiveUpdates {
         val pnl = BagMath.pnlUsd(bag.entryPriceUsd, price, bag.amountTokens)
         val outcome = com.castlemints.livebags.data.CloseWords.outcome(pnl)
         val title = "${com.castlemints.livebags.data.CloseWords.headline(outcome)} · ${bag.symbol} ${BagMath.signedPct(pct)} · ${Fmt.signedUsd(pnl)}"
+        val text = com.castlemints.livebags.data.CloseWords.line(bag.symbol, Fmt.usd(price))
+        // The system caps the large icon at a small size, so Bagsy gets his own view: the full card
+        // height when collapsed, bigger again when expanded.
+        val density = context.resources.displayMetrics.density
+        fun card(layout: Int, dp: Int) = android.widget.RemoteViews(context.packageName, layout).apply {
+            setTextViewText(R.id.secured_title, title)
+            setTextViewText(R.id.secured_text, text)
+            setImageViewBitmap(R.id.secured_bagsy, NotificationArt.zipBagsy(context, pct, 1f, true, (dp * density * 1.5f).toInt()))
+        }
         val n = NotificationCompat.Builder(context, CHANNEL_ALERTS)
             .setSmallIcon(R.drawable.ic_stat_bag)
-            .setLargeIcon(NotificationArt.zipBagsy(context, pct, 1f, true, (48 * context.resources.displayMetrics.density).toInt()))
             .setContentTitle(title)
-            .setContentText(com.castlemints.livebags.data.CloseWords.line(outcome, Fmt.usd(price)))
+            .setContentText(text)
+            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setCustomContentView(card(R.layout.notif_secured_small, 48))
+            .setCustomBigContentView(card(R.layout.notif_secured_big, 72))
+            .setCustomHeadsUpContentView(card(R.layout.notif_secured_small, 48))
             .setColor(if (pnl >= 0) GREEN else RED)
             .setAutoCancel(true)
             .setContentIntent(openBagIntent(context, bag))
