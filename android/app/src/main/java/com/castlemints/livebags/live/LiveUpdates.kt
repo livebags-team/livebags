@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
 import android.os.Build
+import android.view.View
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -222,6 +223,18 @@ object LiveUpdates {
         }
     }
 
+    /**
+     * Words on the gold "zip the bag" prompt, or null when Bagsy isn't waiting for a tap.
+     * Short on the one-line card, spelled out on the expanded card. A wallet bag's second tap
+     * opens the sell review, so it says sell.
+     */
+    internal fun zipPrompt(zf: ZipState.Frame, wallet: Boolean, big: Boolean): String? = when {
+        zf.closing -> if (big) "🤐 Zipping the bag shut…" else "Zipping… 🤐"
+        !zf.armed -> null
+        wallet -> if (big) "Tap the bag again to zip it & sell this bag →" else "Sell the bag →"
+        else -> if (big) "Tap the bag again to zip it & close this trade →" else "Zip the bag →"
+    }
+
     /** Fills one of the custom layouts: logo, coloured PnL, ticking LIVE clock, pulsing dot, sparkline, bar, Bagsy. */
     private fun richViews(context: Context, bag: Bag, price: Double, extras: Extras, layout: Int): android.widget.RemoteViews {
         val v = android.widget.RemoteViews(context.packageName, layout)
@@ -249,7 +262,25 @@ object LiveUpdates {
             // A notification can't sign a sale, so the second tap on a wallet bag opens the sell review.
             if (wallet && zf.armed) openBagIntent(context, bag, sell = true) else actionIntent(context, bag, BagActionReceiver.ACTION_ZIP),
         )
-        if (!big && (zf.armed || zf.closing)) v.setTextViewText(R.id.symbol, if (zf.closing) "Securing…" else "Tap again")
+        // While Bagsy waits for the second tap, a gold "Zip the bag" prompt takes the ticker's place
+        // (collapsed) or the progress line's place (expanded). Visibilities are set both ways every
+        // time because the shade may reapply these views onto the ones it already shows.
+        val cta = zipPrompt(zf, wallet, big)
+        val breathe = cta != null && zf.armed && !extras.reduceMotion
+        v.setViewVisibility(R.id.zip_cta, if (breathe) View.VISIBLE else View.GONE)
+        v.setViewVisibility(R.id.zip_cta_still, if (cta != null && !breathe) View.VISIBLE else View.GONE)
+        if (cta != null) {
+            v.setTextViewText(R.id.zip_cta_on, cta)
+            v.setTextViewText(R.id.zip_cta_off, cta)
+            v.setTextViewText(R.id.zip_cta_still, cta)
+        }
+        if (!big) {
+            // Make room on the one-line card: the sparkline steps aside for the few seconds of the prompt.
+            v.setViewVisibility(R.id.symbol, if (cta != null) View.GONE else View.VISIBLE)
+            v.setViewVisibility(R.id.spark, if (cta != null) View.GONE else View.VISIBLE)
+        } else {
+            v.setViewVisibility(R.id.progress_text, if (cta != null) View.GONE else View.VISIBLE)
+        }
         if (layout == R.layout.notif_bag_big) {
             v.setTextViewText(R.id.pnl_usd, Fmt.signedUsd(pnl))
             v.setTextColor(R.id.pnl_usd, col)
@@ -269,9 +300,6 @@ object LiveUpdates {
             v.setTextViewText(
                 R.id.progress_text,
                 when {
-                    zf.closing -> "🤐 Securing the bag…"
-                    zf.armed && wallet -> "🤐 Tap Bagsy again to sell this bag"
-                    zf.armed -> "🤐 Tap Bagsy again to secure the bag"
                     gaining && share >= 80 -> "✨ Almost there · $share% of the way to take-profit"
                     !gaining && share >= 80 -> "⚠ Close to stop-loss · $share% of the way"
                     extras.burstAge in 0..5 -> "🎉 $share% of the way to ${if (gaining) "take-profit" else "stop-loss"}"
@@ -279,7 +307,7 @@ object LiveUpdates {
                     else -> "▼ $share% of the way to stop-loss"
                 },
             )
-            v.setTextColor(R.id.progress_text, if (zf.armed || zf.closing) 0xFFE9D5FF.toInt() else if (gaining) GREEN else RED)
+            v.setTextColor(R.id.progress_text, if (gaining) GREEN else RED)
             v.setTextViewText(R.id.sl, "🛡 SL ${Fmt.usd(BagMath.stopLossPrice(bag.entryPriceUsd, bag.stopLossPct))}")
             v.setTextViewText(R.id.tp, "TP ${Fmt.usd(BagMath.takeProfitPrice(bag.entryPriceUsd, bag.takeProfitPct))} 🏁")
         } else {

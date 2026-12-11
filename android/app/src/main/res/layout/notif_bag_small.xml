@@ -32,6 +32,41 @@
             android:contentDescription="@null"
             android:scaleType="centerCrop" />
 
+        <!-- "Zip the bag" prompt, shown in place of the ticker while Bagsy waits for the second tap.
+             The flipper cross-fades a solid and an outlined gold pill (no notification redraw, so the
+             tap on Bagsy is never swallowed); zip_cta_still is the same pill without motion. -->
+        <ViewFlipper
+            android:id="@+id/zip_cta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:autoStart="true"
+            android:flipInterval="700"
+            android:inAnimation="@android:anim/fade_in"
+            android:outAnimation="@android:anim/fade_out"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/zip_cta_on"
+                style="@style/ZipCtaSmall"
+                android:background="@drawable/zip_cta_filled"
+                android:textColor="#FF1A1033" />
+
+            <TextView
+                android:id="@+id/zip_cta_off"
+                style="@style/ZipCtaSmall"
+                android:background="@drawable/zip_cta_outline"
+                android:textColor="#FFFFC53D" />
+        </ViewFlipper>
+
+        <TextView
+            android:id="@+id/zip_cta_still"
+            style="@style/ZipCtaSmall"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/zip_cta_filled"
+            android:textColor="#FF1A1033"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/symbol"
             android:layout_width="wrap_content"
