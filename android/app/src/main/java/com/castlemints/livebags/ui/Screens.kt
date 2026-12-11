@@ -928,12 +928,12 @@ private fun CloseTapsCard() {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Close from the Live Update", fontWeight = FontWeight.SemiBold)
             Text(
-                if (taps == Z.Taps.TWO) "Tap Bagsy or Close bag once to zip halfway, then again to zip shut and close. You feel a buzz on each tap, so a stray tap in your pocket can't close a trade."
+                if (taps == com.castlemints.livebags.live.ZipState.Taps.TWO) "Tap Bagsy or Close bag once to zip halfway, then again to zip shut and close. You feel a buzz on each tap, so a stray tap in your pocket can't close a trade."
                 else "One tap on Bagsy or Close bag zips the bag shut and closes it, with one buzz that runs all the way to the close.",
                 color = LB.Muted, fontSize = 13.sp,
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(Z.Taps.TWO to "Two taps · safer", Z.Taps.ONE to "One tap · faster").forEach { (opt, label) ->
+                listOf(com.castlemints.livebags.live.ZipState.Taps.TWO to "Two taps · safer", com.castlemints.livebags.live.ZipState.Taps.ONE to "One tap · faster").forEach { (opt, label) ->
                     val on = taps == opt
                     Box(
                         Modifier.weight(1f).clip(RoundedCornerShape(50))
