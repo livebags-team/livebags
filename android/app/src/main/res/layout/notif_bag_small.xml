@@ -123,12 +123,15 @@
         android:scaleType="fitXY" />
     </LinearLayout>
 
+    <!-- Bagsy runs edge to edge: the negative margins eat the card's 2dp top/bottom padding so he
+         fills the full 48dp the system allows a collapsed card. -->
     <ImageView
         android:id="@+id/bagsy"
-        android:layout_width="46dp"
+        android:layout_width="48dp"
         android:layout_height="match_parent"
         android:layout_marginStart="2dp"
-        android:padding="1dp"
+        android:layout_marginTop="-2dp"
+        android:layout_marginBottom="-2dp"
         android:scaleType="fitCenter"
         android:contentDescription="Close bag" />
 </LinearLayout>

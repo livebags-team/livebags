@@ -231,8 +231,8 @@ object LiveUpdates {
     internal fun zipPrompt(zf: ZipState.Frame, wallet: Boolean, big: Boolean): String? = when {
         zf.closing -> if (big) "🤐 Zipping the bag shut…" else "Zipping… 🤐"
         !zf.armed -> null
-        wallet -> if (big) "Tap the bag again to zip & sell →" else "Sell the bag →"
-        else -> if (big) "Tap the bag again to zip & close →" else "Zip the bag →"
+        wallet -> if (big) "Tap once more to zip & sell →" else "1 more tap to sell →"
+        else -> if (big) "Tap once more to zip & close →" else "1 more tap to zip →"
     }
 
     /** Fills one of the custom layouts: logo, coloured PnL, ticking LIVE clock, pulsing dot, sparkline, bar, Bagsy. */
@@ -255,13 +255,20 @@ object LiveUpdates {
         // Bagsy doubles as the close button: tap to zip him halfway, tap again to zip shut and close the bag.
         val big = layout == R.layout.notif_bag_big
         val zf = extras.zip
-        v.setImageViewBitmap(R.id.bagsy, NotificationArt.zipBagsy(context, pct, zf.zip, zf.sparkle, ((if (big) 52 else 44) * density * 1.25f).toInt()))
+        // On the expanded card Bagsy grows while he waits for the second tap and while he zips shut.
+        val zipping = zf.armed || zf.closing
+        val bagDp = if (!big) 48 else if (zipping) 80 else 52
+        val bagView = if (big && zipping) R.id.bagsy_xl else R.id.bagsy
+        v.setImageViewBitmap(bagView, NotificationArt.zipBagsy(context, pct, zf.zip, zf.sparkle, (bagDp * density * 1.25f).toInt()))
+        if (big) {
+            v.setViewVisibility(R.id.bagsy, if (zipping) View.GONE else View.VISIBLE)
+            v.setViewVisibility(R.id.bagsy_xl, if (zipping) View.VISIBLE else View.GONE)
+        }
         val wallet = bag.mode != BagMode.PAPER
-        v.setOnClickPendingIntent(
-            R.id.bagsy,
-            // A notification can't sign a sale, so the second tap on a wallet bag opens the sell review.
-            if (wallet && zf.armed) openBagIntent(context, bag, sell = true) else actionIntent(context, bag, BagActionReceiver.ACTION_ZIP),
-        )
+        // A notification can't sign a sale, so the second tap on a wallet bag opens the sell review.
+        val bagTap = if (wallet && zf.armed) openBagIntent(context, bag, sell = true) else actionIntent(context, bag, BagActionReceiver.ACTION_ZIP)
+        v.setOnClickPendingIntent(R.id.bagsy, bagTap)
+        if (big) v.setOnClickPendingIntent(R.id.bagsy_xl, bagTap)
         // While Bagsy waits for the second tap, a gold "Zip the bag" prompt takes the ticker's place
         // (collapsed) or the price line's place beside Bagsy (expanded). Visibilities are set both ways every
         // time because the shade may reapply these views onto the ones it already shows.
@@ -280,6 +287,7 @@ object LiveUpdates {
             v.setViewVisibility(R.id.spark, if (cta != null) View.GONE else View.VISIBLE)
         } else {
             v.setViewVisibility(R.id.price, if (cta != null) View.GONE else View.VISIBLE)
+            v.setViewVisibility(R.id.spark, if (zipping) View.GONE else View.VISIBLE)
         }
         if (layout == R.layout.notif_bag_big) {
             v.setTextViewText(R.id.pnl_usd, Fmt.signedUsd(pnl))
@@ -351,13 +359,13 @@ object LiveUpdates {
         if (!canNotify(context)) return
         val pct = BagMath.pnlPct(bag.entryPriceUsd, price)
         val pnl = BagMath.pnlUsd(bag.entryPriceUsd, price, bag.amountTokens)
-        val title = if (pnl >= 0) "Bag secured · ${bag.symbol} ${BagMath.signedPct(pct)} · ${Fmt.signedUsd(pnl)}"
-        else "Bag closed · ${bag.symbol} ${BagMath.signedPct(pct)} · ${Fmt.signedUsd(pnl)}"
+        val outcome = com.castlemints.livebags.data.CloseWords.outcome(pnl)
+        val title = "${com.castlemints.livebags.data.CloseWords.headline(outcome)} · ${bag.symbol} ${BagMath.signedPct(pct)} · ${Fmt.signedUsd(pnl)}"
         val n = NotificationCompat.Builder(context, CHANNEL_ALERTS)
             .setSmallIcon(R.drawable.ic_stat_bag)
             .setLargeIcon(NotificationArt.zipBagsy(context, pct, 1f, true, (48 * context.resources.displayMetrics.density).toInt()))
             .setContentTitle(title)
-            .setContentText("Paper bag closed at ${Fmt.usd(price)}. Tap to see it.")
+            .setContentText(com.castlemints.livebags.data.CloseWords.line(outcome, Fmt.usd(price)))
             .setColor(if (pnl >= 0) GREEN else RED)
             .setAutoCancel(true)
             .setContentIntent(openBagIntent(context, bag))
