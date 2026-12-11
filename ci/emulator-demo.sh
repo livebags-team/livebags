@@ -116,13 +116,21 @@ close_xy() {
     sleep 1
   done
 }
+# The older custom card redraws too often for uiautomator; find Bagsy (his own tap target) by colour there.
+locate() {
+  xy=$(close_xy); [ -n "$xy" ] && { echo button > /tmp/locsrc; echo "$xy"; return; }
+  echo bagsy > /tmp/locsrc
+  adb exec-out screencap | python3 ci/find_bagsy.py 2>/dev/null
+}
 CXY=""
 zip_tap() {
   if [ -n "$CXY" ]; then
-    adb shell input tap $CXY; echo "$1: tapped Close bag at $CXY" >> "$OUT/zip-method.txt"
+    adb shell input tap $CXY; echo "$1: real tap at $CXY" >> "$OUT/zip-method.txt"
   else
-    adb shell am start -a android.intent.action.VIEW -d "livebags://debug/zip" $PKG >/dev/null
-    echo "$1: debug broadcast (Close bag not found in the shade)" >> "$OUT/zip-method.txt"
+    adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/zip" $PKG >/dev/null
+    echo "$1: debug broadcast (no tap target found in the shade)" >> "$OUT/zip-method.txt"
+    # Back to the shade fast: the second of two taps has to land within 6 seconds of the first.
+    adb shell cmd statusbar expand-notifications; sleep 1
   fi
 }
 shade() { adb shell input keyevent KEYCODE_WAKEUP; adb shell input keyevent KEYCODE_HOME; sleep 1; adb shell cmd statusbar expand-notifications; sleep 2; }
@@ -130,17 +138,18 @@ shade() { adb shell input keyevent KEYCODE_WAKEUP; adb shell input keyevent KEYC
 # Two taps (the default): first tap zips halfway with one buzz, second zips shut with another.
 : > "$OUT/zip-method.txt"
 shade
-CXY=$(close_xy)
-echo "Close bag at: ${CXY:-not found}" | tee "$OUT/bagsy-tap.txt"
+CXY=$(locate)
+echo "Tap target at: ${CXY:-not found}" | tee "$OUT/bagsy-tap.txt"
 adb logcat -c
 zip_tap "two-tap #1"
-[ -z "$CXY" ] && shade
 sleep 0.8
 adb exec-out screencap -p > "$OUT/11-zip-armed.png"; echo "saved 11-zip-armed.png"
 # The armed card can shift its buttons, so look again ("Tap again to close") before the second tap.
-if [ -n "$CXY" ]; then N=$(close_xy); [ -n "$N" ] && CXY=$N; fi
+if [ -n "$CXY" ]; then
+  if [ "$(cat /tmp/locsrc 2>/dev/null)" = bagsy ]; then N=$(adb exec-out screencap | python3 ci/find_bagsy.py 2>/dev/null); else N=$(close_xy); fi
+  [ -n "$N" ] && CXY=$N
+fi
 zip_tap "two-tap #2"
-[ -z "$CXY" ] && shade
 sleep 0.3
 adb exec-out screencap -p > "$OUT/12-zip-closing.png"; echo "saved 12-zip-closing.png"
 sleep 3
@@ -154,10 +163,9 @@ adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/closeta
 adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/open?mint=$BONK\&size=100\&tp=5\&sl=5" $PKG
 sleep 15
 shade
-CXY=$(close_xy)
-echo "One-tap Close bag at: ${CXY:-not found}" >> "$OUT/bagsy-tap.txt"
+CXY=$(locate)
+echo "One-tap target at: ${CXY:-not found}" >> "$OUT/bagsy-tap.txt"
 zip_tap "one-tap"
-[ -z "$CXY" ] && shade
 sleep 0.6
 adb exec-out screencap -p > "$OUT/13b-one-tap-zipping.png"; echo "saved 13b-one-tap-zipping.png"
 sleep 3
