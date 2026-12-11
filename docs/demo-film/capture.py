@@ -8,7 +8,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--force-color-profile=srgb", "--disable-gpu"])
         pg = await b.new_page(viewport={"width": 1920, "height": 1080}, device_scale_factor=1)
-        await pg.goto("file://" + os.path.abspath("film.html"))
+        await pg.goto("file://" + os.path.abspath(os.environ.get("FILM", "film.html")))
         await pg.wait_for_timeout(500)
         if mode == "stills":
             for t in [float(x) for x in sys.argv[3].split(",")]:
