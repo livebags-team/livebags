@@ -133,7 +133,7 @@ zip_tap() {
     adb shell cmd statusbar expand-notifications; sleep 1
   fi
 }
-shade() { adb shell input keyevent KEYCODE_WAKEUP; adb shell input keyevent KEYCODE_HOME; sleep 1; adb shell cmd statusbar expand-notifications; sleep 2; }
+shade() { adb shell input keyevent KEYCODE_WAKEUP; adb shell input keyevent KEYCODE_BACK; adb shell input keyevent KEYCODE_BACK; adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null; sleep 1; adb shell cmd statusbar expand-notifications; sleep 2; }
 
 # Two taps (the default): first tap zips halfway with one buzz, second zips shut with another.
 : > "$OUT/zip-method.txt"
@@ -146,8 +146,9 @@ sleep 0.8
 adb exec-out screencap -p > "$OUT/11-zip-armed.png"; echo "saved 11-zip-armed.png"
 # The armed card can shift its buttons, so look again ("Tap again to close") before the second tap.
 if [ -n "$CXY" ]; then
-  if [ "$(cat /tmp/locsrc 2>/dev/null)" = bagsy ]; then N=$(adb exec-out screencap | python3 ci/find_bagsy.py 2>/dev/null); else N=$(close_xy); fi
-  [ -n "$N" ] && CXY=$N
+  # The button stays where it was (only its label changes), so tap the same spot again: looking it up
+  # again with uiautomator can take longer than the 6 seconds the second tap has.
+  if [ "$(cat /tmp/locsrc 2>/dev/null)" = bagsy ]; then N=$(adb exec-out screencap | python3 ci/find_bagsy.py 2>/dev/null); [ -n "$N" ] && CXY=$N; fi
 fi
 zip_tap "two-tap #2"
 sleep 0.3
