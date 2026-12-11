@@ -18,6 +18,11 @@ adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
 adb shell input keyevent 82 || true
 
+# Wait for the local proxy before the app needs it (a race here made some runs open no bag).
+for i in $(seq 1 60); do
+  curl -sf http://127.0.0.1:8787/health >/dev/null && { echo "proxy ready after ${i}s"; break; }
+  sleep 1
+done
 # Keep the emulator's screen on for the whole run (some runs went black mid-way).
 adb shell svc power stayon true || true
 adb shell settings put system screen_off_timeout 1800000 || true
