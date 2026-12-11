@@ -34,7 +34,7 @@ object Haptics {
     private const val KEY_SOUND = "sound_on"
 
     /** Step sizes the user can pick for the ticker. */
-    val STEP_OPTIONS = listOf(1.0, 5.0, 25.0, 50.0, 100.0)
+    val STEP_OPTIONS = listOf(5.0, 10.0, 25.0, 50.0, 100.0)
 
     /** Range allowed for a custom step. */
     const val MIN_STEP = 0.1
@@ -68,7 +68,7 @@ object Haptics {
 
     fun setEnabled(context: Context, on: Boolean) = context.getSharedPreferences(PREFS, 0).edit { putBoolean(KEY_ON, on) }
 
-    fun stepPct(context: Context): Double = context.getSharedPreferences(PREFS, 0).getFloat(KEY_STEP, 1f).toDouble()
+    fun stepPct(context: Context): Double = context.getSharedPreferences(PREFS, 0).getFloat(KEY_STEP, 10f).toDouble()
 
     fun setStepPct(context: Context, step: Double) = context.getSharedPreferences(PREFS, 0).edit { putFloat(KEY_STEP, step.toFloat()) }
 
