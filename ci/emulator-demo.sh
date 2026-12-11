@@ -18,6 +18,10 @@ adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
 adb shell input keyevent 82 || true
 
+# Keep the emulator's screen on for the whole run (some runs went black mid-way).
+adb shell svc power stayon true || true
+adb shell settings put system screen_off_timeout 1800000 || true
+adb shell input keyevent KEYCODE_WAKEUP || true
 adb install -r -g "$APK"
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 
@@ -88,6 +92,7 @@ bagsy_xy() {
     sleep 1
   done
 }
+adb shell input keyevent KEYCODE_WAKEUP
 adb shell input keyevent KEYCODE_HOME
 sleep 1
 adb shell cmd statusbar expand-notifications
