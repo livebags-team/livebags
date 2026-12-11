@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #07090D; }
+  * { box-sizing: border-box; }
+  body { font-family: 'DM Sans', 'Inter', sans-serif; color: #E6EDF3; }
+  #stage { position: absolute; inset: 0; overflow: hidden; }
+  #glow { position: absolute; width: 1600px; height: 1600px; border-radius: 50%;
+          background: radial-gradient(circle, rgba(153,69,255,0.22) 0%, rgba(153,69,255,0.06) 35%, rgba(0,0,0,0) 65%); }
+  #glow2 { position: absolute; width: 1200px; height: 1200px; border-radius: 50%;
+          background: radial-gradient(circle, rgba(34,197,94,0.16) 0%, rgba(0,0,0,0) 60%); }
+  .abs { position: absolute; }
+  #caption { position: absolute; left: 170px; top: 0; width: 760px; }
+  .line { position: absolute; left: 0; font-weight: 700; font-size: 76px; letter-spacing: -2.5px; line-height: 1.0; white-space: nowrap; }
+  .sub { position: absolute; left: 0; font-weight: 500; font-size: 30px; color: #8B98A9; letter-spacing: -0.3px; white-space: nowrap; }
+  .accent { color: #B98AFF; }
+  .green { color: #22C55E; }
+  .gold { color: #FACC15; }
+  #phoneWrap { position: absolute; left: 1150px; top: 90px; width: 450px; height: 920px; perspective: 1800px; }
+  #phone { position: absolute; inset: 0; transform-style: preserve-3d; border-radius: 64px; }
+  #bezel { position: absolute; inset: 0; border-radius: 64px; background: linear-gradient(145deg, #2A2F3A, #0E1117 40%, #1B1F28);
+           box-shadow: 0 60px 120px rgba(0,0,0,0.6), inset 0 0 0 2px rgba(255,255,255,0.08); }
+  #screen { position: absolute; left: 14px; top: 14px; right: 14px; bottom: 14px; border-radius: 52px; overflow: hidden;
+            background: radial-gradient(120% 70% at 30% 10%, #3A1D6E 0%, #141022 45%, #0A0C12 100%); }
+  #cam { position: absolute; left: 50%; top: 18px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: #05060A; box-shadow: inset 0 0 0 3px #1D2230; }
+  #status { position: absolute; left: 0; right: 0; top: 0; height: 56px; }
+  #sbTime { position: absolute; left: 34px; top: 16px; font-weight: 600; font-size: 19px; }
+  #sbIcons { position: absolute; right: 30px; top: 19px; width: 70px; height: 14px; }
+  #chip { position: absolute; left: 80px; top: 13px; height: 30px; border-radius: 15px; background: rgba(0,0,0,0.55);
+          display: flex; align-items: center; gap: 4px; padding: 0 10px 0 5px; font-weight: 700; font-size: 15px; }
+  #lockTime { position: absolute; left: 0; right: 0; top: 96px; text-align: center; font-weight: 300; font-size: 104px; letter-spacing: -3px; color: #F3F0FF; }
+  #lockDate { position: absolute; left: 0; right: 0; top: 214px; text-align: center; font-weight: 500; font-size: 20px; color: #CFC7E8; }
+  #card { position: absolute; left: 14px; right: 14px; top: 270px; border-radius: 28px; padding: 18px 18px 16px 18px;
+          background: linear-gradient(160deg, #1E1438 0%, #120E22 60%, #0F0C1C 100%); box-shadow: 0 20px 50px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(185,138,255,0.16); }
+  .hdr { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #A9A2C4; font-weight: 500; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .coin { width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFD56A, #F59E0B 60%, #B45309); box-shadow: inset 0 -3px 0 rgba(0,0,0,0.2);
+          display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; color: #5B2A00; }
+  #sym { font-weight: 700; font-size: 24px; }
+  #pct { font-weight: 700; font-size: 24px; }
+  #clock { font-size: 15px; color: #A9A2C4; font-weight: 500; }
+  #pnl { font-weight: 700; font-size: 44px; letter-spacing: -1.5px; }
+  #ptext { font-size: 15px; font-weight: 600; margin-top: 6px; height: 22px; }
+  #actions { display: flex; gap: 22px; margin-top: 12px; font-weight: 700; font-size: 15px; color: #B98AFF; }
+  #pill { position: absolute; border-radius: 16px; padding: 6px 12px; font-weight: 800; font-size: 15px; color: #2A1A00;
+          background: linear-gradient(180deg, #FDE68A, #FACC15); box-shadow: 0 6px 18px rgba(250,204,21,0.35); white-space: nowrap; }
+  #touch { position: absolute; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.20); border: 1.5px solid rgba(255,255,255,0.75);
+           box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+  #ripple { position: absolute; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.8); }
+  #result { position: absolute; left: 14px; right: 14px; top: 270px; border-radius: 28px; padding: 22px; display: flex; align-items: center; gap: 16px;
+            background: linear-gradient(160deg, #0F2A1C 0%, #0D1A14 70%); box-shadow: 0 20px 50px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(34,197,94,0.35); }
+  #desk { position: absolute; inset: 0; background: #05070B; }
+  #badge { position: absolute; left: 14px; right: 14px; border-radius: 20px; padding: 16px 18px; display: flex; gap: 12px; align-items: center;
+           background: linear-gradient(90deg, #3B2A06, #1A1330); }
+  .mini { position: absolute; left: 14px; right: 14px; height: 66px; border-radius: 20px; display: flex; align-items: center; gap: 10px; padding: 0 14px;
+          background: linear-gradient(160deg, #1E1438, #120E22); box-shadow: inset 0 0 0 1px rgba(185,138,255,0.14); font-weight: 700; font-size: 18px; }
+  #endWord { position: absolute; font-weight: 700; font-size: 150px; letter-spacing: -6px; }
+  #endSub { position: absolute; font-weight: 500; font-size: 30px; color: #8B98A9; white-space: nowrap; }
+  #vignette { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%); pointer-events: none; }
+
+  #sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 470px; border-radius: 34px 34px 0 0; background: #15171D;
+           box-shadow: 0 -20px 60px rgba(0,0,0,0.55); padding: 22px 26px; }
+  #sheet .grab { width: 54px; height: 5px; border-radius: 3px; background: #3A3E48; margin: 0 auto 16px; }
+  #sheet .kv { display: flex; justify-content: space-between; font-size: 17px; padding: 9px 0; border-bottom: 1px solid #23262E; }
+  #sheet .k { color: #8B93A1; } #sheet .v { font-weight: 700; }
+  #sideBtn { position: absolute; right: -9px; top: 250px; width: 8px; height: 92px; border-radius: 4px; background: #2C313C; }
+  #bigZip { position: absolute; }
+  #flash { position: absolute; inset: 0; background: #fff; pointer-events: none; }
+  #drop { position: absolute; left: 0; right: 0; text-align: center; font-weight: 800; letter-spacing: -4px; }
+  #thumb { position: absolute; right: -150px; top: 214px; width: 150px; height: 120px; border-radius: 60px 50px 50px 60px;
+           background: linear-gradient(90deg, #E7B48F, #C98C68); box-shadow: inset 8px 0 14px rgba(255,255,255,0.25), 0 10px 30px rgba(0,0,0,0.5); opacity: 0; }
+  #thumb::after { content: ""; position: absolute; left: 10px; top: 22px; width: 44px; height: 76px; border-radius: 22px; background: rgba(255,230,210,0.55); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="glow"></div>
+  <div id="glow2"></div>
+
+  <div id="caption"></div>
+
+  <div id="phoneWrap"><div id="phone">
+    <div id="bezel"></div><div id="sideBtn"></div><div id="thumb"></div>
+    <div id="screen">
+      <div id="lockTime">9:41</div>
+      <div id="lockDate">Friday, 11 December</div>
+      <div id="card">
+        <div class="hdr"><svg width="16" height="16" viewBox="20 8 68 80"><use href="#bagsyMini"/></svg>LiveBags · <span id="hdrClock">now</span></div>
+        <div class="row" style="margin-top:12px; justify-content: space-between;">
+          <div class="row"><div class="coin">B</div><span id="sym">BONK</span><span id="pct">▲ +2.14%</span></div>
+          <span id="clock">LIVE · 00:42</span>
+        </div>
+        <div class="row" style="margin-top:6px; justify-content: space-between; align-items:flex-end;">
+          <div><div id="pnl">+$2.14</div><div id="sub" style="font-size:14px;color:#8B98A9;font-weight:500">Wallet bag · 31.7M BONK · entry $0.00001842</div></div>
+          <div id="cardBagsy" style="width:78px;height:86px;position:relative"></div>
+        </div>
+        <svg id="spark" width="356" height="70" style="margin-top:8px"></svg>
+        <svg id="bar" width="356" height="40" style="margin-top:4px; overflow: visible"></svg>
+        <div id="ptext"></div>
+        <div id="actions"><span>Close bag</span><span>Unpin</span></div>
+      </div>
+      <div id="result"></div>
+      <div id="pillHost"></div>
+      <div id="desk"></div>
+      <div id="seekerLayer"></div>
+      <div id="status"><span id="sbTime">9:41</span>
+        <div id="chip"><svg width="22" height="22" viewBox="20 8 68 80"><use href="#bagsyMini"/></svg><span id="chipTxt">▲ 2.14%</span></div>
+        <svg id="sbIcons" viewBox="0 0 70 14"><rect x="0" y="4" width="3" height="10" rx="1" fill="#fff"/><rect x="5" y="2" width="3" height="12" rx="1" fill="#fff"/><rect x="10" y="0" width="3" height="14" rx="1" fill="#fff"/><rect x="40" y="1" width="24" height="12" rx="3" fill="none" stroke="#fff" stroke-width="1.5"/><rect x="42.5" y="3.5" width="15" height="7" rx="1.5" fill="#fff"/><rect x="65" y="5" width="2" height="4" rx="1" fill="#fff"/></svg>
+      </div>
+      <div id="sheet"></div><div id="cam"></div>
+      <div id="touch"></div>
+      <div id="ripple"></div>
+    </div>
+  </div></div>
+
+  <div id="hero" style="position:absolute"></div>
+  <div id="confetti" style="position:absolute;inset:0;pointer-events:none"></div>
+  <div id="endWord"><span class="accent">Live</span>Bags</div>
+  <div id="endSub">Your trades, live · Solana · CoinGecko API</div>
+  <div id="bigZip"></div><div id="drop"></div><div id="flash"></div><div id="vignette"></div>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="bagsyMini">
+      <path d="M44 40V35a10 10 0 0 1 20 0v5" fill="none" stroke="#B98AFF" stroke-width="5" stroke-linecap="round"/>
+      <path d="M34 40h40a4 4 0 0 1 4 4l2 30a6 6 0 0 1-6 6.5H34a6 6 0 0 1-6-6.5l2-30a4 4 0 0 1 4-4z" fill="#9945FF"/>
+      <circle cx="45" cy="54" r="4.2" fill="#fff"/><circle cx="63" cy="54" r="4.2" fill="#fff"/>
+      <circle cx="46.2" cy="54.8" r="1.9" fill="#0B0F14"/><circle cx="64.2" cy="54.8" r="1.9" fill="#0B0F14"/>
+      <path d="M41 70l6.5-4 6 3 11.5-7.5" fill="none" stroke="#22C55E" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </defs>
+</svg>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const eOut = (k) => 1 - Math.pow(1 - k, 3);
+const eIn = (k) => k * k * k;
+const eIO = (k) => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const eExpo = (k) => k === 1 ? 1 : 1 - Math.pow(2, -10 * k);
+const eBack = (k) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+// Deterministic pseudo-random.
+const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+// ---------- Bagsy with a zipper ----------
+// zip: 0 open (coins peek), 1 zipped. wink + sparkle at the end.
+function bagsy(zip, opts = {}) {
+  const { wink = false, sparkle = 0, coinDrop = 0, mood = 'happy', blink = false } = opts;
+  const l = 32.5, r = 75.5, y = 44.6;
+  const zx = l + (r - l) * zip;
+  let s = '';
+  s += `<path d="M44 40V35a10 10 0 0 1 20 0v5" fill="none" stroke="#B98AFF" stroke-width="5" stroke-linecap="round"/>`;
+  // coins peeking out of the open part (sink as it closes)
+  if (zip < 0.995) {
+    const sink = zip * 7 + coinDrop * 9;
+    [[0.45, 0], [0.64, 1], [0.83, 0]].forEach(([f, k], i) => {
+      const cx = l + (r - l) * f;
+      if (cx < zx + 2.5) return;
+      const cy = y - 4.6 - k * 2.2 + sink;
+      s += `<g opacity="${clamp(1 - coinDrop * 1.4)}"><circle cx="${cx}" cy="${cy + 0.8}" r="5" fill="#B45309"/><circle cx="${cx}" cy="${cy}" r="4.8" fill="#FACC15"/><circle cx="${cx - 1.5}" cy="${cy - 1.6}" r="1.3" fill="#FFF6C7"/></g>`;
+    });
+  }
+  s += `<path d="M34 40h40a4 4 0 0 1 4 4l2 30a6 6 0 0 1-6 6.5H34a6 6 0 0 1-6-6.5l2-30a4 4 0 0 1 4-4z" fill="#9945FF"/>`;
+  if (zip < 0.995) s += `<rect x="${zx}" y="${y - 2.6}" width="${Math.max(0, r - zx)}" height="5.2" rx="2.6" fill="#2A1450"/>`;
+  if (zip > 0.01) {
+    s += `<rect x="${l}" y="${y - 1.8}" width="${zx - l}" height="3.6" rx="1.8" fill="#E9D5FF"/>`;
+    for (let tx = l + 1.5; tx < zx - 1; tx += 2.4) s += `<line x1="${tx}" y1="${y - 1.8}" x2="${tx}" y2="${y + 1.8}" stroke="#6D28D9" stroke-width="0.9"/>`;
+  }
+  s += `<rect x="${zx - 3.2}" y="${y - 3.2}" width="6.4" height="6.4" rx="1.3" fill="#D1D5DB"/>`;
+  s += `<rect x="${zx - 1.5}" y="${y + 2.8}" width="3" height="6.2" rx="1.3" fill="#9CA3AF"/>`;
+  // face
+  if (blink) {
+    s += `<path d="M41.5 54h7M59.5 54h7" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+  } else {
+    s += `<circle cx="45" cy="54" r="4.2" fill="#fff"/><circle cx="46.2" cy="54.8" r="1.9" fill="#0B0F14"/>`;
+    if (wink) s += `<path d="M59.4 55.2q3.6 -4 7.2 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+    else s += `<circle cx="63" cy="54" r="4.2" fill="#fff"/><circle cx="64.2" cy="54.8" r="1.9" fill="#0B0F14"/>`;
+  }
+  if (mood === 'hype') s += `<path d="M41 68q12 9 24 0" fill="none" stroke="#22C55E" stroke-width="3.6" stroke-linecap="round"/>`;
+  else s += `<path d="M41 70l6.5-4 6 3 11.5-7.5" fill="none" stroke="#22C55E" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if (sparkle > 0) {
+    const sp = (cx, cy, sz, c) => `<path d="M${cx} ${cy - sz}Q${cx} ${cy} ${cx + sz} ${cy}Q${cx} ${cy} ${cx} ${cy + sz}Q${cx} ${cy} ${cx - sz} ${cy}Q${cx} ${cy} ${cx} ${cy - sz}Z" fill="${c}"/>`;
+    const a = sparkle;
+    s += `<g opacity="${clamp(a * 2) * clamp(2 - a * 2 + 0.6)}">` + sp(84, 30, 6 * eBack(clamp(a * 1.6)), '#FACC15') + sp(24, 34, 4 * eBack(clamp(a * 1.6 - 0.2)), '#FFFFFF') + sp(86, 62, 3.4 * eBack(clamp(a * 1.6 - 0.35)), '#FDE68A') + `</g>`;
+  }
+  return `<svg viewBox="18 10 72 76" width="100%" height="100%" style="overflow:visible">${s}</svg>`;
+}
+
+// ---------- price story ----------
+// pct over the film (BONK paper bag, TP +6%, SL -5%).
+function pctAt(t) {
+  if (t < 6) return 2.14;
+  if (t < 22.8) {
+    const k = (t - 6) / 16.8;
+    return 2.14 + 2.6 * eIO(k) + 0.18 * Math.sin(t * 3.1) * Math.sin(t * 0.7) ;
+  }
+  return 4.82;
+}
+function history(t) {
+  const pts = [];
+  const n = 48;
+  for (let i = 0; i < n; i++) {
+    const tt = t - (n - 1 - i) * 0.32;
+    const base = tt < 6 ? 1.2 + 0.9 * Math.sin(tt * 0.9 + 1) * 0.5 + (tt + 9) * 0.06 : pctAt(tt);
+    pts.push(base + 0.22 * Math.sin(i * 1.7 + tt * 2.1) * Math.cos(i * 0.6));
+  }
+  return pts;
+}
+function sparkSVG(t, w, h, draw = 1) {
+  const p = history(t);
+  const mn = Math.min(...p) - 0.3, mx = Math.max(...p) + 0.3;
+  const xs = (i) => (i / (p.length - 1)) * (w - 8) + 2;
+  const ys = (v) => h - 6 - ((v - mn) / (mx - mn)) * (h - 14);
+  const nVis = Math.max(2, Math.floor(p.length * draw));
+  let d = '';
+  for (let i = 0; i < nVis; i++) d += (i ? 'L' : 'M') + xs(i).toFixed(1) + ' ' + ys(p[i]).toFixed(1);
+  const lx = xs(nVis - 1), ly = ys(p[nVis - 1]);
+  const area = d + `L${lx} ${h} L${xs(0)} ${h}Z`;
+  const entryY = ys(0);
+  return `<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22C55E" stop-opacity="0.35"/><stop offset="1" stop-color="#22C55E" stop-opacity="0"/></linearGradient></defs>
+    <line x1="0" x2="${w}" y1="${entryY}" y2="${entryY}" stroke="#ffffff" stroke-opacity="0.22" stroke-dasharray="4 5"/>
+    <path d="${area}" fill="url(#sg)"/><path d="${d}" fill="none" stroke="#22C55E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${lx}" cy="${ly}" r="9" fill="#22C55E" opacity="0.25"/><circle cx="${lx}" cy="${ly}" r="4.5" fill="#fff"/>`;
+}
+function barSVG(t, w, h, pct, frame) {
+  const tp = 6, sl = 5;
+  const mid = w * (sl / (sl + tp));
+  const x = clamp(mid + (pct / tp) * (w - 10 - mid), 10, w - 10);
+  const top = h * 0.25, bh = h * 0.5, r = bh / 2;
+  let s = `<defs><linearGradient id="bf" x1="0" x2="1"><stop offset="0" stop-color="#16A34A"/><stop offset="1" stop-color="#4ADE80"/></linearGradient></defs>`;
+  s += `<rect x="0" y="${top}" width="${w}" height="${bh}" rx="${r}" fill="#1E2532"/>`;
+  s += `<rect x="0" y="${top}" width="${mid}" height="${bh}" rx="${r}" fill="#EF4444" opacity="0.22"/>`;
+  s += `<rect x="${mid}" y="${top}" width="${w - mid}" height="${bh}" rx="${r}" fill="#22C55E" opacity="0.18"/>`;
+  s += `<rect x="${mid}" y="${top}" width="${Math.max(0, x - mid)}" height="${bh}" rx="${r}" fill="url(#bf)"/>`;
+  // flowing wave inside the fill
+  let wave = '';
+  for (let px = mid; px <= x; px += 3) wave += (px === mid ? 'M' : 'L') + px.toFixed(1) + ' ' + (h / 2 + 3.2 * Math.sin((px - mid) / 14 - t * 7)).toFixed(1);
+  s += `<path d="${wave}" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="2.4" stroke-linecap="round"/>`;
+  // sheen sweep
+  const sx = ((t * 260) % (w + 160)) - 80;
+  s += `<rect x="${sx - 40}" y="${top}" width="80" height="${bh}" fill="#fff" opacity="0.10" rx="${r}"/>`;
+  // comet trail + chevrons ahead
+  for (let i = 1; i <= 5; i++) s += `<circle cx="${x - i * 9}" cy="${h / 2}" r="${bh * (0.42 - i * 0.06)}" fill="#22C55E" opacity="${0.6 - i * 0.1}"/>`;
+  for (let i = 0; i < 3; i++) {
+    const lit = (Math.floor(t * 4) % 3) === i;
+    const cx = x + 22 + i * 15;
+    if (cx < w - 6) s += `<path d="M${cx - 4} ${h / 2 - 7}L${cx + 3} ${h / 2}L${cx - 4} ${h / 2 + 7}" fill="none" stroke="${lit ? '#fff' : '#22C55E'}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="${lit ? 1 : 0.55}"/>`;
+  }
+  s += `<rect x="${mid - 1.5}" y="${top - 4}" width="3" height="${bh + 8}" rx="1.5" fill="#fff" opacity="0.8"/>`;
+  s += `<circle cx="${x}" cy="${h / 2}" r="${r + 6}" fill="#22C55E" opacity="0.35"/><circle cx="${x}" cy="${h / 2}" r="${r + 1}" fill="#22C55E"/><circle cx="${x}" cy="${h / 2}" r="${r - 3}" fill="#fff"/>`;
+  return { svg: s, x };
+}
+
+// ---------- LiveBags launch film v2: 124 BPM, ~29.5 s ----------
+const B = 60 / 124, BAR = 4 * B;
+const T = {
+  hit: BAR * 1, feat: BAR * 2, f2: BAR * 3, f3: BAR * 4, ready: BAR * 5, tap: BAR * 6, press1: BAR * 7, press2: BAR * 7 + B / 2,
+  print0: BAR * 7 + B, approved: BAR * 7 + 2.6 * B, dropout: BAR * 8 - B, zip0: BAR * 8, zip1: BAR * 8 + 3.1 * B, drop: BAR * 9,
+  mont: BAR * 11, end: BAR * 13, fin: BAR * 15.2,
+};
+const CONF = Array.from({ length: 22 }, (_, i) => ({ a: rnd(i) * Math.PI * 2, d: 90 + rnd(i + 50) * 170, c: ['#FACC15', '#22C55E', '#9945FF', '#FFFFFF', '#38BDF8', '#F472B6'][i % 6], s: 7 + rnd(i + 9) * 9, spin: rnd(i + 3) * 720 }));
+const CONF2 = Array.from({ length: 34 }, (_, i) => ({ a: rnd(i + 7) * Math.PI * 2, d: 200 + rnd(i + 70) * 420, c: ['#FACC15', '#22C55E', '#9945FF', '#FFFFFF', '#38BDF8', '#F472B6'][i % 6], s: 10 + rnd(i + 19) * 14, spin: rnd(i + 5) * 900 }));
+
+function cap(lines, t, t0, y0, tOut) {
+  return lines.map((L, i) => {
+    const k = eExpo(seg(t, t0 + i * 0.12, t0 + i * 0.12 + 0.35));
+    const out = 1 - eIn(seg(t, tOut - 0.18, tOut));
+    const cls = L.sub ? 'sub' : 'line';
+    return `<div class="${cls}" style="top:${y0 + L.dy + (1 - k) * 30}px;opacity:${k * out};${L.big ? 'font-size:96px;letter-spacing:-3.5px' : ''}">${L.html}</div>`;
+  }).join('');
+}
+function bigZip(t, zip, opts, scaleK = 1) {
+  const el = $('bigZip');
+  const size = 1000 * scaleK, h = size * 76 / 72;
+  el.style.width = size + 'px'; el.style.height = h + 'px';
+  el.style.left = (960 - size / 2) + 'px'; el.style.top = (560 - 0.5 * h) + 'px';
+  el.style.opacity = 1;
+  el.innerHTML = bagsy(zip, opts);
+}
+
+function render(t) {
+  // background
+  $('glow').style.left = (1375 - 800 + 70 * Math.sin(t * 0.5)) + 'px';
+  $('glow').style.top = (540 - 800 + 40 * Math.cos(t * 0.4)) + 'px';
+  const beatPulse = t > T.drop && t < T.end ? Math.pow(1 - ((t - T.drop) % B) / B, 3) : 0;
+  $('glow').style.opacity = 0.8 + 0.5 * beatPulse;
+  $('glow2').style.left = (960 - 600) + 'px'; $('glow2').style.top = (540 - 600) + 'px';
+  $('glow2').style.opacity = t > T.drop - 0.05 && t < T.mont ? 0.9 * (1 - seg(t, T.drop + 2.5, T.mont)) : 0;
+
+  // reset layers
+  $('bigZip').style.opacity = 0; $('bigZip').innerHTML = '';
+  $('drop').innerHTML = ''; $('hero').style.opacity = 0; $('hero').innerHTML = '';
+  $('endWord').style.opacity = 0; $('endSub').style.opacity = 0;
+
+  // flash on the two big hits
+  let fl = 0;
+  [[T.hit, 0.18], [T.drop, 0.25]].forEach(([a, d]) => { if (t >= a && t < a + d) fl = 0.55 * (1 - (t - a) / d); });
+  $('flash').style.opacity = fl;
+
+  // ---------- HOOK: ASMR zipper close-up ----------
+  if (false) {
+    const z = eIO(seg(t, 0.25, 1.55));
+    const push = lerp(1, 1.08, t / T.hit);
+    bigZip(t, z, { coinDrop: seg(t, 1.2, 1.6), sparkle: seg(t, 1.6, T.hit) * 0.6, wink: t > 1.6 }, push);
+  }
+  // ---------- SECOND ZIP: the rest of the zip after approval ----------
+  if (false) {
+    const z = t < T.zip0 ? 0.5 : lerp(0.5, 1, eIO(seg(t, T.zip0, T.zip1)));
+    const push = lerp(1.0, 1.1, seg(t, T.dropout, T.drop));
+    bigZip(t, z, { coinDrop: seg(t, T.zip0 + 0.6, T.zip1), wink: t > T.zip1, sparkle: seg(t, T.zip1, T.drop) }, push);
+  }
+
+  // ---------- phone ----------
+  const phone = $('phone'), wrap = $('phoneWrap');
+  let px = 0, py = 0, sc = 1, ry = -16, rx = 6, rz = 0, op = 1;
+  const inPhone = true;
+  if (!inPhone) op = 0;
+  if (t >= T.hit && t < T.feat) { const k = eBack(seg(t, T.hit, T.hit + 0.55)); py = (1 - k) * 700; ry = lerp(-40, -16, eOut(seg(t, T.hit, T.hit + 0.7))); }
+  if (t >= T.feat && t < T.ready) { const k = eIO(seg(t, T.feat, T.feat + 0.5)); sc = lerp(1, 1.3, k); py = lerp(0, 140, k); px = lerp(0, -40, k); ry = lerp(-16, -9, k); }
+  if (t >= T.ready && t < T.dropout) {
+    // push in on Bagsy, then settle back a little so the Seed Vault sheet fits
+    const k = eIO(seg(t, T.ready, T.ready + 0.9));
+    sc = lerp(1.3, 1.9, k); px = lerp(-40, 60, k); py = lerp(140, 330, k); ry = lerp(-9, -4, k); rx = 1;
+    if (t >= T.tap + 0.1) { const k2 = eIO(seg(t, T.tap + 0.1, T.tap + 0.6)); sc = lerp(1.9, 1.18, k2); px = lerp(60, -40, k2); py = lerp(330, 30, k2); ry = lerp(-4, -10, k2); }
+  }
+  const CARD = (s2) => [-415, -10 + 2 * s2];
+  if (t < T.hit) { const s2 = lerp(2.35, 2.5, t / T.hit); [px, py] = CARD(s2); sc = s2; ry = -3; rx = 2; }
+  if (t >= T.dropout && t < T.drop) {
+    const k = eIO(seg(t, T.dropout, T.zip0)); const s2 = lerp(1.18, 2.35, k) + 0.12 * seg(t, T.zip0, T.drop);
+    const c = CARD(s2); px = lerp(-40, c[0], k); py = lerp(30, c[1], k); sc = s2; ry = lerp(-10, -3, k); rx = 2;
+  }
+  if (t >= T.drop && t < T.mont) { const k = eBack(seg(t, T.drop, T.drop + 0.5)); sc = lerp(0.9, 1.0, k); px = 120; ry = -14; }
+  if (t >= T.mont) {
+    px = 120; ry = -14;
+    const m = Math.floor((t - T.mont) / (2 * B));
+    if (m === 0) { const k = eIO(seg(t, T.mont, T.mont + 0.35)); rz = lerp(0, -90, k); px = lerp(120, 60, k); }
+    if (m >= 1) { const k = eIO(seg(t, T.mont + 2 * B, T.mont + 2 * B + 0.3)); rz = lerp(-90, 0, k); px = lerp(60, 120, k); }
+    if (t > T.end) { const k = eIO(seg(t, T.end, T.end + 0.55)); px = lerp(120, -700, k); ry = lerp(-14, 12, k); sc = lerp(1, 0.96, k); rz = 0; }
+  }
+  // haptic buzz shakes on the beat
+  let shake = 0;
+  [[T.f2, 0.3], [T.f2 + 2 * B, 0.3], [T.tap, 0.16], [T.press1, 0.12], [T.press2, 0.12], [T.approved, 0.25], [T.zip1, 0.3], [T.end + 2.32, 0.2]].forEach(([b, d]) => { if (t >= b && t < b + d) shake = Math.sin((t - b) * 2 * Math.PI * 40) * 5 * (1 - (t - b) / d); });
+  if (t >= T.drop && t < T.mont) py += -14 * beatPulse;
+  phone.style.transform = `translate3d(${px + shake}px, ${py}px, 0) scale(${sc}) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
+  wrap.style.opacity = op;
+
+  // ---------- captions ----------
+  let c = '';
+  if (t >= T.hit + 0.1 && t < T.feat) c = cap([{ html: 'Your Solana trades,', dy: 0 }, { html: '<span class="accent">live</span> on your', dy: 84 }, { html: 'lock screen.', dy: 168 }], t, T.hit + 0.15, 380, T.feat);
+  else if (t >= T.feat && t < T.f2) c = cap([{ html: 'Every tick.', dy: 0, big: true }, { html: 'Live prices by CoinGecko API', dy: 120, sub: true }], t, T.feat + 0.05, 440, T.f2);
+  else if (t >= T.f2 && t < T.f3) c = cap([{ html: 'Every <span class="accent">1%</span>.', dy: 0, big: true }, { html: 'Felt as a haptic, on the beat of the market', dy: 120, sub: true }], t, T.f2, 440, T.f3);
+  else if (t >= T.f3 && t < T.ready) c = cap([{ html: 'Every <span class="green">milestone</span>.', dy: 0, big: true }, { html: '25 · 50 · 75% of the way to take-profit', dy: 120, sub: true }], t, T.f3, 440, T.ready);
+  else if (t >= T.ready && t < T.tap) c = cap([{ html: 'Ready to', dy: 0, big: true }, { html: 'take profit?', dy: 100, big: true }], t, T.ready + 0.1, 400, T.tap);
+  else if (t >= T.tap && t < T.press1) c = cap([{ html: 'Tap Bagsy.', dy: 0, big: true }, { html: 'He zips halfway. Seed Vault slides up.', dy: 120, sub: true }], t, T.tap, 440, T.press1);
+  else if (t >= T.press1 && t < T.dropout) c = cap([{ html: 'Double-tap.', dy: 0, big: true }, { html: 'Thumb on.', dy: 100, big: true }, { html: 'Signed by the side-button fingerprint sensor', dy: 210, sub: true }], t, T.press1, 400, T.dropout);
+  else if (t >= T.mont && t < T.end) {
+    const m = Math.floor((t - T.mont) / (2 * B));
+    const items = [['Charging?', 'It’s a desk display.'], ['<span class="gold">Seeker</span> verified.', '5 live bags for Genesis owners.'], ['Real trades.', 'Jupiter routes · Seed Vault signs.'], ['Paper bags.', 'Practice with $0 at risk.']];
+    const it = items[Math.min(3, m)];
+    const t0 = T.mont + m * 2 * B;
+    c = cap([{ html: it[0], dy: 0, big: true }, { html: it[1], dy: 120, sub: true }], t, t0, 440, t0 + 2 * B);
+  }
+  $('caption').innerHTML = c;
+
+  // ---------- screen contents ----------
+  const pct = t >= T.end ? 2.31 : t < T.hit ? 4.82 : t < T.feat ? 2.14 : t < T.ready ? 2.14 + 2.68 * eIO(seg(t, T.feat, T.ready)) + 0.12 * Math.sin(t * 9) * (t < T.ready - 0.3 ? 1 : 0) : 4.82;
+  $('chip').style.opacity = 1; $('chip').style.transform = 'scale(1)';
+  $('chipTxt').textContent = t < T.drop ? '▲' + pct.toFixed(2) + '%' : '✓ 4.82%'; $('chipTxt').style.color = '#22C55E';
+  const card = $('card');
+  const endBag = t >= T.end;
+  card.style.opacity = (t < T.drop || (endBag && t < T.end + 2.35)) ? 1 : 0; card.style.transform = 'none';
+  $('sym').textContent = endBag ? 'WIF' : 'BONK'; document.querySelector('#card .coin').textContent = endBag ? 'W' : 'B';
+  $('sub').textContent = endBag ? 'Wallet bag · 48.2 WIF · entry $1.912' : 'Wallet bag · 31.7M BONK · entry $0.00001842';
+  $('pct').textContent = '▲ +' + pct.toFixed(2) + '%'; $('pct').style.color = '#22C55E';
+  $('pnl').textContent = '+$' + pct.toFixed(2); $('pnl').style.color = '#22C55E';
+  const secs = 42 + Math.floor(t * 2.2);
+  $('clock').textContent = 'LIVE · ' + String(Math.floor(secs / 60)).padStart(2, '0') + ':' + String(secs % 60).padStart(2, '0');
+  $('spark').innerHTML = sparkSVG(4 + t * 1.6, 356, 70, 1);
+  const bar = barSVG(t, 356, 40, pct, 0);
+  $('bar').innerHTML = bar.svg;
+  let zip = 0, bo = { mood: pct > 4.5 ? 'hype' : 'happy' }, bs = 1;
+  if (t < T.hit) { zip = eIO(seg(t, 0.25, 1.55)); bo = { mood: 'hype', coinDrop: seg(t, 1.2, 1.6), wink: t > 1.6, sparkle: seg(t, 1.6, T.hit) }; bs = 1.15; }
+  else if (t >= T.tap && t < T.zip0) { zip = lerp(0, 0.5, eOut(seg(t, T.tap, T.tap + 0.25))); bs = 1.1; }
+  else if (t >= T.zip0 && t < T.drop) { zip = lerp(0.5, 1, eIO(seg(t, T.zip0, T.zip1))); bo = { mood: 'hype', coinDrop: seg(t, T.zip0 + 0.6, T.zip1), wink: t > T.zip1, sparkle: seg(t, T.zip1, T.drop) }; bs = 1.15 + 0.08 * Math.sin(Math.PI * seg(t, T.zip1, T.zip1 + 0.25)); }
+  else if (endBag) { zip = eIO(seg(t, T.end + 1.6, T.end + 2.3)); bo = { mood: 'happy', wink: t > T.end + 2.3 }; }
+  $('cardBagsy').style.transform = `scale(${bs})`; $('cardBagsy').style.transformOrigin = '70% 70%';
+  $('cardBagsy').innerHTML = bagsy(zip, bo);
+  let ptxt = `▲ ${Math.round(clamp(pct / 6) * 100)}% of the way to take-profit`, pcol = '#22C55E';
+  if (t >= T.f3 && t < T.f3 + 1.2) ptxt = '🎉 ' + ptxt.slice(2);
+  if (t < T.hit) { ptxt = t < 1.55 ? '🤐 Zipping it shut…' : '✓ Profit bagged · +$4.82'; pcol = t < 1.55 ? '#FDE68A' : '#4ADE80'; }
+  if (t >= T.tap) { ptxt = '🔐 Approve in Seed Vault to zip it shut'; pcol = '#FDE68A'; }
+  if (t >= T.approved) { ptxt = t < T.zip1 ? '🤐 Signed · confirming on Solana…' : '✓ Confirmed · zipped shut'; pcol = t < T.zip1 ? '#FDE68A' : '#4ADE80'; }
+  if (endBag) { ptxt = t < T.end + 1.6 ? '▲ 77% of the way to take-profit' : '🤐 Zipping it shut…'; pcol = t < T.end + 1.6 ? '#22C55E' : '#FDE68A'; }
+  $('ptext').textContent = ptxt; $('ptext').style.color = pcol;
+  $('pillHost').innerHTML = '';
+
+  // Seed Vault approval sheet: glides up from the bottom after the tap
+  const sh = $('sheet');
+  const up = eOut(seg(t, T.tap + 0.12, T.tap + 0.5)) * (1 - eIn(seg(t, T.approved + 0.2, T.approved + 0.5)));
+  sh.style.transform = `translateY(${(1 - up) * 500}px)`;
+  sh.style.opacity = up > 0.01 && t < T.dropout ? 1 : 0;
+  const fp = seg(t, T.print0, T.approved);
+  const ok = t >= T.approved;
+  sh.innerHTML = `<div class="grab"></div>
+    <div style="font-size:15px;color:#8B93A1;font-weight:600">Seed Vault</div>
+    <div style="font-size:26px;font-weight:800;margin:4px 0 12px">Approve transaction</div>
+    <div class="kv"><span class="k">Requested by</span><span class="v">LiveBags</span></div>
+    <div class="kv"><span class="k">Sell</span><span class="v">31,734,120 BONK</span></div>
+    <div class="kv"><span class="k">Receive (est.)</span><span class="v" style="color:#4ADE80">≈ 0.1216 SOL</span></div>
+    <div class="kv"><span class="k">Network fee</span><span class="v">0.000005 SOL</span></div>
+    <div style="display:flex;align-items:center;gap:16px;margin-top:20px">
+      <svg width="58" height="58" viewBox="0 0 58 58"><circle cx="29" cy="29" r="27" fill="${ok ? '#14532D' : '#1E2230'}" stroke="${ok ? '#22C55E' : '#3A3F4D'}" stroke-width="2"/>
+        ${ok ? '<path d="M18 30l7 7 15-16" fill="none" stroke="#4ADE80" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
+             : [0, 1, 2, 3].map(i => `<path d="M${17 + i * 0} ${34 - i * 3} q12 ${-14 + i * 2} 24 0" fill="none" stroke="${fp > i / 4 ? '#B98AFF' : '#4B5163'}" stroke-width="2.4" stroke-linecap="round" transform="translate(0 ${i * 2.5 - 3})"/>`).join('')}</svg>
+      <div style="font-size:17px;font-weight:700;color:${ok ? '#4ADE80' : '#E6EDF3'}">${ok ? 'Signed' : (t < T.print0 ? 'Double-tap the side button' : 'Rest your thumb on the side button')}</div></div>`;
+  // side button glow on the double press
+  let sb = 0;
+  [T.press1, T.press2].forEach((b) => { if (t >= b && t < b + 0.22) sb = 1 - (t - b) / 0.22; });
+  $('sideBtn').style.background = sb > 0 ? `rgba(185,138,255,${0.4 + 0.6 * sb})` : '#2C313C';
+  const th = $('thumb');
+  const thIn = eOut(seg(t, T.press1 - 0.35, T.press1 - 0.05)) * (1 - eIn(seg(t, T.approved + 0.1, T.approved + 0.45)));
+  let push = 0; [T.press1, T.press2].forEach((b) => { if (t >= b && t < b + 0.12) push = Math.sin(Math.PI * (t - b) / 0.12); });
+  if (t >= T.print0 && t < T.approved) push = 0.7;
+  th.style.opacity = thIn; th.style.transform = `translateX(${(1 - thIn) * 160 - push * 12}px)`;
+  if (t >= T.print0 && t < T.approved) { const p = 0.5 + 0.5 * Math.sin((t - T.print0) * 18); sb = Math.max(sb, 0.45 + 0.4 * p); }
+  if (t >= T.approved && t < T.approved + 0.3) sb = 1;
+  $('sideBtn').style.background = sb > 0 ? `rgba(185,138,255,${0.4 + 0.6 * sb})` : '#2C313C';
+  $('sideBtn').style.boxShadow = sb > 0 ? `0 0 ${24 * sb}px rgba(185,138,255,${sb})` : 'none';
+
+  // result card (drop)
+  const res = $('result');
+  res.style.opacity = (t >= T.drop && t < T.mont) || t >= T.end + 2.35 ? 1 : 0;
+  const r2 = t >= T.end;
+  const rt0 = t >= T.end ? T.end + 2.35 : T.drop;
+  res.style.transform = `scale(${lerp(0.85, 1, eBack(seg(t, rt0, rt0 + 0.4)))})`;
+  res.innerHTML = `<div style="width:84px;height:92px;transform:translateY(${-8 * beatPulse}px)">${bagsy(1, { wink: true, sparkle: seg(t, rt0, rt0 + 1), mood: 'hype' })}</div>
+     <div><div style="font-weight:800;font-size:26px;color:#4ADE80">Profit bagged</div>
+     <div style="font-weight:700;font-size:20px;margin-top:4px">${r2 ? 'WIF +2.31% · +$2.13' : 'BONK +4.82% · +$4.82'}</div>
+     <div style="font-size:14px;color:#8B98A9;margin-top:4px">Received ${r2 ? '0.5521' : '0.1214'} SOL · confirmed on Solana</div></div>`;
+
+  // touch indicator on the tap
+  const tch = $('touch'), rip = $('ripple');
+  const bx = 14 + 18 + 356 - 39 + 4, by = 270 + 18 + 82 + 38;
+  tch.style.opacity = t > T.tap - 0.35 && t < T.tap + 0.45 ? clamp(seg(t, T.tap - 0.35, T.tap - 0.15)) * (1 - seg(t, T.tap + 0.25, T.tap + 0.45)) : 0;
+  tch.style.left = (bx - 15) + 'px'; tch.style.top = (by - 15 + (1 - eOut(seg(t, T.tap - 0.35, T.tap - 0.1))) * 50) + 'px';
+  tch.style.transform = `scale(${t > T.tap - 0.06 && t < T.tap + 0.1 ? 0.8 : 1})`;
+  let rOp = 0, rR = 0;
+  if (t >= T.tap && t < T.tap + 0.5) { const k = seg(t, T.tap, T.tap + 0.5); rOp = 1 - k; rR = 14 + 34 * eOut(k); }
+  rip.style.left = (bx - rR) + 'px'; rip.style.top = (by - rR) + 'px'; rip.style.width = rip.style.height = (2 * rR) + 'px'; rip.style.opacity = rOp;
+
+  // confetti: milestone (small) and the drop (big, full screen)
+  let conf = '';
+  const burst = (t0, cx, cy, list, scale, dur) => {
+    const ct = t - t0; if (ct < 0 || ct > dur) return;
+    const k = ct / dur;
+    list.forEach((p) => {
+      const d = p.d * eOut(k) * scale;
+      const xx = cx + Math.cos(p.a) * d, yy = cy + Math.sin(p.a) * d * 0.75 + 380 * k * k * scale;
+      conf += `<div style="position:absolute;left:${xx}px;top:${yy}px;width:${p.s * scale}px;height:${p.s * 0.6 * scale}px;background:${p.c};border-radius:2px;opacity:${1 - eIn(k)};transform:rotate(${p.spin * k}deg)"></div>`;
+    });
+  };
+  if (t >= T.f3 && t < T.f3 + 1.3) { const r = $('bar').getBoundingClientRect(); burst(T.f3, r.left + (bar.x / 356) * r.width, r.top + r.height / 2, CONF, 1.3, 1.3); }
+  burst(T.drop, 700, 420, CONF2, 1.4, 1.8);
+  $('confetti').innerHTML = conf;
+
+  // big drop title
+  if (t >= T.drop && t < T.mont) {
+    const k = eBack(seg(t, T.drop, T.drop + 0.35));
+    const out = 1 - eIn(seg(t, T.mont - 0.2, T.mont));
+    $('drop').style.left = '120px'; $('drop').style.right = 'auto'; $('drop').style.textAlign = 'left';
+    $('drop').style.top = '330px';
+    $('drop').innerHTML = `<div style="font-size:${150 * lerp(1.25, 1, k)}px;line-height:1;color:#4ADE80;opacity:${clamp(k * 2) * out};transform:translateY(${-6 * beatPulse}px)">Profit<br>bagged.</div>
+      <div style="font-size:40px;letter-spacing:-1px;font-weight:700;color:#E6EDF3;margin-top:24px;opacity:${eExpo(seg(t, T.drop + 0.3, T.drop + 0.8)) * out}">Zipped shut. Settled on-chain.</div>`;
+  }
+
+  // desk + seeker layers inside the phone during the montage
+  const m = t >= T.mont && t < T.end ? Math.floor((t - T.mont) / (2 * B)) : -1;
+  const desk = $('desk');
+  desk.style.opacity = m === 0 ? clamp(seg(t, T.mont + 0.25, T.mont + 0.4)) : 0;
+  if (m === 0) desk.innerHTML = `<div style="position:absolute;left:50%;top:50%;width:852px;height:392px;margin:-196px 0 0 -426px;transform:rotate(90deg);display:flex;flex-direction:column;justify-content:center;padding:0 56px;">
+       <div style="display:flex;align-items:center;gap:18px"><div class="coin" style="width:64px;height:64px;font-size:32px">B</div><span style="font-weight:700;font-size:44px">BONK</span></div>
+       <div style="font-weight:700;font-size:120px;letter-spacing:-5px;color:#22C55E;line-height:1.05">+4.82%</div>
+       <svg width="740" height="100">${sparkSVG(20 + t, 740, 100, 1)}</svg></div>`;
+  const sk = $('seekerLayer');
+  if (m >= 1) {
+    let html = `<div id="badge" style="top:270px"><span style="color:#FACC15;font-size:30px">✦</span>
+      <div><div style="color:#FDE68A;font-weight:800;font-size:21px">Seeker verified · Genesis #20</div>
+      <div style="color:#8B98A9;font-size:15px;margin-top:2px">Seeker perk: 5 live bags</div></div></div>`;
+    [['BONK', '+4.82%', '#22C55E'], ['WIF', '+1.36%', '#22C55E'], ['JUP', '−0.42%', '#EF4444'], ['POPCAT', '+7.90%', '#22C55E'], ['PYTH', '+0.88%', '#22C55E']].forEach(([s, p, c2], i) => {
+      const k = eOut(seg(t, T.mont + 2 * B + i * 0.07, T.mont + 2 * B + 0.3 + i * 0.07));
+      html += `<div class="mini" style="top:${372 + i * 78 + (1 - k) * 30}px;opacity:${k}"><div class="coin" style="width:34px;height:34px;font-size:16px">${s[0]}</div>${s}<span style="margin-left:auto;color:${c2}">${p}</span><div style="width:34px;height:38px">${bagsy(0, {})}</div></div>`;
+    });
+    sk.innerHTML = html;
+  } else sk.innerHTML = '';
+  $('lockTime').style.opacity = m === 0 ? 0 : m >= 1 ? 0.15 : 1;
+
+  // ---------- end card ----------
+  if (t >= T.end) {
+    const k = eBack(seg(t, T.end + 0.1, T.end + 0.6));
+    const hero = { style: {}, set innerHTML(v) {} };
+    const size = 260, z = eIO(seg(t, T.end + 1.6, T.end + 2.3));
+    hero.style.left = (560 - size / 2) + 'px'; hero.style.top = (440 - size / 2) + 'px';
+    hero.style.width = size + 'px'; hero.style.height = (size * 76 / 72) + 'px';
+    hero.style.transform = `scale(${lerp(0.5, 1, k)}) translateY(${t > T.end + 2.35 && t < T.end + 2.7 ? -10 * Math.sin(seg(t, T.end + 2.35, T.end + 2.7) * Math.PI) : 0}px)`;
+    hero.style.transformOrigin = '50% 70%'; hero.style.opacity = clamp(seg(t, T.end + 0.1, T.end + 0.3));
+    hero.innerHTML = bagsy(z, { wink: t > T.end + 2.3, sparkle: seg(t, T.end + 2.3, T.end + 3.2), mood: 'hype' });
+    const ew = eExpo(seg(t, T.end + 0.35, T.end + 0.9));
+    $('endWord').style.left = (1000 + (1 - ew) * 40) + 'px'; $('endWord').style.top = '330px'; $('endWord').style.opacity = ew;
+    const es = eExpo(seg(t, T.end + 0.8, T.end + 1.3));
+    $('endSub').style.left = '1008px'; $('endSub').style.top = (530 + (1 - es) * 16) + 'px'; $('endSub').style.opacity = es;
+    $('endSub').innerHTML = '<span style="color:#E6EDF3;font-weight:700">Zip your next trade.</span><br><span style="font-size:24px">Built for Seeker · Solana · CoinGecko API</span>';
+  }
+  // fade to black at the very end
+  $('stage').style.opacity = 1 - seg(t, T.fin + 0.6, T.fin + 1.0);
+}
+window.render = render;
+render(0);
+</script>
+</body>
+</html>
