@@ -8,7 +8,19 @@ PKG=com.castlemints.livebags
 BONK=DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263
 mkdir -p "$OUT"
 
-shot() { adb exec-out screencap -p > "$OUT/$1.png"; echo "saved $1.png"; }
+# The emulator's System UI sometimes reports "isn't responding" on a slow CI host. Press "Wait"
+# on that dialog before each screenshot so it doesn't cover the app.
+calm() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || return 0
+  local xml; xml=$(adb exec-out cat /sdcard/ui.xml 2>/dev/null)
+  case "$xml" in *"t responding"*) ;; *) return 0 ;; esac
+  local b; b=$(printf '%s' "$xml" | grep -o 'text="Wait"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | head -1)
+  if [ -n "$b" ]; then
+    set -- $(echo "$b" | tr -c '0-9' ' ')
+    adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )); echo "dismissed a System UI dialog"; sleep 1
+  fi
+}
+shot() { calm; adb exec-out screencap -p > "$OUT/$1.png"; echo "saved $1.png"; }
 
 adb wait-for-device
 adb shell getprop ro.build.version.release > "$OUT/android-version.txt"
@@ -40,6 +52,7 @@ adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/open?mi
 sleep 25
 adb logcat -d -s LiveBags:V > "$OUT/livebags-log.txt" || true
 shot 01-bag-detail
+calm
 adb shell input keyevent KEYCODE_BACK
 sleep 3
 shot 02-home
@@ -125,7 +138,10 @@ fi
 adb shell dumpsys notification --noredact | grep -iE "Bag secured|Bag closed" | head -3 > "$OUT/secured.txt" || true
 adb shell cmd statusbar collapse
 
-# Premium polish: fixed states of the living Bagsy, the zip track, type and skeletons.
+# Premium polish: fixed states of the living Bagsy, the zip track, type and skeletons. The motion
+# sheet above swaps the screen for a plain View, so restart the app before the Compose screens.
+adb shell am force-stop $PKG
+sleep 1
 adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/polish" $PKG
 sleep 4
 shot 14-polish-gallery
@@ -146,12 +162,14 @@ fi
 echo "Hold track at: ${TXY:-not found}" | tee "$OUT/hold-track.txt"
 if [ -n "$TXY" ]; then
   set -- $TXY
+  calm
   adb shell input swipe $1 $2 $1 $2 400
   sleep 1.5
   shot 16-hold-released-early
+  calm
   adb shell input swipe $1 $2 $1 $2 2200 &
   sleep 0.75
-  shot 17-hold-mid
+  adb exec-out screencap -p > "$OUT/17-hold-mid.png"; echo "saved 17-hold-mid.png"
   wait
   sleep 2
   shot 18-hold-zipped
