@@ -1,3 +1,4 @@
+import { decodeSgtMint, findSeekerGenesisToken, TOKEN_2022_PROGRAM_ADDRESS } from "./seeker.js";
 import { Hono } from "hono";
 import type { Context } from "hono";
 import {
@@ -315,6 +316,40 @@ export function createApp(config: ProxyConfig) {
     const j: any = await res.json();
     const v = j?.result?.value?.[0];
     return c.json({ status: v?.confirmationStatus ?? null, failed: v ? v.err !== null : false });
+  });
+
+  // Seeker owner check: does this wallet hold a Seeker Genesis Token? (Solana Mobile's anti-sybil NFT.)
+  const rpc = async (method: string, params: unknown[]) => {
+    const res = await doFetch(config.rpcUrl ?? "https://api.mainnet-beta.solana.com", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+    });
+    if (!res.ok) throw new UpstreamError(502, `RPC returned ${res.status}`);
+    const j: any = await res.json();
+    if (j?.error) throw new UpstreamError(502, "RPC error");
+    return j.result;
+  };
+  const seekerCache = new Map<string, { at: number; body: unknown }>();
+  app.get("/v1/seeker/:owner", async (c) => {
+    const owner = c.req.param("owner");
+    if (!isAddress(owner)) return c.json({ error: "Invalid address" }, 400);
+    const hit = seekerCache.get(owner);
+    if (hit && Date.now() - hit.at < 10 * 60_000) return c.json(hit.body);
+    const sgt = await findSeekerGenesisToken(rpc, owner);
+    const body = { owner, seeker: sgt !== null, memberNumber: sgt?.memberNumber ?? null, mint: sgt?.mint ?? null };
+    seekerCache.set(owner, { at: Date.now(), body });
+    return c.json(body);
+  });
+
+  // Is this mint a Seeker Genesis Token? (one getAccountInfo; used to self-check against mainnet)
+  app.get("/v1/seeker-mint/:mint", async (c) => {
+    const mint = c.req.param("mint");
+    if (!isAddress(mint)) return c.json({ error: "Invalid address" }, 400);
+    const info = await rpc("getAccountInfo", [mint, { commitment: "confirmed", encoding: "base64" }]);
+    const v = info?.value;
+    const decoded = v && v.owner === TOKEN_2022_PROGRAM_ADDRESS ? decodeSgtMint(Uint8Array.from(Buffer.from(v.data[0], "base64"))) : null;
+    return c.json({ mint, seekerGenesisToken: decoded !== null, memberNumber: decoded ? Number(decoded.memberNumber) : null });
   });
 
   app.notFound((c) => c.json({ error: "Not found" }, 404));

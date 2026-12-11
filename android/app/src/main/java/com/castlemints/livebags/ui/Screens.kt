@@ -125,6 +125,16 @@ fun HomeScreen(
                 }
             }
         }
+        if (wallet.seeker) {
+            item { SeekerBadge(wallet.seekerNumber, Modifier.padding(horizontal = 16.dp)) }
+        } else if (wallet.address == null && com.castlemints.livebags.seeker.Seeker.isSeekerDevice) {
+            item {
+                Text(
+                    "On a Seeker? Connect your Seed Vault wallet to verify it and unlock 5 live bags.",
+                    color = LB.Muted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+        }
         if (wallet.address == null) {
             item {
                 Row(Modifier.padding(horizontal = 16.dp)) {
@@ -231,7 +241,7 @@ fun HomeScreen(
                 }
             }
         } else {
-            item { SectionTitle("Open · ${open.count { it.pinned }}/${BagStore.MAX_PINNED} live") }
+            item { SectionTitle("Open · ${open.count { it.pinned }}/${wallet.maxPinned} live") }
             items(open, key = { it.id }) { bag -> BagRow(bag, quotes[bag.mint]?.priceUsd ?: bag.lastPriceUsd, onOpenBag) }
         }
         if (closed.isNotEmpty()) {
@@ -787,5 +797,31 @@ private fun StepPicker(selected: Double, onSelect: (Double) -> Unit) {
             },
             dismissButton = { TextButton(onClick = { editing = false }) { Text("Cancel", color = LB.Muted) } },
         )
+    }
+}
+
+/** Gold "Seeker verified" pill shown when the wallet holds a Seeker Genesis Token. */
+@Composable
+fun SeekerBadge(memberNumber: Int?, modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .background(
+                androidx.compose.ui.graphics.Brush.horizontalGradient(
+                    listOf(androidx.compose.ui.graphics.Color(0xFF3B2A06), androidx.compose.ui.graphics.Color(0xFF1A1330)),
+                ),
+                androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+            )
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text("✦", color = androidx.compose.ui.graphics.Color(0xFFFACC15), fontSize = 20.sp)
+        Column {
+            Text(
+                "Seeker verified" + (memberNumber?.let { " · Genesis #$it" } ?: ""),
+                color = androidx.compose.ui.graphics.Color(0xFFFDE68A), fontWeight = FontWeight.Bold, fontSize = 15.sp,
+            )
+            Text("Seeker perk: 5 live bags on your lock screen", color = LB.Muted, fontSize = 12.sp)
+        }
     }
 }

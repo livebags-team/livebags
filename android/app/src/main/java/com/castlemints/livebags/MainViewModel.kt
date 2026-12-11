@@ -50,7 +50,15 @@ sealed interface Screen {
     data object Import : Screen
 }
 
-data class WalletState(val address: String? = null, val busy: Boolean = false, val message: String? = null)
+data class WalletState(
+    val address: String? = null,
+    val busy: Boolean = false,
+    val message: String? = null,
+    /** Verified Seeker owner (holds a Seeker Genesis Token). */
+    val seeker: Boolean = false,
+    val seekerNumber: Int? = null,
+    val maxPinned: Int = com.castlemints.livebags.seeker.Seeker.FREE_PINNED,
+)
 
 data class SearchState(
     val query: String = "",
@@ -161,6 +169,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { UpdateChecker(proxy.http).check()?.let { _update.value = it } }
     }
 
+    /** Checks the connected wallet for a Seeker Genesis Token and unlocks the Seeker perks. */
+    private fun checkSeeker(address: String?) {
+        val ctx = getApplication<Application>()
+        if (address == null) {
+            com.castlemints.livebags.seeker.Seeker.clear(ctx)
+            _wallet.update { it.copy(seeker = false, seekerNumber = null, maxPinned = com.castlemints.livebags.seeker.Seeker.FREE_PINNED) }
+            return
+        }
+        viewModelScope.launch {
+            runCatching { proxy.seeker(address) }
+                .onSuccess { s ->
+                    com.castlemints.livebags.seeker.Seeker.save(ctx, address, s.seeker, s.memberNumber)
+                    _wallet.update {
+                        it.copy(seeker = s.seeker, seekerNumber = s.memberNumber, maxPinned = com.castlemints.livebags.seeker.Seeker.maxPinned(ctx))
+                    }
+                    if (s.seeker) com.castlemints.livebags.diag.Diag.record(ctx, "Seeker verified (#${s.memberNumber})")
+                }
+        }
+    }
+
     init {
         seekerConnect.authorization
             .onEach { auth ->
@@ -168,6 +196,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val changed = address != _wallet.value.address
                 _wallet.update { it.copy(address = address) }
                 if (changed && address != null && _stack.value.lastOrNull() == Screen.Import) loadImport()
+                if (changed) checkSeeker(address)
             }
             .launchIn(viewModelScope)
         viewModelScope.launch { runCatching { seekerConnect.restore() } }
@@ -316,7 +345,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             )
             store.add(bag)
             if (pin && !BagActions.setPinned(app, bag.id, true)) {
-                _toast.value = "You can pin up to ${BagStore.MAX_PINNED} Live Updates. Unpin one first."
+                _toast.value = "You can pin up to ${_wallet.value.maxPinned} Live Updates. Unpin one first."
             }
             _stack.update { listOf(Screen.Home, Screen.BagDetail(bag.id)) }
             loadBagCandles(bag.id)
@@ -366,7 +395,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         )
         store.add(bag)
         if (!BagActions.setPinned(app, bag.id, true)) {
-            _toast.value = "You can pin up to ${BagStore.MAX_PINNED} Live Updates. Unpin one first."
+            _toast.value = "You can pin up to ${_wallet.value.maxPinned} Live Updates. Unpin one first."
         }
         _stack.update { listOf(Screen.Home, Screen.BagDetail(bag.id)) }
         loadBagCandles(bag.id)
@@ -375,7 +404,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // ---- Bag actions ----
     fun togglePin(bag: Bag) {
         if (!BagActions.setPinned(app, bag.id, !bag.pinned)) {
-            _toast.value = "You can pin up to ${BagStore.MAX_PINNED} Live Updates. Unpin one first."
+            _toast.value = "You can pin up to ${_wallet.value.maxPinned} Live Updates. Unpin one first."
         }
     }
 

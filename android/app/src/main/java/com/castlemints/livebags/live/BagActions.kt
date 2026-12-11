@@ -15,7 +15,7 @@ object BagActions {
     /** Pins a bag; returns false when the pin cap is reached. */
     fun setPinned(context: Context, bagId: String, pinned: Boolean): Boolean {
         val store = context.app.store
-        if (pinned && store.pinnedOpen().none { it.id == bagId } && store.pinnedOpen().size >= BagStore.MAX_PINNED) {
+        if (pinned && store.pinnedOpen().none { it.id == bagId } && store.pinnedOpen().size >= com.castlemints.livebags.seeker.Seeker.maxPinned(context)) {
             return false
         }
         store.update(bagId) { it.copy(pinned = pinned) }

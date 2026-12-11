@@ -175,3 +175,6 @@ data class SwapTxResponse(val swapTransaction: String, val lastValidBlockHeight:
 
 @Serializable
 data class TxStatus(val status: String? = null, val failed: Boolean = false)
+
+@kotlinx.serialization.Serializable
+data class SeekerStatus(val owner: String, val seeker: Boolean, val memberNumber: Int? = null, val mint: String? = null)

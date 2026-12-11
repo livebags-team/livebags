@@ -21,6 +21,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import com.castlemints.livebags.data.SwapQuote
 import com.castlemints.livebags.data.SwapTxResponse
 import com.castlemints.livebags.data.TxStatus
+import com.castlemints.livebags.data.SeekerStatus
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -105,6 +106,9 @@ class ProxyClient(baseUrl: String, val http: OkHttpClient = defaultHttp()) {
     }
 
     suspend fun txStatus(signature: String): TxStatus = json.decodeFromString(TxStatus.serializer(), get("v1/tx/$signature"))
+
+    /** Does this wallet hold a Seeker Genesis Token? */
+    suspend fun seeker(owner: String): SeekerStatus = json.decodeFromString(SeekerStatus.serializer(), get("v1/seeker/$owner"))
 
     companion object {
         fun defaultHttp(): OkHttpClient = OkHttpClient.Builder()
