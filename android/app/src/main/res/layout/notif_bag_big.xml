@@ -64,6 +64,42 @@
                 android:layout_height="wrap_content"
                 android:textColor="#FF8B98A9"
                 android:textSize="12sp" />
+
+            <!-- "Zip the bag" prompt, shown in place of the price line while Bagsy waits for the second
+                 tap, right beside him so the arrow points at the bag. Up here it is never cut off by
+                 the expanded card's height cap. The flipper cross-fades a solid and an outlined gold
+                 pill (no notification redraw); zip_cta_still is the same pill without motion. -->
+            <ViewFlipper
+                android:id="@+id/zip_cta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:autoStart="true"
+                android:flipInterval="700"
+                android:inAnimation="@android:anim/fade_in"
+                android:outAnimation="@android:anim/fade_out"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/zip_cta_on"
+                    style="@style/ZipCtaBig"
+                    android:background="@drawable/zip_cta_filled"
+                    android:textColor="#FF1A1033" />
+
+                <TextView
+                    android:id="@+id/zip_cta_off"
+                    style="@style/ZipCtaBig"
+                    android:background="@drawable/zip_cta_outline"
+                    android:textColor="#FFFFC53D" />
+            </ViewFlipper>
+
+            <TextView
+                android:id="@+id/zip_cta_still"
+                style="@style/ZipCtaBig"
+                android:layout_marginTop="3dp"
+                android:background="@drawable/zip_cta_filled"
+                android:textColor="#FF1A1033"
+                android:visibility="gone" />
         </LinearLayout>
 
         <ImageView
@@ -147,37 +183,4 @@
         android:textSize="12sp"
         android:textStyle="bold" />
 
-    <!-- "Zip the bag" prompt, shown in place of progress_text while Bagsy waits for the second tap:
-         a full-width gold banner that breathes (solid / outlined cross-fade, no redraw needed). -->
-    <ViewFlipper
-        android:id="@+id/zip_cta"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:autoStart="true"
-        android:flipInterval="700"
-        android:inAnimation="@android:anim/fade_in"
-        android:outAnimation="@android:anim/fade_out"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/zip_cta_on"
-            style="@style/ZipCtaBig"
-            android:background="@drawable/zip_cta_filled"
-            android:textColor="#FF1A1033" />
-
-        <TextView
-            android:id="@+id/zip_cta_off"
-            style="@style/ZipCtaBig"
-            android:background="@drawable/zip_cta_outline"
-            android:textColor="#FFFFC53D" />
-    </ViewFlipper>
-
-    <TextView
-        android:id="@+id/zip_cta_still"
-        style="@style/ZipCtaBig"
-        android:layout_marginTop="4dp"
-        android:background="@drawable/zip_cta_filled"
-        android:textColor="#FF1A1033"
-        android:visibility="gone" />
 </LinearLayout>
