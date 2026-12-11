@@ -86,11 +86,22 @@ class MainActivity : ComponentActivity() {
             return
         }
         if (BuildConfig.DEBUG && data.scheme == "livebags" && data.host == "debug" && data.path == "/zip") {
-            // Same as tapping Bagsy on the first pinned bag's Live Update (used by the CI demo).
+            // Same as tapping Bagsy on the first pinned bag's Live Update: the same broadcast the tap sends (used by the CI demo).
             app.store.pinnedOpen().firstOrNull()?.let {
-                val closing = com.castlemints.livebags.live.ZipState.tap(it.id)
-                com.castlemints.livebags.haptics.Haptics.zipTick(this, closing)
+                sendBroadcast(
+                    Intent(this, com.castlemints.livebags.live.BagActionReceiver::class.java)
+                        .setAction(com.castlemints.livebags.live.BagActionReceiver.ACTION_ZIP)
+                        .putExtra(com.castlemints.livebags.live.BagActionReceiver.EXTRA_BAG_ID, it.id),
+                )
             }
+            finish()
+            return
+        }
+        if (BuildConfig.DEBUG && data.scheme == "livebags" && data.host == "debug" && data.path == "/closetaps") {
+            // Sets the "close from the Live Update" choice: ?n=1 for one tap, ?n=2 for two (used by the CI demo).
+            val one = data.getQueryParameter("n") == "1"
+            com.castlemints.livebags.live.ZipState.setTaps(this, if (one) com.castlemints.livebags.live.ZipState.Taps.ONE else com.castlemints.livebags.live.ZipState.Taps.TWO)
+            com.castlemints.livebags.diag.Diag.record(this, "close taps set to ${if (one) 1 else 2}")
             finish()
             return
         }

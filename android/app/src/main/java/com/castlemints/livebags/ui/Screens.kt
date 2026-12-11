@@ -245,6 +245,7 @@ fun HomeScreen(
                 }
             }
         }
+        item { CloseTapsCard() }
         item {
             Card(Modifier.padding(horizontal = 16.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -912,6 +913,37 @@ fun SeekerBadge(memberNumber: Int?, modifier: Modifier = Modifier) {
                 color = LB.Gold, style = MaterialTheme.typography.titleSmall,
             )
             Text("Seeker perk: 5 live bags on your lock screen", color = LB.Muted, fontSize = 12.sp)
+        }
+    }
+}
+
+
+/** How a bag closes from its Live Update: two taps to confirm (default) or one tap for speed. */
+@Composable
+private fun CloseTapsCard() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val Z = com.castlemints.livebags.live.ZipState
+    var taps by remember { mutableStateOf(Z.taps(ctx)) }
+    Card(Modifier.padding(horizontal = 16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Close from the Live Update", fontWeight = FontWeight.SemiBold)
+            Text(
+                if (taps == Z.Taps.TWO) "Tap Bagsy or Close bag once to zip halfway, then again to zip shut and close. You feel a buzz on each tap, so a stray tap in your pocket can't close a trade."
+                else "One tap on Bagsy or Close bag zips the bag shut and closes it, with one buzz that runs all the way to the close.",
+                color = LB.Muted, fontSize = 13.sp,
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(Z.Taps.TWO to "Two taps · safer", Z.Taps.ONE to "One tap · faster").forEach { (opt, label) ->
+                    val on = taps == opt
+                    Box(
+                        Modifier.weight(1f).clip(RoundedCornerShape(50))
+                            .background(if (on) LB.GoldSoft else LB.SurfaceHi)
+                            .clickable { taps = opt; Z.setTaps(ctx, opt); com.castlemints.livebags.live.BagTrackerService.sync(ctx) }
+                            .padding(vertical = 10.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { Text(label, color = if (on) LB.Gold else LB.Text, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal, fontSize = 13.sp) }
+                }
+            }
         }
     }
 }

@@ -109,10 +109,7 @@ class BagTrackerService : LifecycleService() {
                 val exit = fresh ?: priceOf(bag)
                 BagActions.close(this@BagTrackerService, bag.id, exit, com.castlemints.livebags.data.CloseReason.MANUAL)
                 LiveUpdates.postSecured(this@BagTrackerService, bag, exit)
-                com.castlemints.livebags.haptics.Haptics.play(
-                    this@BagTrackerService,
-                    if (exit >= bag.entryPriceUsd) com.castlemints.livebags.haptics.Haptics.Cue.HIT_TP else com.castlemints.livebags.haptics.Haptics.Cue.HIT_SL,
-                )
+                // No extra buzz here: the zipper run that started on the tap ends on its own click as the bag shuts.
             } finally {
                 ZipState.clear(bag.id)
                 securing.remove(bag.id)

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import com.castlemints.livebags.app
 import com.castlemints.livebags.data.CloseReason
+import com.castlemints.livebags.haptics.Haptics
 import kotlinx.coroutines.launch
 
 /** Handles the "Close bag" and "Unpin" buttons on a Live Update. */
@@ -14,18 +15,18 @@ class BagActionReceiver : BroadcastReceiver() {
         com.castlemints.livebags.diag.Diag.record(context, "notification tap: ${intent.action?.substringAfterLast('.')}")
         when (intent.action) {
             ACTION_UNPIN -> BagActions.setPinned(context, bagId, false)
-            ACTION_ZIP -> {
-                // First tap arms (half zip), second tap zips shut; the tracker animates and closes the bag.
-                val closing = ZipState.tap(bagId)
-                com.castlemints.livebags.haptics.Haptics.zipTick(context, closing)
-                BagTrackerService.sync(context)
-            }
+            ACTION_ZIP -> zip(context, bagId)
             ACTION_CLOSE -> {
+                val bag = context.app.store.get(bagId) ?: return
+                if (bag.mode == com.castlemints.livebags.data.BagMode.PAPER) {
+                    // "Close bag" follows the same one-tap / two-tap choice as tapping Bagsy.
+                    zip(context, bagId)
+                    return
+                }
                 val pending = goAsync()
                 val app = context.app
                 app.appScope.launch {
                     try {
-                        val bag = app.store.get(bagId) ?: return@launch
                         val fresh = runCatching { app.proxy.prices(listOf(bag.mint))[bag.mint]?.priceUsd }.getOrNull()
                         BagActions.close(context, bagId, fresh, CloseReason.MANUAL)
                     } finally {
@@ -34,6 +35,17 @@ class BagActionReceiver : BroadcastReceiver() {
                 }
             }
         }
+    }
+
+    /** One tap on Bagsy (or "Close bag"): zip halfway or shut, with a zipper buzz to match; the tracker closes the bag. */
+    private fun zip(context: Context, bagId: String) {
+        val taps = ZipState.taps(context)
+        when (ZipState.tap(bagId, taps)) {
+            ZipState.Tap.ARMED -> Haptics.zip(context, Haptics.ZipRun.HALF)
+            ZipState.Tap.CLOSING -> Haptics.zip(context, if (taps == ZipState.Taps.ONE) Haptics.ZipRun.FULL else Haptics.ZipRun.SHUT)
+            ZipState.Tap.BUSY -> return
+        }
+        BagTrackerService.sync(context)
     }
 
     companion object {

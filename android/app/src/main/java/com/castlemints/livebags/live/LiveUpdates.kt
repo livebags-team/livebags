@@ -151,7 +151,13 @@ object LiveUpdates {
         val up = price >= bag.entryPriceUsd
         val m = BagMath.progressModel(bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct)
         // Paper bags close right from the notification; real bags open the sell review (the wallet must sign).
-        val closeLabel = if (bag.mode == BagMode.PAPER) "Close bag" else if (bag.decimals != null) "Sell" else "Open"
+        val zf = extras.zip
+        val closeLabel = when {
+            bag.mode != BagMode.PAPER -> if (bag.decimals != null) "Sell" else "Open"
+            zf.closing -> "Zipping shut…"
+            zf.armed -> "Tap again to close"
+            else -> "Close bag"
+        }
         return if (Build.VERSION.SDK_INT >= 36) {
             val style = Notification.ProgressStyle()
                 .setStyledByProgress(false)
@@ -266,7 +272,8 @@ object LiveUpdates {
         }
         val wallet = bag.mode != BagMode.PAPER
         // A notification can't sign a sale, so the second tap on a wallet bag opens the sell review.
-        val bagTap = if (wallet && zf.armed) openBagIntent(context, bag, sell = true) else actionIntent(context, bag, BagActionReceiver.ACTION_ZIP)
+        val oneTap = ZipState.taps(context) == ZipState.Taps.ONE
+        val bagTap = if (wallet && (zf.armed || oneTap)) openBagIntent(context, bag, sell = true) else actionIntent(context, bag, BagActionReceiver.ACTION_ZIP)
         v.setOnClickPendingIntent(R.id.bagsy, bagTap)
         if (big) v.setOnClickPendingIntent(R.id.bagsy_xl, bagTap)
         // While Bagsy waits for the second tap, a gold "Zip the bag" prompt takes the ticker's place

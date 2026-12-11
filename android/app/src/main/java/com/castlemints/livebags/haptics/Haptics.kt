@@ -104,19 +104,55 @@ object Haptics {
         vibrate(context, v, composed(v, cue) ?: waveform(cue))
     }
 
-    /** Zipper feel for "secure the bag": a few quick ticks; more of them when it zips shut. Always on: it answers a tap. */
-    fun zipTick(context: Context, closing: Boolean) {
+    /**
+     * Zipper feel for "secure the bag" on the Live Update, timed to the zipper on the card:
+     * a run of ticks that climb in strength as the teeth close, then a click where the run ends.
+     *  - [ZipRun.HALF]: first of two taps, open to halfway, ends on a light click
+     *  - [ZipRun.SHUT]: second of two taps, halfway to shut, ends on a firm click as the bag closes
+     *  - [ZipRun.FULL]: one-tap mode, open to shut in one go, ends on a firm click as the bag closes
+     * Always on (it answers a tap), but the phone's own vibration settings still apply.
+     */
+    enum class ZipRun(val ticks: Int, val ms: Long, val from: Float, val to: Float, val firm: Boolean) {
+        HALF(7, 300L, 0.35f, 0.6f, false),
+        SHUT(9, 900L, 0.6f, 0.95f, true),
+        FULL(12, 1_300L, 0.35f, 0.95f, true),
+    }
+
+    fun zip(context: Context, run: ZipRun) {
+        com.castlemints.livebags.diag.Diag.record(context, "zip buzz: ${run.name.lowercase()}")
         val v = vibrator(context) ?: return
         if (!v.hasVibrator()) return
-        val n = if (closing) 5 else 2
-        val effect = if (supports(v, VibrationEffect.Composition.PRIMITIVE_TICK)) {
-            VibrationEffect.startComposition().apply {
-                repeat(n) { i -> addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, 0.6f + 0.08f * i, if (i == 0) 0 else 45) }
-            }.compose()
-        } else {
-            VibrationEffect.createWaveform(LongArray(n * 2) { if (it % 2 == 0) 45L else 12L }, IntArray(n * 2) { if (it % 2 == 0) 0 else 120 }, -1)
+        vibrate(context, v, zipEffect(v, run))
+    }
+
+    /** Pure timing of a zip run, shared by both effects: gaps before each tick (ms) and their strengths. */
+    internal fun zipPlan(run: ZipRun): Pair<IntArray, FloatArray> {
+        val gap = (run.ms / (run.ticks - 1).coerceAtLeast(1)).toInt()
+        val gaps = IntArray(run.ticks) { if (it == 0) 0 else gap }
+        val levels = FloatArray(run.ticks) { run.from + (run.to - run.from) * it / (run.ticks - 1).coerceAtLeast(1) }
+        return gaps to levels
+    }
+
+    private fun zipEffect(v: Vibrator, run: ZipRun): VibrationEffect {
+        val (gaps, levels) = zipPlan(run)
+        if (supports(v, VibrationEffect.Composition.PRIMITIVE_TICK, VibrationEffect.Composition.PRIMITIVE_CLICK)) {
+            runCatching {
+                return VibrationEffect.startComposition().apply {
+                    gaps.indices.forEach { addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, levels[it], gaps[it]) }
+                    addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, if (run.firm) 1f else 0.55f, 60)
+                }.compose()
+            }
         }
-        vibrate(context, v, effect)
+        // Plain motors: short pulses with gaps, then a longer pulse for the click.
+        val timings = ArrayList<Long>()
+        val amps = ArrayList<Int>()
+        gaps.indices.forEach {
+            timings += (if (it == 0) 0L else (gaps[it] - 10).coerceAtLeast(10).toLong()); amps += 0
+            timings += 10L; amps += (levels[it] * 255).toInt().coerceIn(1, 255)
+        }
+        timings += 60L; amps += 0
+        timings += if (run.firm) 45L else 25L; amps += if (run.firm) 255 else 150
+        return VibrationEffect.createWaveform(timings.toLongArray(), amps.toIntArray(), -1)
     }
 
     /** "Feel my bags": taps out the PnL of the lead bag. */

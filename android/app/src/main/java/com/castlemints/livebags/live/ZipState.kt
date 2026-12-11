@@ -1,17 +1,43 @@
 package com.castlemints.livebags.live
 
+import android.content.Context
+import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * "Secure the bag": tap Bagsy on the Live Update to zip him halfway (armed), tap again within
- * [ARM_MS] to zip him shut and close the bag. Lives in memory; the tracker service renders the frames.
+ * "Secure the bag" from the Live Update. The user picks how a bag closes there:
+ *  - two taps (default): the first tap zips Bagsy halfway (armed), a second tap within [ARM_MS] zips him
+ *    shut and closes the bag, so a stray pocket tap can't close a trade;
+ *  - one tap: a single tap zips him all the way shut and closes the bag.
+ * Lives in memory; the tracker service renders the frames and closes the bag when the zip is done.
  */
 object ZipState {
     const val ARM_MS = 6_000L
-    /** Zipper run from half to shut; the bag closes at [CLOSE_MS]. */
+    /** Zipper run from half to shut (second of two taps). */
     const val ZIP_MS = 900L
-    const val CLOSE_MS = 1_400L
+    /** Zipper run from open to shut (one-tap mode). */
+    const val FULL_ZIP_MS = 1_300L
+    /** Pause on the shut zipper before the bag closes. */
+    const val SETTLE_MS = 500L
+    /** Zipper run from open to half (first of two taps). */
+    const val ARM_SLIDE_MS = 300L
+    /** Kept for callers that only know the two-tap timing. */
+    const val CLOSE_MS = ZIP_MS + SETTLE_MS
+
+    enum class Taps { ONE, TWO }
+
+    enum class Tap { ARMED, CLOSING, BUSY }
+
+    private const val PREFS = "zip"
+    private const val KEY_TAPS = "close_taps"
+
+    /** How a bag closes from the Live Update. Two taps unless the user picked one. */
+    fun taps(context: Context): Taps =
+        if (context.getSharedPreferences(PREFS, 0).getInt(KEY_TAPS, 2) == 1) Taps.ONE else Taps.TWO
+
+    fun setTaps(context: Context, taps: Taps) =
+        context.getSharedPreferences(PREFS, 0).edit { putInt(KEY_TAPS, if (taps == Taps.ONE) 1 else 2) }
 
     data class Frame(
         val zip: Float = 0f,
@@ -23,30 +49,48 @@ object ZipState {
 
     private val armedAt = ConcurrentHashMap<String, Long>()
     private val closingAt = ConcurrentHashMap<String, Long>()
+    /** Where the zipper starts its closing run: 0.5 after an armed tap, 0 in one-tap mode. */
+    private val closingFrom = ConcurrentHashMap<String, Float>()
 
     /** Bumped on every tap so the tracker redraws at once. */
     val ticks = MutableStateFlow(0)
 
-    /** Returns true when this tap starts closing the bag. */
-    fun tap(bagId: String, now: Long = System.currentTimeMillis()): Boolean {
-        if (closingAt.containsKey(bagId)) return false
+    /** Registers a tap on a bag's Live Update and says what it did. */
+    fun tap(bagId: String, taps: Taps = Taps.TWO, now: Long = System.currentTimeMillis()): Tap {
+        if (closingAt.containsKey(bagId)) return Tap.BUSY
         val armed = armedAt[bagId]
-        val closes = armed != null && now - armed < ARM_MS
-        if (closes) {
-            armedAt.remove(bagId)
-            closingAt[bagId] = now
-        } else {
-            armedAt[bagId] = now
+        val result = when {
+            taps == Taps.ONE -> {
+                armedAt.remove(bagId)
+                closingFrom[bagId] = if (armed != null && now - armed < ARM_MS) 0.5f else 0f
+                closingAt[bagId] = now
+                Tap.CLOSING
+            }
+            armed != null && now - armed < ARM_MS -> {
+                armedAt.remove(bagId)
+                closingFrom[bagId] = 0.5f
+                closingAt[bagId] = now
+                Tap.CLOSING
+            }
+            else -> {
+                armedAt[bagId] = now
+                Tap.ARMED
+            }
         }
         ticks.value = ticks.value + 1
-        return closes
+        return result
     }
+
+    /** How long the closing run takes from [from] to shut. */
+    fun zipMs(from: Float): Long = if (from < 0.25f) FULL_ZIP_MS else ZIP_MS
 
     fun frame(bagId: String, now: Long = System.currentTimeMillis()): Frame {
         closingAt[bagId]?.let { t ->
             val e = now - t
-            val zip = 0.5f + 0.5f * (e / ZIP_MS.toFloat()).coerceIn(0f, 1f)
-            return Frame(zip = zip, closing = true, sparkle = e >= ZIP_MS, done = e >= CLOSE_MS)
+            val from = closingFrom[bagId] ?: 0.5f
+            val run = zipMs(from)
+            val zip = from + (1f - from) * (e / run.toFloat()).coerceIn(0f, 1f)
+            return Frame(zip = zip, closing = true, sparkle = e >= run, done = e >= run + SETTLE_MS)
         }
         armedAt[bagId]?.let { t ->
             val e = now - t
@@ -55,7 +99,7 @@ object ZipState {
                 return Frame()
             }
             // Slide in quickly, then hold half-zipped while waiting for the second tap.
-            return Frame(zip = if (e < 250) 0.3f else 0.5f, armed = true)
+            return Frame(zip = if (e < ARM_SLIDE_MS) 0.3f else 0.5f, armed = true)
         }
         return Frame()
     }
@@ -65,5 +109,6 @@ object ZipState {
     fun clear(bagId: String) {
         armedAt.remove(bagId)
         closingAt.remove(bagId)
+        closingFrom.remove(bagId)
     }
 }

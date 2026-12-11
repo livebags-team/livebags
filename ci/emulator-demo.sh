@@ -101,13 +101,14 @@ adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/motion"
 sleep 4
 shot 10-motion-states
 
-# Secure the bag with REAL taps on Bagsy in the notification shade (as a person would).
-bagsy_xy() {
-  # Colour search first (works while the card animates), uiautomator as a fallback.
-  xy=$(adb exec-out screencap | python3 ci/find_bagsy.py 2>/dev/null) && { echo "$xy"; return; }
-  for _ in 1 2; do
+# Close from the Live Update with REAL taps, in both modes the user can pick in the app.
+# The "Close bag" button follows the same choice as Bagsy, and it exists on both the Android 16 system
+# card and the older custom card, so the taps go there. If the shade can't be read, the debug link sends
+# the very same broadcast a tap sends, and zip-method.txt says which way each tap went.
+close_xy() {
+  for _ in 1 2 3; do
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-    b=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -E 'content-desc="Close bag"' | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | tail -1)
+    b=$(adb exec-out cat /sdcard/ui.xml 2>/dev/null | tr '>' '\n' | grep -E '(text|content-desc)="(Close bag|CLOSE BAG|Tap again to close)"' | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | tail -1)
     if [ -n "$b" ]; then
       echo "$b" | sed -E 's/bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\1 \2 \3 \4/' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'
       return
@@ -115,28 +116,57 @@ bagsy_xy() {
     sleep 1
   done
 }
-adb shell input keyevent KEYCODE_WAKEUP
-adb shell input keyevent KEYCODE_HOME
-sleep 1
-adb shell cmd statusbar expand-notifications
-sleep 2
-XY=$(bagsy_xy)
-echo "Bagsy at: ${XY:-not found}" | tee "$OUT/bagsy-tap.txt"
-if [ -n "$XY" ]; then
-  adb logcat -c
-  adb shell input tap $XY
-  sleep 0.9
-  shot 11-zip-armed
-  sleep 0.6
-  adb shell input tap $XY
-  sleep 0.5
-  shot 12-zip-closing
-  sleep 3
-  shot 13-bag-secured
-  adb logcat -d -v time > "$OUT/logcat-taps.txt" || true
-fi
+CXY=""
+zip_tap() {
+  if [ -n "$CXY" ]; then
+    adb shell input tap $CXY; echo "$1: tapped Close bag at $CXY" >> "$OUT/zip-method.txt"
+  else
+    adb shell am start -a android.intent.action.VIEW -d "livebags://debug/zip" $PKG >/dev/null
+    echo "$1: debug broadcast (Close bag not found in the shade)" >> "$OUT/zip-method.txt"
+  fi
+}
+shade() { adb shell input keyevent KEYCODE_WAKEUP; adb shell input keyevent KEYCODE_HOME; sleep 1; adb shell cmd statusbar expand-notifications; sleep 2; }
+
+# Two taps (the default): first tap zips halfway with one buzz, second zips shut with another.
+: > "$OUT/zip-method.txt"
+shade
+CXY=$(close_xy)
+echo "Close bag at: ${CXY:-not found}" | tee "$OUT/bagsy-tap.txt"
+adb logcat -c
+zip_tap "two-tap #1"
+[ -z "$CXY" ] && shade
+sleep 0.8
+adb exec-out screencap -p > "$OUT/11-zip-armed.png"; echo "saved 11-zip-armed.png"
+# The armed card can shift its buttons, so look again ("Tap again to close") before the second tap.
+if [ -n "$CXY" ]; then N=$(close_xy); [ -n "$N" ] && CXY=$N; fi
+zip_tap "two-tap #2"
+[ -z "$CXY" ] && shade
+sleep 0.3
+adb exec-out screencap -p > "$OUT/12-zip-closing.png"; echo "saved 12-zip-closing.png"
+sleep 3
+shot 13-bag-secured
+adb logcat -d -v time > "$OUT/logcat-taps.txt" || true
 adb shell dumpsys notification --noredact | grep -iE "Bag secured|Bag closed" | head -3 > "$OUT/secured.txt" || true
 adb shell cmd statusbar collapse
+
+# One tap: pick it in the app's setting, open a fresh bag, and a single tap zips it shut and closes it.
+adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/closetaps?n=1" $PKG
+adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/open?mint=$BONK\&size=100\&tp=5\&sl=5" $PKG
+sleep 15
+shade
+CXY=$(close_xy)
+echo "One-tap Close bag at: ${CXY:-not found}" >> "$OUT/bagsy-tap.txt"
+zip_tap "one-tap"
+[ -z "$CXY" ] && shade
+sleep 0.6
+adb exec-out screencap -p > "$OUT/13b-one-tap-zipping.png"; echo "saved 13b-one-tap-zipping.png"
+sleep 3
+shot 13c-one-tap-secured
+adb shell dumpsys notification --noredact | grep -iE "Bag secured|Bag closed" | head -3 > "$OUT/secured-one-tap.txt" || true
+adb shell cmd statusbar collapse
+adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/closetaps?n=2" $PKG
+# What the vibrator was asked to play (the emulator has no motor; diag.log shows each zip buzz request).
+adb shell dumpsys vibrator_manager > "$OUT/vibrator.txt" 2>&1 || true
 
 # Premium polish: fixed states of the living Bagsy, the zip track, type and skeletons. The motion
 # sheet above swaps the screen for a plain View, so restart the app before the Compose screens.
