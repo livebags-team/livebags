@@ -1,0 +1,14 @@
+name: Sell simulation (throwaway)
+on:
+  push:
+    branches: [sell-sim-check]
+  workflow_dispatch:
+jobs:
+  sim:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node ci/sell-sim.mjs
