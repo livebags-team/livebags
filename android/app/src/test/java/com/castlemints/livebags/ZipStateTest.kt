@@ -56,6 +56,14 @@ class ZipStateTest {
             assertTrue(kotlin.math.abs(gaps.sum() - run.ms) <= run.ms / run.ticks)
             assertTrue(levels.toList().zipWithNext().all { (a, b) -> b >= a })
         }
+        Haptics.ZipRun.values().forEach { run ->
+            val (timings, amps) = Haptics.zipWaveform(run)
+            assertEquals(timings.size, amps.size)
+            // Strong enough to feel: every tooth at least 70% power, ending on a full-power hit of 90 ms or more.
+            assertTrue(amps.filter { it > 0 }.all { it >= 178 })
+            assertEquals(255, amps.last())
+            assertTrue(timings.zip(amps.toTypedArray()).filter { it.second == 255 }.maxOf { it.first } >= 90L)
+        }
         assertEquals(ZipState.FULL_ZIP_MS, Haptics.ZipRun.FULL.ms)
         assertEquals(ZipState.ZIP_MS, Haptics.ZipRun.SHUT.ms)
         assertEquals(ZipState.ARM_SLIDE_MS, Haptics.ZipRun.HALF.ms)

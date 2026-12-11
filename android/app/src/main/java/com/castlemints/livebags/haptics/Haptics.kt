@@ -113,9 +113,9 @@ object Haptics {
      * Always on (it answers a tap), but the phone's own vibration settings still apply.
      */
     enum class ZipRun(val ticks: Int, val ms: Long, val from: Float, val to: Float, val firm: Boolean) {
-        HALF(7, 300L, 0.35f, 0.6f, false),
-        SHUT(9, 900L, 0.6f, 0.95f, true),
-        FULL(12, 1_300L, 0.35f, 0.95f, true),
+        HALF(6, 300L, 0.7f, 0.85f, false),
+        SHUT(9, 900L, 0.8f, 1f, true),
+        FULL(12, 1_300L, 0.7f, 1f, true),
     }
 
     fun zip(context: Context, run: ZipRun) {
@@ -133,26 +133,38 @@ object Haptics {
         return gaps to levels
     }
 
-    private fun zipEffect(v: Vibrator, run: ZipRun): VibrationEffect {
+    /** Length of each zipper tooth pulse (ms). Long enough to be felt through a pocket or a case. */
+    internal const val TOOTH_MS = 28L
+
+    /**
+     * Built as a plain waveform at near full strength rather than haptic "tick" primitives:
+     * ticks are a few ms long and feel faint on many phones (Castle felt them as weak on his Seeker).
+     * Each tooth is a 28 ms pulse climbing to full power, and the bag closing is a long full-power
+     * clunk (two hits for a firm close), so it is clearly felt in the hand.
+     */
+    internal fun zipWaveform(run: ZipRun): Pair<LongArray, IntArray> {
         val (gaps, levels) = zipPlan(run)
-        if (supports(v, VibrationEffect.Composition.PRIMITIVE_TICK, VibrationEffect.Composition.PRIMITIVE_CLICK)) {
-            runCatching {
-                return VibrationEffect.startComposition().apply {
-                    gaps.indices.forEach { addPrimitive(VibrationEffect.Composition.PRIMITIVE_TICK, levels[it], gaps[it]) }
-                    addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, if (run.firm) 1f else 0.55f, 60)
-                }.compose()
-            }
-        }
-        // Plain motors: short pulses with gaps, then a longer pulse for the click.
         val timings = ArrayList<Long>()
         val amps = ArrayList<Int>()
         gaps.indices.forEach {
-            timings += (if (it == 0) 0L else (gaps[it] - 10).coerceAtLeast(10).toLong()); amps += 0
-            timings += 10L; amps += (levels[it] * 255).toInt().coerceIn(1, 255)
+            timings += (if (it == 0) 0L else (gaps[it] - TOOTH_MS).coerceAtLeast(12L)); amps += 0
+            timings += TOOTH_MS; amps += (levels[it] * 255).toInt().coerceIn(1, 255)
         }
-        timings += 60L; amps += 0
-        timings += if (run.firm) 45L else 25L; amps += if (run.firm) 255 else 150
-        return VibrationEffect.createWaveform(timings.toLongArray(), amps.toIntArray(), -1)
+        timings += 50L; amps += 0
+        if (run.firm) {
+            timings += 140L; amps += 255
+            timings += 60L; amps += 0
+            timings += 70L; amps += 255
+        } else {
+            timings += 90L; amps += 255
+        }
+        return timings.toLongArray() to amps.toIntArray()
+    }
+
+    private fun zipEffect(v: Vibrator, run: ZipRun): VibrationEffect {
+        val (timings, amps) = zipWaveform(run)
+        // Without amplitude control the motor runs every pulse at full power anyway.
+        return VibrationEffect.createWaveform(timings, amps, -1)
     }
 
     /** "Feel my bags": taps out the PnL of the lead bag. */
