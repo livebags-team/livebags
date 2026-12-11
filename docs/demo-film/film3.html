@@ -370,7 +370,7 @@ function render(t) {
   // ---------- screen contents ----------
   const pct = t >= T.end ? 2.31 : t < T.hit ? 4.82 : t < T.feat ? 2.14 : t < T.ready ? 2.14 + 2.68 * eIO(seg(t, T.feat, T.ready)) + 0.12 * Math.sin(t * 9) * (t < T.ready - 0.3 ? 1 : 0) : 4.82;
   $('chip').style.opacity = 1; $('chip').style.transform = 'scale(1)';
-  $('chipTxt').textContent = t < T.drop ? '▲' + pct.toFixed(2) + '%' : '✓ 4.82%'; $('chipTxt').style.color = '#22C55E';
+  $('chipTxt').textContent = t >= T.end + 2.35 ? '✓ 2.31%' : t >= T.end ? '▲2.31%' : t < T.drop ? '▲' + pct.toFixed(2) + '%' : '✓ 4.82%'; $('chipTxt').style.color = '#22C55E';
   const card = $('card');
   const endBag = t >= T.end;
   card.style.opacity = (t < T.drop || (endBag && t < T.end + 2.35)) ? 1 : 0; card.style.transform = 'none';
