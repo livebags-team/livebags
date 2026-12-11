@@ -51,3 +51,23 @@ test("/v1/seeker reports the holder's SGT", async () => {
   const body = await (await app.request("http://p.test/v1/seeker/9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM")).json();
   assert.deepEqual(body, { owner: "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM", seeker: true, memberNumber: 77, mint: sgtMint });
 });
+
+test("tx delta: what the wallet really got from a swap", async () => {
+  const { txDelta } = await import("../src/delta.js");
+  const owner = "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM";
+  const mint = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
+  const tx = {
+    transaction: { message: { accountKeys: [{ pubkey: owner }, { pubkey: "Other111111111111111111111111111111111111111" }] } },
+    meta: {
+      err: null, fee: 5000,
+      preBalances: [2_000_000_000, 1], postBalances: [1_989_995_000, 1],
+      preTokenBalances: [{ owner, mint, uiTokenAmount: { amount: "100", decimals: 5 } }],
+      postTokenBalances: [{ owner, mint, uiTokenAmount: { amount: "31700100", decimals: 5 } }, { owner: "x", mint, uiTokenAmount: { amount: "9", decimals: 5 } }],
+    },
+  };
+  const d = txDelta(tx, owner, mint);
+  assert.equal(d.tokenDeltaRaw, "31700000");
+  assert.equal(d.decimals, 5);
+  assert.equal(d.solDeltaLamports, "-10005000");
+  assert.equal(d.failed, false);
+});

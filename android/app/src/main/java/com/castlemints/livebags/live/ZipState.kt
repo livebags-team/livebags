@@ -81,6 +81,24 @@ object ZipState {
         return result
     }
 
+    /** Wallet bags: hold the zipper half way (no time-out) while the wallet approval and sale run. */
+    private val held = ConcurrentHashMap<String, Long>()
+
+    fun hold(bagId: String, now: Long = System.currentTimeMillis()) {
+        armedAt.remove(bagId)
+        closingAt.remove(bagId)
+        held[bagId] = now
+        ticks.value = ticks.value + 1
+    }
+
+    /** The sale confirmed: run the rest of the zip shut. */
+    fun finish(bagId: String, now: Long = System.currentTimeMillis()) {
+        held.remove(bagId)
+        closingFrom[bagId] = 0.5f
+        closingAt[bagId] = now
+        ticks.value = ticks.value + 1
+    }
+
     /** How long the closing run takes from [from] to shut. */
     fun zipMs(from: Float): Long = if (from < 0.25f) FULL_ZIP_MS else ZIP_MS
 
@@ -91,6 +109,9 @@ object ZipState {
             val run = zipMs(from)
             val zip = from + (1f - from) * (e / run.toFloat()).coerceIn(0f, 1f)
             return Frame(zip = zip, closing = true, sparkle = e >= run, done = e >= run + SETTLE_MS)
+        }
+        held[bagId]?.let { t ->
+            return Frame(zip = if (now - t < ARM_SLIDE_MS) 0.3f else 0.5f, armed = true)
         }
         armedAt[bagId]?.let { t ->
             val e = now - t
@@ -104,11 +125,13 @@ object ZipState {
         return Frame()
     }
 
-    fun active(): Boolean = armedAt.isNotEmpty() || closingAt.isNotEmpty()
+    fun active(): Boolean = armedAt.isNotEmpty() || closingAt.isNotEmpty() || held.isNotEmpty()
 
     fun clear(bagId: String) {
+        held.remove(bagId)
         armedAt.remove(bagId)
         closingAt.remove(bagId)
         closingFrom.remove(bagId)
+        ticks.value = ticks.value + 1
     }
 }

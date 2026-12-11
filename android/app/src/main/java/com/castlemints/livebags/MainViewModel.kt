@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
 import com.castlemints.livebags.data.Bag
+import com.castlemints.livebags.data.BagMath
 import com.castlemints.livebags.data.BagMode
 import com.castlemints.livebags.data.BagStore
 import com.castlemints.livebags.data.Candle
@@ -32,6 +33,7 @@ import com.solanamobile.seekerconnect.android.SharedPreferencesAuthorizationCach
 import com.solanamobile.seekerconnect.compose.SeekerConnectDialogState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -96,6 +98,18 @@ sealed interface TradeState {
     ) : TradeState
     data class Done(val isBuy: Boolean, val signature: String, val bagId: String?) : TradeState
     data class Failed(val message: String) : TradeState
+    /** Selling a wallet bag from the notification: the zipper follows the sale (0.5 approve -> 1 confirmed). */
+    data class Zipping(
+        val symbol: String,
+        val stage: String,
+        val zip: Float,
+        val done: Boolean = false,
+        val failed: Boolean = false,
+        val title: String? = null,
+        val detail: String? = null,
+        val signature: String? = null,
+        val profit: Boolean = true,
+    ) : TradeState
 }
 
 data class ImportState(
@@ -473,15 +487,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         try {
             val decimals = bag.decimals ?: proxy.token(bag.mint).decimals
                 ?: throw IllegalStateException("Couldn't read this token's decimals")
-            val raw = TradeMath.toBaseUnits(bag.amountTokens, decimals)
-            if (raw == "0") throw IllegalStateException("Nothing to sell")
+            val raw = sellableRaw(bag, decimals)
             val sol = solPrice()
             val q = proxy.quote(bag.mint, TradeMath.WSOL, raw)
             val solOut = TradeMath.fromBaseUnits(q.summary.outAmount, 9)
             pending = Pending(false, q, sol, null, bag, decimals, bag.takeProfitPct, bag.stopLossPct)
             _trade.value = TradeState.Review(
                 isBuy = false, symbol = bag.symbol, logoUrl = bag.logoUrl,
-                payText = "${Fmt.amount(bag.amountTokens)} ${bag.symbol}",
+                payText = "${Fmt.amount(TradeMath.fromBaseUnits(raw, decimals))} ${bag.symbol}",
                 receiveText = "≈ ${"%.4f".format(solOut)} SOL  (${Fmt.usd(solOut * sol)})",
                 minReceiveText = q.summary.minOutAmount?.let { "${"%.4f".format(TradeMath.fromBaseUnits(it, 9))} SOL" },
                 priceImpactPct = q.summary.priceImpactPct,
@@ -524,9 +537,35 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun recordBuy(p: Pending, sig: String, user: String): String {
+    /**
+     * The bag's amount as base units, capped at what the wallet really holds now, so a sale never asks
+     * for tokens that aren't there (e.g. a buy that filled a little under its quote).
+     */
+    private suspend fun sellableRaw(bag: Bag, decimals: Int): String {
+        val owner = bag.walletAddress ?: _wallet.value.address ?: throw IllegalStateException("Connect your wallet to sell")
+        val bagRaw = TradeMath.toBaseUnits(bag.amountTokens, decimals)
+        val held = runCatching { proxy.walletToken(owner, bag.mint).raw }.getOrNull()
+        val raw = if (held != null) TradeMath.sellAmountRaw(bagRaw, held) else bagRaw
+        if (raw == "0") throw IllegalStateException("Your wallet doesn't hold any ${bag.symbol} any more")
+        return raw
+    }
+
+    /** What a confirmed transaction really moved for [owner]; retries briefly while the RPC indexes it. */
+    private suspend fun actualDelta(sig: String, owner: String, mint: String): com.castlemints.livebags.data.TxDelta? {
+        repeat(4) { attempt ->
+            val d = runCatching { proxy.txDelta(sig, owner, mint) }.getOrNull()
+            if (d != null && !d.failed) return d
+            delay(1200L * (attempt + 1))
+        }
+        return null
+    }
+
+    private suspend fun recordBuy(p: Pending, sig: String, user: String): String {
         val t = p.token!!
-        val entry = TradeMath.fillPriceUsd(p.quote.summary.inAmount, p.solPriceUsd, p.quote.summary.outAmount, p.decimals)
+        // Record what actually landed in the wallet, not what the quote predicted.
+        val got = actualDelta(sig, user, t.address)?.tokenDeltaRaw?.takeIf { (it.toBigIntegerOrNull() ?: java.math.BigInteger.ZERO).signum() > 0 }
+        val tokensRaw = got ?: p.quote.summary.outAmount
+        val entry = TradeMath.fillPriceUsd(p.quote.summary.inAmount, p.solPriceUsd, tokensRaw, p.decimals)
         val bag = Bag(
             id = BagStore.newId(),
             mint = t.address,
@@ -536,7 +575,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             poolAddress = t.topPool?.address,
             mode = BagMode.WALLET,
             entryPriceUsd = entry,
-            amountTokens = TradeMath.fromBaseUnits(p.quote.summary.outAmount, p.decimals),
+            amountTokens = TradeMath.fromBaseUnits(tokensRaw, p.decimals),
             takeProfitPct = p.tpPct,
             stopLossPct = p.slPct,
             openedAt = System.currentTimeMillis(),
@@ -555,12 +594,88 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         return bag.id
     }
 
-    private fun recordSell(p: Pending, sig: String): String {
+    private suspend fun recordSell(p: Pending, sig: String): String = recordSellResult(p, sig).first
+
+    /** Closes the bag at the real proceeds. Returns (bagId, exit price, SOL received). */
+    private suspend fun recordSellResult(p: Pending, sig: String): Triple<String, Double, Double> {
         val bag = p.bag!!
-        val exit = TradeMath.salePriceUsd(p.quote.summary.inAmount, p.decimals, p.quote.summary.outAmount, p.solPriceUsd)
+        val owner = bag.walletAddress ?: _wallet.value.address
+        val d = owner?.let { actualDelta(sig, it, bag.mint) }
+        // SOL the wallet really gained (after fees); fall back to the quote if the chain read isn't ready.
+        val lamportsOut = d?.solDeltaLamports?.takeIf { (it.toBigIntegerOrNull() ?: java.math.BigInteger.ZERO).signum() > 0 } ?: p.quote.summary.outAmount
+        val tokensIn = d?.tokenDeltaRaw?.removePrefix("-")?.takeIf { it != "0" } ?: p.quote.summary.inAmount
+        val exit = TradeMath.salePriceUsd(tokensIn, p.decimals, lamportsOut, p.solPriceUsd)
         BagActions.close(app, bag.id, exit, CloseReason.MANUAL)
         store.update(bag.id) { it.copy(closeTxSig = sig) }
-        return bag.id
+        return Triple(bag.id, exit, TradeMath.fromBaseUnits(lamportsOut, 9))
+    }
+
+    /**
+     * Zip-to-sell from the Live Update: the zipper is already half way in the notification and here.
+     * Quote what the wallet holds, open the wallet approval at once, and let the zipper follow the sale:
+     * approved -> sending -> confirmed -> zipped shut with the real proceeds. A big price impact falls
+     * back to the normal review sheet so nothing risky is signed in a hurry.
+     */
+    fun zipSell(host: ComponentActivity, bagId: String) = host.lifecycleScope.launch {
+        val bag = store.get(bagId)?.takeIf { it.isOpen && it.mode == BagMode.WALLET } ?: return@launch
+        // Opened cold from the notification: give the saved wallet session a moment to restore.
+        val user = _wallet.value.address
+            ?: kotlinx.coroutines.withTimeoutOrNull(3000) { _wallet.first { it.address != null }.address }
+        val ctx = getApplication<Application>()
+        com.castlemints.livebags.live.ZipState.hold(bag.id)
+        com.castlemints.livebags.haptics.Haptics.zipTick(ctx, false)
+        fun stage(text: String, zip: Float) { _trade.value = TradeState.Zipping(bag.symbol, text, zip) }
+        try {
+            if (user == null) throw IllegalStateException("Connect your wallet to sell this bag")
+            if (bag.walletAddress != null && bag.walletAddress != user) throw IllegalStateException("This bag belongs to a different wallet")
+            stage("Finding the best price…", 0.5f)
+            val decimals = bag.decimals ?: proxy.token(bag.mint).decimals ?: throw IllegalStateException("Couldn't read this token's decimals")
+            val raw = sellableRaw(bag, decimals)
+            val sol = solPrice()
+            val q = proxy.quote(bag.mint, TradeMath.WSOL, raw)
+            val p = Pending(false, q, sol, null, bag, decimals, bag.takeProfitPct, bag.stopLossPct)
+            if ((q.summary.priceImpactPct ?: 0.0) > 3.0) {
+                // Too much price impact to sign on one tap: show the full review instead.
+                com.castlemints.livebags.live.ZipState.clear(bag.id)
+                reviewSell(bag)
+                return@launch
+            }
+            val tx = proxy.swapTransaction(q, user)
+            val bytes = Base64.decode(tx.swapTransaction, Base64.DEFAULT)
+            stage("Approve in your wallet to zip it shut", 0.5f)
+            val sigBytes = seekerConnect.signAndSendTransactions(host, listOf(bytes)).single()
+            val sig = Base58.encodeToString(sigBytes)
+            stage("Zipping… confirming on Solana", 0.62f)
+            var confirmed = false
+            for (i in 0 until 40) {
+                delay(1500)
+                val st = runCatching { proxy.txStatus(sig) }.getOrNull()
+                if (st?.failed == true) throw IllegalStateException("The sale failed on-chain (price moved). Your tokens are still in your wallet.")
+                if (st?.status == "confirmed" || st?.status == "finalized") { confirmed = true; break }
+                stage("Zipping… confirming on Solana", (0.62f + i * 0.02f).coerceAtMost(0.86f))
+            }
+            if (!confirmed) throw IllegalStateException("Sent, but not confirmed yet. Check your wallet history.")
+            // Zip the notification shut, then record the real result.
+            com.castlemints.livebags.live.ZipState.finish(bag.id)
+            com.castlemints.livebags.haptics.Haptics.zipTick(ctx, true)
+            val (_, exit, solGot) = recordSellResult(p, sig)
+            val pct = BagMath.pnlPct(bag.entryPriceUsd, exit)
+            val usd = BagMath.pnlUsd(bag.entryPriceUsd, exit, bag.amountTokens)
+            val profit = usd >= 0
+            com.castlemints.livebags.live.LiveUpdates.postSecured(ctx, bag, exit)
+            _trade.value = TradeState.Zipping(
+                bag.symbol, if (profit) "Profit bagged" else "Bag closed", 1f, done = true, profit = profit,
+                title = "${bag.symbol} ${BagMath.signedPct(pct)} · ${Fmt.signedUsd(usd)}",
+                detail = "Received ${"%.4f".format(solGot)} SOL", signature = sig,
+            )
+            pending = null
+        } catch (e: SeekerConnectException) {
+            com.castlemints.livebags.live.ZipState.clear(bag.id)
+            _trade.value = TradeState.Zipping(bag.symbol, "Sale cancelled", 0f, failed = true, detail = "Nothing was sold. Your bag is still live.")
+        } catch (e: Exception) {
+            com.castlemints.livebags.live.ZipState.clear(bag.id)
+            _trade.value = TradeState.Zipping(bag.symbol, "Couldn't zip it", 0f, failed = true, detail = e.message ?: friendly(e))
+        }
     }
 
     fun dismissTrade() {

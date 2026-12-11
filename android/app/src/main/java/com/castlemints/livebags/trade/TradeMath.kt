@@ -16,6 +16,13 @@ object TradeMath {
     fun toBaseUnits(amount: Double, decimals: Int): String =
         BigDecimal(amount).movePointRight(decimals).setScale(0, RoundingMode.DOWN).toPlainString()
 
+    /** Never sell more than the wallet really holds: the smaller of the bag's amount and the live balance. */
+    fun sellAmountRaw(bagRaw: String, walletRaw: String): String {
+        val a = java.math.BigInteger(bagRaw.ifBlank { "0" })
+        val b = java.math.BigInteger(walletRaw.ifBlank { "0" })
+        return a.min(b).max(java.math.BigInteger.ZERO).toString()
+    }
+
     /** Integer base units (as Jupiter returns them) -> UI amount. */
     fun fromBaseUnits(raw: String, decimals: Int): Double = BigDecimal(raw).movePointLeft(decimals).toDouble()
 

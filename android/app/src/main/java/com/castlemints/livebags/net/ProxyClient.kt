@@ -22,6 +22,8 @@ import com.castlemints.livebags.data.SwapQuote
 import com.castlemints.livebags.data.SwapTxResponse
 import com.castlemints.livebags.data.TxStatus
 import com.castlemints.livebags.data.SeekerStatus
+import com.castlemints.livebags.data.TxDelta
+import com.castlemints.livebags.data.WalletTokenBalance
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -106,6 +108,14 @@ class ProxyClient(baseUrl: String, val http: OkHttpClient = defaultHttp()) {
     }
 
     suspend fun txStatus(signature: String): TxStatus = json.decodeFromString(TxStatus.serializer(), get("v1/tx/$signature"))
+
+    /** What [owner] holds of [mint] right now. */
+    suspend fun walletToken(owner: String, mint: String): WalletTokenBalance =
+        json.decodeFromString(WalletTokenBalance.serializer(), get("v1/wallet/$owner/token/$mint"))
+
+    /** What transaction [signature] actually moved for [owner] (token [mint] and SOL). */
+    suspend fun txDelta(signature: String, owner: String, mint: String): TxDelta =
+        json.decodeFromString(TxDelta.serializer(), get("v1/tx/$signature/delta", mapOf("owner" to owner, "mint" to mint)))
 
     /** Does this wallet hold a Seeker Genesis Token? */
     suspend fun seeker(owner: String): SeekerStatus = json.decodeFromString(SeekerStatus.serializer(), get("v1/seeker/$owner"))

@@ -1,4 +1,5 @@
 import { decodeSgtMint, findSeekerGenesisToken, TOKEN_2022_PROGRAM_ADDRESS } from "./seeker.js";
+import { txDelta } from "./delta.js";
 import { Hono } from "hono";
 import type { Context } from "hono";
 import {
@@ -340,6 +341,34 @@ export function createApp(config: ProxyConfig) {
     const body = { owner, seeker: sgt !== null, memberNumber: sgt?.memberNumber ?? null, mint: sgt?.mint ?? null };
     seekerCache.set(owner, { at: Date.now(), body });
     return c.json(body);
+  });
+
+  // What a wallet holds of one token right now (sum over its token accounts, both token programs).
+  app.get("/v1/wallet/:owner/token/:mint", async (c) => {
+    const owner = c.req.param("owner"), mint = c.req.param("mint");
+    if (!isAddress(owner) || !isAddress(mint)) return c.json({ error: "Invalid address" }, 400);
+    const res = await rpc("getTokenAccountsByOwner", [owner, { mint }, { commitment: "confirmed", encoding: "jsonParsed" }]);
+    let raw = 0n;
+    let decimals: number | null = null;
+    for (const a of res?.value ?? []) {
+      const ta = a?.account?.data?.parsed?.info?.tokenAmount;
+      if (!ta) continue;
+      raw += BigInt(ta.amount);
+      decimals = ta.decimals;
+    }
+    return c.json({ owner, mint, raw: raw.toString(), decimals });
+  });
+
+  // Exactly what a confirmed transaction moved for one wallet: token change for a mint, and its SOL
+  // change (lamports, after fees, including any wrapped SOL it still holds).
+  app.get("/v1/tx/:signature/delta", async (c) => {
+    const sig = c.req.param("signature");
+    const owner = c.req.query("owner") ?? "", mint = c.req.query("mint") ?? "";
+    if (!/^[1-9A-HJ-NP-Za-km-z]{64,90}$/.test(sig)) return c.json({ error: "Invalid signature" }, 400);
+    if (!isAddress(owner) || !isAddress(mint)) return c.json({ error: "Invalid address" }, 400);
+    const tx = await rpc("getTransaction", [sig, { commitment: "confirmed", encoding: "jsonParsed", maxSupportedTransactionVersion: 0 }]);
+    if (!tx) return c.json({ error: "Transaction not found yet" }, 404);
+    return c.json({ signature: sig, ...txDelta(tx, owner, mint) });
   });
 
   // Is this mint a Seeker Genesis Token? (one getAccountInfo; used to self-check against mainnet)

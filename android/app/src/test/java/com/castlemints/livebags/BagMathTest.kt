@@ -144,3 +144,15 @@ class ProgressTextTest {
         assertEquals(Haptics.Cue.RISE, Haptics.cueFor(0, 26.0, 100.0, 50.0, 25.0))
     }
 }
+
+class SellAmountTest {
+    @org.junit.Test
+    fun sellsTheSmallerOfBagAndWallet() {
+        val t = com.castlemints.livebags.trade.TradeMath
+        // Buy filled a little under its quote: sell what the wallet really holds.
+        org.junit.Assert.assertEquals("31699000", t.sellAmountRaw("31734000", "31699000"))
+        // Wallet holds more of the token than this bag (e.g. older holdings): sell only the bag.
+        org.junit.Assert.assertEquals("31734000", t.sellAmountRaw("31734000", "90000000"))
+        org.junit.Assert.assertEquals("0", t.sellAmountRaw("100", "0"))
+    }
+}

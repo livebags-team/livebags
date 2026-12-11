@@ -80,14 +80,15 @@ object LiveUpdates {
 
     fun canNotify(context: Context): Boolean = NotificationManagerCompat.from(context).areNotificationsEnabled()
 
-    private fun openBagIntent(context: Context, bag: Bag, sell: Boolean = false): PendingIntent {
+    private fun openBagIntent(context: Context, bag: Bag, sell: Boolean = false, zip: Boolean = false): PendingIntent {
         val i = Intent(context, MainActivity::class.java)
             .setAction(MainActivity.ACTION_OPEN_BAG)
             .putExtra(MainActivity.EXTRA_BAG_ID, bag.id)
             .putExtra(MainActivity.EXTRA_SELL, sell)
+            .putExtra(MainActivity.EXTRA_ZIP, zip)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         return PendingIntent.getActivity(
-            context, notificationId(bag.id) + if (sell) 1 else 0, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            context, notificationId(bag.id) + (if (zip) 2 else if (sell) 1 else 0), i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
     }
 
@@ -271,9 +272,9 @@ object LiveUpdates {
             v.setViewVisibility(R.id.bagsy_xl, if (zipping) View.VISIBLE else View.GONE)
         }
         val wallet = bag.mode != BagMode.PAPER
-        // A notification can't sign a sale, so the second tap on a wallet bag opens the sell review.
-        val oneTap = ZipState.taps(context) == ZipState.Taps.ONE
-        val bagTap = if (wallet && (zf.armed || oneTap)) openBagIntent(context, bag, sell = true) else actionIntent(context, bag, BagActionReceiver.ACTION_ZIP)
+        // A wallet bag needs the wallet's approval, so its first tap opens zip-to-sell: the zipper goes half
+        // way, the approval opens at once, and the zip finishes when the sale confirms on chain.
+        val bagTap = if (wallet) openBagIntent(context, bag, sell = true, zip = true) else actionIntent(context, bag, BagActionReceiver.ACTION_ZIP)
         v.setOnClickPendingIntent(R.id.bagsy, bagTap)
         if (big) v.setOnClickPendingIntent(R.id.bagsy_xl, bagTap)
         // While Bagsy waits for the second tap, a gold "Zip the bag" prompt takes the ticker's place

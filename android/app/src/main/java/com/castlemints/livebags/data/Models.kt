@@ -178,3 +178,18 @@ data class TxStatus(val status: String? = null, val failed: Boolean = false)
 
 @kotlinx.serialization.Serializable
 data class SeekerStatus(val owner: String, val seeker: Boolean, val memberNumber: Int? = null, val mint: String? = null)
+
+/** What a wallet holds of one token right now (base units). */
+@kotlinx.serialization.Serializable
+data class WalletTokenBalance(val owner: String, val mint: String, val raw: String, val decimals: Int? = null)
+
+/** What a confirmed transaction actually moved for a wallet. */
+@kotlinx.serialization.Serializable
+data class TxDelta(
+    val signature: String,
+    val failed: Boolean = false,
+    val tokenDeltaRaw: String,
+    val decimals: Int? = null,
+    val solDeltaLamports: String,
+    val feeLamports: String = "0",
+)

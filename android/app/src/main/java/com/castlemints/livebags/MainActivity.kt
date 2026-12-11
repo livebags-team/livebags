@@ -76,7 +76,10 @@ class MainActivity : ComponentActivity() {
             intent.getStringExtra(EXTRA_BAG_ID)?.let { id ->
                 vm.home(); vm.navigate(Screen.BagDetail(id))
                 // "Sell" on a wallet bag's Live Update: go straight to the sell review.
-                if (intent.getBooleanExtra(EXTRA_SELL, false)) vm.store.get(id)?.let { vm.reviewSell(it) }
+                when {
+                    intent.getBooleanExtra(EXTRA_ZIP, false) -> vm.zipSell(this, id)
+                    intent.getBooleanExtra(EXTRA_SELL, false) -> vm.store.get(id)?.let { vm.reviewSell(it) }
+                }
             }
             return
         }
@@ -229,6 +232,15 @@ class MainActivity : ComponentActivity() {
         }
         BackHandler(enabled = stack.size > 1) { vm.back() }
 
+        // Zip-to-sell finished: show the result for a moment, then step back out of the way.
+        androidx.compose.runtime.LaunchedEffect(trade) {
+            val z = trade as? TradeState.Zipping ?: return@LaunchedEffect
+            if (z.done) {
+                kotlinx.coroutines.delay(3200)
+                vm.dismissTrade()
+                moveTaskToBack(true)
+            }
+        }
         TradeSheet(
             state = trade,
             onConfirm = { vm.confirmTrade(this@MainActivity) },
@@ -319,5 +331,6 @@ class MainActivity : ComponentActivity() {
         const val ACTION_OPEN_BAG = "com.castlemints.livebags.OPEN_BAG"
         const val EXTRA_BAG_ID = "bag_id"
         const val EXTRA_SELL = "sell"
+        const val EXTRA_ZIP = "zip"
     }
 }
