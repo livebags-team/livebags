@@ -176,9 +176,11 @@ object LiveUpdates {
             .setColor(if (up) GREEN else RED)
             .setContentTitle(t.title)
             .setContentText(t.text)
+            // CoinGecko credit in the header: "LiveBags · Data by CoinGecko API · now", shown on every card.
+            .setSubText("Data by CoinGecko API")
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            // Header reads "LiveBags · now": the card is redrawn with every price, so it is always fresh.
+            // Header reads "LiveBags · Data by CoinGecko API · now"; the card is redrawn with every price, so it is always fresh.
             .setShowWhen(true)
             .setWhen(System.currentTimeMillis())
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
@@ -392,6 +394,7 @@ object LiveUpdates {
             .setSmallIcon(R.drawable.ic_stat_bag)
             .setContentTitle(title)
             .setContentText(text)
+            .setSubText("Data by CoinGecko API")
             .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             .setCustomContentView(card(R.layout.notif_secured_small, 48))
             .setCustomBigContentView(card(R.layout.notif_secured_big, 72))
