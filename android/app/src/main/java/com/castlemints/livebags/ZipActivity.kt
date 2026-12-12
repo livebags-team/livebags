@@ -21,11 +21,11 @@ import kotlinx.coroutines.delay
 /**
  * Zip-to-sell straight from the Live Update, over the lock screen.
  *
- * Tapping Bagsy (or "Close bag") on a wallet bag opens this small see-through screen instead of the
- * whole app. It is declared showWhenLocked, so from the lock screen it opens on top of it without asking
- * for an unlock: only the zip sheet shows, the wallet approval (Seed Vault on a Seeker) is asked for at
- * once, and the screen closes itself a few seconds after the bag is zipped shut. Nothing else of the app
- * is reachable from here, and nothing is sold without the wallet's own approval.
+ * Tapping Bagsy (or "Close bag") on a wallet bag starts this invisible screen instead of the app. It is
+ * declared showWhenLocked, so from the lock screen it starts on top of it without asking for an unlock.
+ * It draws nothing of its own: it only hosts the wallet request, so the user sees the wallet's approval
+ * (Seed Vault on a Seeker) while the Live Update shows the zip, then it closes itself. Nothing else of the
+ * app is reachable from here, and nothing is sold without the wallet's own approval.
  */
 class ZipActivity : ComponentActivity() {
     private val vm: MainViewModel by viewModels()
@@ -50,18 +50,31 @@ class ZipActivity : ComponentActivity() {
                     when (val t = trade) {
                         is TradeState.Zipping -> {
                             started.value = true
-                            if (t.done) { delay(3200); vm.dismissTrade(); finish() }
+                            // Success: the Live Update zips shut and posts "Profit bagged"; nothing to show here.
+                            if (t.done) { vm.dismissTrade(); finish() }
+                            // Cancelled in the wallet: the card simply goes back to live.
+                            else if (t.failed && t.stage == "Sale cancelled") { vm.dismissTrade(); finish() }
                         }
                         TradeState.Idle -> if (started.value) finish() else { delay(15_000); if (vm.trade.value == TradeState.Idle) finish() }
                         else -> started.value = true
                     }
                 }
-                TradeSheet(
-                    state = trade,
-                    onConfirm = { vm.confirmTrade(this@ZipActivity) },
-                    onDismiss = { vm.dismissTrade(); finish() },
-                    onViewTx = { sig -> startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://solscan.io/tx/$sig"))) },
-                )
+                // No LiveBags screen during a normal zip: the only thing on screen is the wallet's own approval,
+                // and the progress lives on the Live Update. A sheet appears only when something needs the
+                // user: a sale that failed, or a big price impact that falls back to the full review.
+                val needsSheet = when (val t = trade) {
+                    is TradeState.Zipping -> t.failed && t.stage != "Sale cancelled"
+                    TradeState.Idle -> false
+                    else -> true
+                }
+                if (needsSheet) {
+                    TradeSheet(
+                        state = trade,
+                        onConfirm = { vm.confirmTrade(this@ZipActivity) },
+                        onDismiss = { vm.dismissTrade(); finish() },
+                        onViewTx = { sig -> startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://solscan.io/tx/$sig"))) },
+                    )
+                }
                 SeekerConnectDialogs(vm.dialogs)
             }
         }
