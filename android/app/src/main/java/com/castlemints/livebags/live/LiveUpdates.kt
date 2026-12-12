@@ -169,7 +169,9 @@ object LiveUpdates {
             wallet -> openBagIntent(context, bag, sell = true, zip = true)
             else -> actionIntent(context, bag, BagActionReceiver.ACTION_CLOSE)
         }
-        val small = richViews(context, bag, price, extras, R.layout.notif_bag_small)
+        // The collapsed card (what the lock screen and shade show at rest) uses the full rich layout too,
+        // so the whole film card — big PnL, bag line, chart, target bar, status — shows without expanding.
+        val small = richViews(context, bag, price, extras, R.layout.notif_bag_big)
         val big = richViews(context, bag, price, extras, R.layout.notif_bag_big)
         return NotificationCompat.Builder(context, CHANNEL_LIVE)
             .setSmallIcon(R.drawable.ic_stat_bag)
