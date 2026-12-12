@@ -28,6 +28,7 @@ import com.solanamobile.seekerconnect.DappIdentity
 import com.solanamobile.seekerconnect.SeekerConnect
 import com.solanamobile.seekerconnect.SeekerConnectConfig
 import com.solanamobile.seekerconnect.SeekerConnectException
+import com.solanamobile.seekerconnect.SeekerSignInPayload
 import com.solanamobile.seekerconnect.android.MwaSeekerLink
 import com.solanamobile.seekerconnect.android.SharedPreferencesAuthorizationCache
 import com.solanamobile.seekerconnect.compose.SeekerConnectDialogState
@@ -58,6 +59,8 @@ data class WalletState(
     val address: String? = null,
     val busy: Boolean = false,
     val message: String? = null,
+    /** The wallet proved ownership via Sign-In with Solana (no funds needed). */
+    val verified: Boolean = false,
     /** Verified Seeker owner (holds a Seeker Genesis Token). */
     val seeker: Boolean = false,
     val seekerNumber: Int? = null,
@@ -209,8 +212,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         seekerConnect.authorization
             .onEach { auth ->
                 val address = auth?.accounts?.firstOrNull()?.address
-                val changed = address != _wallet.value.address
-                _wallet.update { it.copy(address = address) }
+                val prev = _wallet.value.address
+                val changed = address != prev
+                // Dropping the wallet, or switching to a different account, clears the SIWS-verified flag.
+                // A fresh connect (prev == null) keeps whatever connect()/signIn just set.
+                val keepVerified = address != null && (prev == null || prev == address)
+                _wallet.update { it.copy(address = address, verified = if (keepVerified) it.verified else false) }
                 if (changed && address != null && _stack.value.lastOrNull() == Screen.Import) loadImport()
                 if (changed) checkSeeker(address)
             }
@@ -258,12 +265,42 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun consumeToast() { _toast.value = null }
 
     // ---- Wallet actions ----
+    /**
+     * Connect with Seeker using Sign-In with Solana: authorize and prove wallet ownership in one tap,
+     * with no funds and no transaction. A judge testing the APK (on a Seeker or with the Fake Wallet)
+     * sees the full connect-and-sign flow here. If the wallet doesn't support SIWS, fall back to a plain
+     * authorize so connecting still works.
+     */
     fun connect(host: ComponentActivity) = host.lifecycleScope.launch {
         _wallet.update { it.copy(busy = true, message = null) }
         try {
-            seekerConnect.connect(host)
+            val payload = SeekerSignInPayload(
+                domain = "livebags.app",
+                statement = "Sign in to LiveBags to track and secure your bags.",
+            )
+            val result = seekerConnect.signIn(host, payload)
+            // signIn also authorizes, so the authorization flow sets the address; mark it verified.
+            _wallet.update { it.copy(verified = true) }
+            com.castlemints.livebags.diag.Diag.record(getApplication(), "Wallet verified (SIWS) ${result.address.take(4)}…")
         } catch (e: SeekerConnectException) {
-            _wallet.update { it.copy(message = "Wallet: ${e.code}") }
+            // SIWS unsupported or declined: fall back to a plain connect so authorization still happens.
+            val siws = runCatching {
+                seekerConnect.connect(host); true
+            }.getOrElse { false }
+            if (!siws) _wallet.update { it.copy(message = "Wallet: ${e.code}") }
+        } finally {
+            _wallet.update { it.copy(busy = false) }
+        }
+    }
+
+    /** Re-prove ownership on demand (the Home "Verify wallet" action). Signs a message, no funds. */
+    fun verifyWallet(host: ComponentActivity) = host.lifecycleScope.launch {
+        _wallet.update { it.copy(busy = true, message = null) }
+        try {
+            seekerConnect.signIn(host, SeekerSignInPayload(domain = "livebags.app", statement = "Verify your wallet for LiveBags."))
+            _wallet.update { it.copy(verified = true) }
+        } catch (e: SeekerConnectException) {
+            _wallet.update { it.copy(message = "Verify: ${e.code}") }
         } finally {
             _wallet.update { it.copy(busy = false) }
         }

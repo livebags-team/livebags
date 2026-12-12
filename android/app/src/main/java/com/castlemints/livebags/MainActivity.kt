@@ -256,6 +256,7 @@ class MainActivity : ComponentActivity() {
                     live = live,
                     onConnect = { vm.connect(this@MainActivity) },
                     onDisconnect = { vm.disconnect() },
+                    onVerify = { vm.verifyWallet(this@MainActivity) },
                     onNewPaperBag = { vm.navigate(Screen.Search) },
                     onImport = { vm.navigate(Screen.Import) },
                     onOpenBag = { vm.navigate(Screen.BagDetail(it.id)) },

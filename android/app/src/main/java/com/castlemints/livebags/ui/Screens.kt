@@ -93,6 +93,7 @@ fun HomeScreen(
     live: LiveStatus,
     onConnect: () -> Unit,
     onDisconnect: () -> Unit,
+    onVerify: () -> Unit,
     onNewPaperBag: () -> Unit,
     onImport: () -> Unit,
     onOpenBag: (Bag) -> Unit,
@@ -122,7 +123,8 @@ fun HomeScreen(
         item {
             Header("livebags", logo = true) {
                 if (wallet.address != null) {
-                    TextButton(onClick = onDisconnect) { Text(Fmt.shortAddress(wallet.address), color = LB.Muted) }
+                    val label = (if (wallet.verified) "✓ " else "") + Fmt.shortAddress(wallet.address)
+                    TextButton(onClick = onDisconnect) { Text(label, color = if (wallet.verified) LB.Green else LB.Muted) }
                 }
             }
         }
@@ -210,6 +212,12 @@ fun HomeScreen(
             item {
                 Row(Modifier.padding(horizontal = 16.dp)) {
                     SeekerConnectButton(onClick = onConnect, enabled = !wallet.busy)
+                }
+            }
+        } else if (!wallet.verified) {
+            item {
+                Row(Modifier.padding(horizontal = 16.dp)) {
+                    TextButton(onClick = onVerify, enabled = !wallet.busy) { Text("Verify wallet (Sign in with Solana)", color = LB.Gold) }
                 }
             }
         }
