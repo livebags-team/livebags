@@ -216,7 +216,8 @@ class BagTrackerService : LifecycleService() {
                     if (c != null && prevStep != null && Haptics.isEnabled(this)) {
                         // The level just crossed: going up, the step's own floor; going down, the one above.
                         val level = (if (nowStep > prevStep) nowStep else nowStep + 1) * step
-                        felt[bag.id] = Haptics.levelLabel(level) to now
+                        // Crossing back over the entry price isn't a step worth announcing.
+                        if (kotlin.math.abs(level) >= step / 2) felt[bag.id] = Haptics.levelLabel(level) to now
                     }
                     // One cue per poll; warnings near a target beat plain step ticks.
                     if (c != null && (cue == null || c.ordinal > cue.ordinal)) cue = c
