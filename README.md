@@ -14,7 +14,7 @@ Built for the **Long Tail hackathon** (CoinGecko API × Superteam), *Seeker Mobi
 |---|---|---|---|
 | <img src="docs/screenshots/01-lock-screen.png" width="200"> | <img src="docs/screenshots/02-notification-shade.png" width="200"> | <img src="docs/screenshots/03-profit-bagged.png" width="200"> | <img src="docs/screenshots/04-desk-mode.png" width="320"> |
 
-*(Captured on the Android 16 CI emulator.)* A 30-second product film and the full demo video are in `docs/demo-film/`.
+*(Captured on the Android 16 CI emulator.)* The product-film source (HTML scenes, synthesized soundtrack, render scripts) is in `docs/demo-film/`; the rendered demo video is linked in the submission.
 
 ## Secure the bag without opening the app
 
