@@ -14,7 +14,7 @@ class CloseWordsTest {
     }
 
     @Test fun words() {
-        assertEquals("Bag secured", CloseWords.headline(Outcome.PROFIT))
+        assertEquals("Profit bagged", CloseWords.headline(Outcome.PROFIT))
         assertEquals("Bag secured", CloseWords.headline(Outcome.EVEN))
         assertEquals("Bag closed", CloseWords.headline(Outcome.LOSS))
         assertEquals("BONK bag closed at \$1.00. Tap to see it.", CloseWords.line("BONK", "\$1.00"))

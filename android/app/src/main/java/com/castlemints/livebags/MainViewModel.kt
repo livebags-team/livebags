@@ -645,6 +645,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             stage("Approve in your wallet to zip it shut", 0.5f)
             val sigBytes = seekerConnect.signAndSendTransactions(host, listOf(bytes)).single()
             val sig = Base58.encodeToString(sigBytes)
+            com.castlemints.livebags.live.ZipState.stage(bag.id, com.castlemints.livebags.live.ZipState.Stage.CONFIRMING)
             stage("Zipping… confirming on Solana", 0.62f)
             var confirmed = false
             for (i in 0 until 40) {
@@ -658,11 +659,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             // Zip the notification shut, then record the real result.
             com.castlemints.livebags.live.ZipState.finish(bag.id)
             com.castlemints.livebags.haptics.Haptics.zip(ctx, com.castlemints.livebags.haptics.Haptics.ZipRun.SHUT)
+            // Let the card run its zip shut and read "Confirmed · zipped shut" before the bag closes.
+            delay(com.castlemints.livebags.live.ZipState.CLOSE_MS + 400)
             val (_, exit, solGot) = recordSellResult(p, sig)
+            com.castlemints.livebags.live.ZipState.clear(bag.id)
             val pct = BagMath.pnlPct(bag.entryPriceUsd, exit)
             val usd = BagMath.pnlUsd(bag.entryPriceUsd, exit, bag.amountTokens)
             val profit = usd >= 0
-            com.castlemints.livebags.live.LiveUpdates.postSecured(ctx, bag, exit)
+            com.castlemints.livebags.live.LiveUpdates.postSecured(ctx, bag, exit, solGot)
             _trade.value = TradeState.Zipping(
                 bag.symbol, if (profit) "Profit bagged" else "Bag closed", 1f, done = true, profit = profit,
                 title = "${bag.symbol} ${BagMath.signedPct(pct)} · ${Fmt.signedUsd(usd)}",

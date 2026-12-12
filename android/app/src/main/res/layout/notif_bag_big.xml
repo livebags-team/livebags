@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Expanded custom Live Update (Android 15 and below). -->
+<!-- Expanded Live Update card, every Android version. Matches the demo film: logo · ticker · ▲ % · LIVE clock,
+     big PnL with the bag line under it and Bagsy on the right, sparkline, target bar, one status line. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -7,6 +8,7 @@
     android:orientation="vertical"
     android:padding="12dp">
 
+    <!-- Row 1: logo, ticker, coloured % change, and the ticking LIVE clock on the right. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -15,60 +17,78 @@
 
         <ImageView
             android:id="@+id/logo"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
             android:contentDescription="@null"
             android:scaleType="centerCrop" />
+
+        <TextView
+            android:id="@+id/symbol"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:textColor="#FFFFFFFF"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/pnl_pct"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:maxLines="1"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/live_dot"
+            android:layout_width="7dp"
+            android:layout_height="7dp"
+            android:contentDescription="@null"
+            android:src="@drawable/live_dot"
+            android:visibility="gone" />
+
+        <Chronometer
+            android:id="@+id/live_clock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:textColor="#FF8B98A9"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- Row 2: big PnL and the bag line on the left, Bagsy (the close button) on the right. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/pnl_usd"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/symbol"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="#FFFFFFFF"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <ImageView
-                    android:id="@+id/live_dot"
-                    android:layout_width="7dp"
-                    android:layout_height="7dp"
-                    android:layout_marginStart="8dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/live_dot" />
-
-                <Chronometer
-                    android:id="@+id/live_clock"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="5dp"
-                    android:textColor="#FF8B98A9"
-                    android:textSize="12sp" />
-            </LinearLayout>
+                android:textSize="30sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/price"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:maxLines="2"
                 android:textColor="#FF8B98A9"
                 android:textSize="12sp" />
 
-            <!-- "Zip the bag" prompt, shown in place of the price line while Bagsy waits for the second
-                 tap, right beside him so the arrow points at the bag. Up here it is never cut off by
-                 the expanded card's height cap. The flipper cross-fades a solid and an outlined gold
-                 pill (no notification redraw); zip_cta_still is the same pill without motion. -->
+            <!-- Gold "zip the bag" prompt for a paper bag's second tap; the flipper cross-fades a solid and
+                 an outlined pill, zip_cta_still is the same pill without motion. -->
             <ViewFlipper
                 android:id="@+id/zip_cta"
                 android:layout_width="match_parent"
@@ -104,14 +124,13 @@
 
         <ImageView
             android:id="@+id/bagsy"
-            android:layout_width="52dp"
-            android:layout_height="52dp"
-            android:padding="4dp"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:padding="2dp"
             android:scaleType="fitCenter"
             android:contentDescription="Close bag" />
 
-        <!-- Bigger Bagsy shown while he waits for the second tap and while he zips shut, so the
-             close is easy to see. The sparkline steps aside to make the room. -->
+        <!-- Bigger Bagsy while he zips shut. -->
         <ImageView
             android:id="@+id/bagsy_xl"
             android:layout_width="80dp"
@@ -122,76 +141,30 @@
             android:contentDescription="Close bag" />
     </LinearLayout>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:gravity="bottom"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/pnl_usd"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textSize="30sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/pnl_pct"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginBottom="4dp"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
     <ImageView
         android:id="@+id/spark"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:layout_marginTop="4dp"
+        android:layout_height="56dp"
+        android:layout_marginTop="6dp"
         android:contentDescription="@null"
         android:scaleType="fitXY" />
 
     <ImageView
         android:id="@+id/bar"
         android:layout_width="match_parent"
-        android:layout_height="30dp"
+        android:layout_height="28dp"
         android:layout_marginTop="6dp"
         android:contentDescription="@null"
         android:scaleType="fitXY" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/sl"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:textColor="#FFEF4444"
-            android:textSize="11sp" />
-
-        <TextView
-            android:id="@+id/tp"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="end"
-            android:textColor="#FF22C55E"
-            android:textSize="11sp" />
-    </LinearLayout>
 
     <TextView
         android:id="@+id/progress_text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:gravity="center_horizontal"
-        android:textSize="12sp"
+        android:layout_marginTop="4dp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textSize="13sp"
         android:textStyle="bold" />
 
 </LinearLayout>

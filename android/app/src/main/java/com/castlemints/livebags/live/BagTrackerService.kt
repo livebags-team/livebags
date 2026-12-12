@@ -32,6 +32,8 @@ class BagTrackerService : LifecycleService() {
     private var foregroundId: Int? = null
     private val posted = mutableSetOf<String>()
     private val lastStep = mutableMapOf<String, Int>()
+    /** Last haptic step each bag crossed, shown on its card for a few seconds: "+10%" at time ms. */
+    private val felt = java.util.concurrent.ConcurrentHashMap<String, Pair<String, Long>>()
     private val history = mutableMapOf<String, ArrayDeque<Double>>()
     private val logos = mutableMapOf<String, android.graphics.Bitmap?>()
     private val seeded = mutableSetOf<String>()
@@ -96,6 +98,7 @@ class BagTrackerService : LifecycleService() {
         burstAge = burstAt[bag.id]?.let { phase - it }?.takeIf { it in 0..5 } ?: -1,
         reduceMotion = reduceMotion(),
         zip = ZipState.frame(bag.id),
+        felt = felt[bag.id]?.takeIf { System.currentTimeMillis() - it.second < FELT_MS }?.first,
     )
 
     private val securing = mutableSetOf<String>()
@@ -207,7 +210,14 @@ class BagTrackerService : LifecycleService() {
                     }
                     val pct = BagMath.pnlPct(bag.entryPriceUsd, price)
                     val c = Haptics.cueFor(lastStep[bag.id], pct, bag.takeProfitPct, bag.stopLossPct, step)
-                    lastStep[bag.id] = Haptics.stepOf(pct, step)
+                    val prevStep = lastStep[bag.id]
+                    val nowStep = Haptics.stepOf(pct, step)
+                    lastStep[bag.id] = nowStep
+                    if (c != null && prevStep != null && Haptics.isEnabled(this)) {
+                        // The level just crossed: going up, the step's own floor; going down, the one above.
+                        val level = (if (nowStep > prevStep) nowStep else nowStep + 1) * step
+                        felt[bag.id] = Haptics.levelLabel(level) to now
+                    }
                     // One cue per poll; warnings near a target beat plain step ticks.
                     if (c != null && (cue == null || c.ordinal > cue.ordinal)) cue = c
                 }
@@ -278,6 +288,8 @@ class BagTrackerService : LifecycleService() {
     companion object {
         private const val TAG = "BagTracker"
         const val POLL_MS = 15_000L
+        /** How long the card shows "📳 +10% · you felt that" after a haptic step. */
+        const val FELT_MS = 4_000L
         private const val FRAME_MS = 500L
         /** Zipper frames: 3 per second stays under Android's 5 updates/s even with the pulse loop. */
         private const val ZIP_FRAME_MS = 330L

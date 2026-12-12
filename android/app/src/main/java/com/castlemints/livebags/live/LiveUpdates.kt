@@ -23,12 +23,10 @@ import com.castlemints.livebags.data.CloseReason
 import com.castlemints.livebags.data.Fmt
 
 /**
- * Builds the Android 16 Live Update for a pinned bag.
- *
- * On Android 16+ it is a ProgressStyle notification that requests promotion, so the system can
- * show it as a status-bar chip (the PnL %), at the top of the shade and on the lock screen.
- * The bar runs stop-loss -> entry -> take-profit with a tracker at the current price.
- * Older Android versions get a regular ongoing notification with a progress bar.
+ * Builds the Live Update card for a pinned bag: the same rich card on every Android version
+ * (logo, ticker, % change, LIVE clock, PnL, bag line, Bagsy, sparkline, target bar, status line).
+ * Android 16 only promotes its own ProgressStyle template to a status-bar chip, and that template
+ * can't carry this card, so the card is a regular ongoing notification everywhere.
  */
 object LiveUpdates {
     const val CHANNEL_LIVE = "live_bags"
@@ -81,6 +79,13 @@ object LiveUpdates {
     fun canNotify(context: Context): Boolean = NotificationManagerCompat.from(context).areNotificationsEnabled()
 
     private fun openBagIntent(context: Context, bag: Bag, sell: Boolean = false, zip: Boolean = false): PendingIntent {
+        if (zip) {
+            // Zip-to-sell opens only the small see-through ZipActivity, which can show over the lock screen.
+            val z = Intent(context, com.castlemints.livebags.ZipActivity::class.java)
+                .putExtra(com.castlemints.livebags.ZipActivity.EXTRA_BAG_ID, bag.id)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            return PendingIntent.getActivity(context, notificationId(bag.id) + 2, z, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        }
         val i = Intent(context, MainActivity::class.java)
             .setAction(MainActivity.ACTION_OPEN_BAG)
             .putExtra(MainActivity.EXTRA_BAG_ID, bag.id)
@@ -110,6 +115,8 @@ object LiveUpdates {
         val reduceMotion: Boolean = false,
         /** "Secure the bag" zipper state for Bagsy. */
         val zip: ZipState.Frame = ZipState.Frame(),
+        /** Haptic step just felt, e.g. "+10%", shown on the card for a few seconds. */
+        val felt: String? = null,
     ) {
         val pulse: Boolean get() = phase % 2 == 0
     }
@@ -148,86 +155,42 @@ object LiveUpdates {
 
     fun build(context: Context, bag: Bag, price: Double, extras: Extras = Extras()): Notification {
         val t = texts(bag, price)
-        val pct = BagMath.pnlPct(bag.entryPriceUsd, price)
         val up = price >= bag.entryPriceUsd
-        val m = BagMath.progressModel(bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct)
-        // Paper bags close right from the notification; real bags open the sell review (the wallet must sign).
+        // The same rich card on every Android version (custom views can't be promoted on Android 16, so this
+        // is a regular ongoing notification there too): the card the demo film shows.
         val zf = extras.zip
+        val wallet = bag.mode != BagMode.PAPER
         val closeLabel = when {
-            bag.mode != BagMode.PAPER -> if (bag.decimals != null) "Sell" else "Open"
             zf.closing -> "Zipping shut…"
             zf.armed -> "Tap again to close"
             else -> "Close bag"
         }
-        return if (Build.VERSION.SDK_INT >= 36) {
-            val style = Notification.ProgressStyle()
-                .setStyledByProgress(false)
-                .setProgressSegments(
-                    listOf(
-                        Notification.ProgressStyle.Segment(m.lossLength).setColor(RED),
-                        Notification.ProgressStyle.Segment(m.gainLength).setColor(GREEN),
-                    ),
-                )
-                .setProgressPoints(listOf(Notification.ProgressStyle.Point(m.entryPosition).setColor(WHITE)))
-                .setProgress(m.progress)
-                .setProgressTrackerIcon(Icon.createWithResource(context, NotificationArt.bagsyFor(pct)))
-                .setProgressStartIcon(Icon.createWithResource(context, R.drawable.ic_sl_shield))
-                .setProgressEndIcon(Icon.createWithResource(context, R.drawable.ic_tp_flag))
-            val builder = Notification.Builder(context, CHANNEL_LIVE)
-                .setSmallIcon(R.drawable.ic_stat_bag)
-                .setColor(if (up) GREEN else RED)
-                .setContentTitle((if (up) "▲ " else "▼ ") + t.title)
-                .setContentText(t.text)
-                .setSubText(t.sub)
-                .setOngoing(true)
-                .setOnlyAlertOnce(true)
-                .setShowWhen(false)
-                .setStyle(style)
-                .setShortCriticalText(t.chip)
-                .setContentIntent(openBagIntent(context, bag))
-                .addAction(
-                    Notification.Action.Builder(
-                        Icon.createWithResource(context, R.drawable.ic_stat_bag), closeLabel,
-                        if (bag.mode == BagMode.PAPER) actionIntent(context, bag, BagActionReceiver.ACTION_CLOSE)
-                        else openBagIntent(context, bag, sell = bag.decimals != null),
-                    ).build(),
-                )
-                .addAction(
-                    Notification.Action.Builder(
-                        Icon.createWithResource(context, R.drawable.ic_stat_bag), "Unpin",
-                        actionIntent(context, bag, BagActionReceiver.ACTION_UNPIN),
-                    ).build(),
-                )
-            extras.logo?.let { builder.setLargeIcon(Icon.createWithBitmap(it)) }
-            builder.extras.putBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, true)
-            builder.build()
-        } else {
-            val small = richViews(context, bag, price, extras, R.layout.notif_bag_small)
-            val big = richViews(context, bag, price, extras, R.layout.notif_bag_big)
-            NotificationCompat.Builder(context, CHANNEL_LIVE)
-                .setSmallIcon(R.drawable.ic_stat_bag)
-                .setColor(if (up) GREEN else RED)
-                .setContentTitle(t.title)
-                .setContentText(t.text)
-                .setSubText(t.sub)
-                .setOngoing(true)
-                .setOnlyAlertOnce(true)
-                .setShowWhen(false)
-                .setStyle(NotificationCompat.DecoratedCustomViewStyle())
-                .setCustomContentView(small)
-                .setCustomBigContentView(big)
-                .setCustomHeadsUpContentView(small)
-                .setCategory(NotificationCompat.CATEGORY_PROGRESS)
-                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                .setContentIntent(openBagIntent(context, bag))
-                .addAction(
-                    R.drawable.ic_stat_bag, closeLabel,
-                    if (bag.mode == BagMode.PAPER) actionIntent(context, bag, BagActionReceiver.ACTION_CLOSE)
-                    else openBagIntent(context, bag, sell = bag.decimals != null),
-                )
-                .addAction(R.drawable.ic_stat_bag, "Unpin", actionIntent(context, bag, BagActionReceiver.ACTION_UNPIN))
-                .build()
+        val closeIntent = when {
+            wallet -> openBagIntent(context, bag, sell = true, zip = true)
+            else -> actionIntent(context, bag, BagActionReceiver.ACTION_CLOSE)
         }
+        val small = richViews(context, bag, price, extras, R.layout.notif_bag_small)
+        val big = richViews(context, bag, price, extras, R.layout.notif_bag_big)
+        return NotificationCompat.Builder(context, CHANNEL_LIVE)
+            .setSmallIcon(R.drawable.ic_stat_bag)
+            .setColor(if (up) GREEN else RED)
+            .setContentTitle(t.title)
+            .setContentText(t.text)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            // Header reads "LiveBags · now": the card is redrawn with every price, so it is always fresh.
+            .setShowWhen(true)
+            .setWhen(System.currentTimeMillis())
+            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setCustomContentView(small)
+            .setCustomBigContentView(big)
+            .setCustomHeadsUpContentView(small)
+            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentIntent(openBagIntent(context, bag))
+            .addAction(R.drawable.ic_stat_bag, closeLabel, closeIntent)
+            .addAction(R.drawable.ic_stat_bag, "Unpin", actionIntent(context, bag, BagActionReceiver.ACTION_UNPIN))
+            .build()
     }
 
     /**
@@ -236,10 +199,56 @@ object LiveUpdates {
      * opens the sell review, so it says sell.
      */
     internal fun zipPrompt(zf: ZipState.Frame, wallet: Boolean, big: Boolean): String? = when {
-        zf.closing -> if (big) "🤐 Zipping the bag shut…" else "Zipping… 🤐"
+        // Wallet bags and the expanded card say where the zip is on the status line instead.
+        wallet -> null
+        zf.closing -> if (big) null else "Zipping… 🤐"
         !zf.armed -> null
-        wallet -> if (big) "Tap once more to zip & sell →" else "1 more tap to sell →"
         else -> if (big) "Tap once more to zip & close →" else "1 more tap to zip →"
+    }
+
+    /** "Wallet bag · 70.8M BONK · entry $0.000001412" */
+    internal fun bagLine(bag: Bag): String =
+        "${if (bag.mode == BagMode.PAPER) "Paper bag" else "Wallet bag"} · ${compactAmount(bag.amountTokens)} ${bag.symbol} · entry ${Fmt.usd(bag.entryPriceUsd)}"
+
+    /** 70.8M, 1.2B, 891.2, 12.5K: token amounts short enough for the card. */
+    internal fun compactAmount(v: Double): String {
+        val a = kotlin.math.abs(v)
+        fun f(x: Double) = "%.1f".format(java.util.Locale.US, x).removeSuffix(".0")
+        return when {
+            a >= 1e9 -> f(v / 1e9) + "B"
+            a >= 1e6 -> f(v / 1e6) + "M"
+            a >= 1e4 -> f(v / 1e3) + "K"
+            a >= 1 -> "%,.1f".format(java.util.Locale.US, v).removeSuffix(".0")
+            else -> Fmt.amount(v)
+        }
+    }
+
+    private const val GOLD = 0xFFFDE68A.toInt()
+    private const val LILAC = 0xFFC4B5FD.toInt()
+
+    /**
+     * The card's one status line, most important first: the zip-to-sell stage, a paper bag zipping shut,
+     * the haptic step just felt, then the way to take-profit (or stop-loss).
+     */
+    internal fun statusLine(context: Context, bag: Bag, price: Double, extras: Extras): Pair<String, Int> {
+        val zf = extras.zip
+        val vault = if (com.castlemints.livebags.seeker.Seeker.isSeekerDevice) "Seed Vault" else "your wallet"
+        when (zf.stage) {
+            ZipState.Stage.APPROVE -> return "🔐 Approve in $vault to zip it shut" to GOLD
+            ZipState.Stage.CONFIRMING -> return "🤐 Signed · confirming on Solana…" to GOLD
+            ZipState.Stage.CONFIRMED -> return "✓ Confirmed · zipped shut" to GREEN
+            null -> Unit
+        }
+        if (zf.closing) return "🤐 Zipping it shut…" to GOLD
+        extras.felt?.let { return "📳 $it · you felt that" to LILAC }
+        val (gaining, share) = BagMath.towardTarget(bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct)
+        val text = when {
+            !gaining && share >= 80 -> "⚠ Close to stop-loss · $share% of the way"
+            extras.burstAge in 0..5 -> "🎉 $share% of the way to ${if (gaining) "take-profit" else "stop-loss"}"
+            gaining -> "▲ $share% of the way to take-profit"
+            else -> "▼ $share% of the way to stop-loss"
+        }
+        return text to (if (gaining) GREEN else RED)
     }
 
     /** Fills one of the custom layouts: logo, coloured PnL, ticking LIVE clock, pulsing dot, sparkline, bar, Bagsy. */
@@ -263,8 +272,8 @@ object LiveUpdates {
         val big = layout == R.layout.notif_bag_big
         val zf = extras.zip
         // On the expanded card Bagsy grows while he waits for the second tap and while he zips shut.
-        val zipping = zf.armed || zf.closing
-        val bagDp = if (!big) 48 else if (zipping) 80 else 52
+        val zipping = zf.armed || zf.closing || zf.held
+        val bagDp = if (!big) 48 else if (zipping) 80 else 64
         val bagView = if (big && zipping) R.id.bagsy_xl else R.id.bagsy
         v.setImageViewBitmap(bagView, NotificationArt.zipBagsy(context, pct, zf.zip, zf.sparkle, (bagDp * density * 1.25f).toInt(), BagMath.fullness(bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct)))
         if (big) {
@@ -300,10 +309,10 @@ object LiveUpdates {
         if (layout == R.layout.notif_bag_big) {
             v.setTextViewText(R.id.pnl_usd, Fmt.signedUsd(pnl))
             v.setTextColor(R.id.pnl_usd, col)
-            v.setTextViewText(R.id.price, "Now ${Fmt.usd(price)} · ${if (bag.mode == BagMode.PAPER) "Paper bag" else "Wallet bag"}")
+            v.setTextViewText(R.id.price, bagLine(bag))
             v.setImageViewBitmap(
                 R.id.spark,
-                NotificationArt.sparkline(extras.history.ifEmpty { listOf(bag.entryPriceUsd, price) }, bag.entryPriceUsd, (320 * density).toInt(), (64 * density).toInt(), extras.pulse),
+                NotificationArt.sparkline(extras.history.ifEmpty { listOf(bag.entryPriceUsd, price) }, bag.entryPriceUsd, (320 * density).toInt(), (56 * density).toInt(), extras.pulse),
             )
             v.setImageViewBitmap(
                 R.id.bar,
@@ -312,20 +321,9 @@ object LiveUpdates {
                     motion(context, extras, pct, (30 * density).toInt()),
                 ),
             )
-            val (gaining, share) = BagMath.towardTarget(bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct)
-            v.setTextViewText(
-                R.id.progress_text,
-                when {
-                    gaining && share >= 80 -> "✨ Almost there · $share% of the way to take-profit"
-                    !gaining && share >= 80 -> "⚠ Close to stop-loss · $share% of the way"
-                    extras.burstAge in 0..5 -> "🎉 $share% of the way to ${if (gaining) "take-profit" else "stop-loss"}"
-                    gaining -> "▲ $share% of the way to take-profit"
-                    else -> "▼ $share% of the way to stop-loss"
-                },
-            )
-            v.setTextColor(R.id.progress_text, if (gaining) GREEN else RED)
-            v.setTextViewText(R.id.sl, "🛡 SL ${Fmt.usd(BagMath.stopLossPrice(bag.entryPriceUsd, bag.stopLossPct))}")
-            v.setTextViewText(R.id.tp, "TP ${Fmt.usd(BagMath.takeProfitPrice(bag.entryPriceUsd, bag.takeProfitPct))} 🏁")
+            val (line, lineColor) = statusLine(context, bag, price, extras)
+            v.setTextViewText(R.id.progress_text, line)
+            v.setTextColor(R.id.progress_text, lineColor)
         } else {
             v.setImageViewBitmap(
                 R.id.spark,
@@ -362,20 +360,32 @@ object LiveUpdates {
         }
     }
 
-    /** Result card after the bag is zipped shut from the notification. */
-    fun postSecured(context: Context, bag: Bag, price: Double) {
+    /**
+     * Result card after the bag is zipped shut: winking Bagsy, "Profit bagged" (or "Bag closed"),
+     * "BONK +32.40% · +$32.40", and what came back: "Received 2.3019 SOL · confirmed on Solana" for a
+     * wallet sale, or the closing price for a paper bag.
+     */
+    fun postSecured(context: Context, bag: Bag, price: Double, solReceived: Double? = null) {
         if (!canNotify(context)) return
         val pct = BagMath.pnlPct(bag.entryPriceUsd, price)
         val pnl = BagMath.pnlUsd(bag.entryPriceUsd, price, bag.amountTokens)
         val outcome = com.castlemints.livebags.data.CloseWords.outcome(pnl)
-        val title = "${com.castlemints.livebags.data.CloseWords.headline(outcome)} · ${bag.symbol} ${BagMath.signedPct(pct)} · ${Fmt.signedUsd(pnl)}"
-        val text = com.castlemints.livebags.data.CloseWords.line(bag.symbol, Fmt.usd(price))
-        // The system caps the large icon at a small size, so Bagsy gets his own view: the full card
-        // height when collapsed, bigger again when expanded.
+        val headline = com.castlemints.livebags.data.CloseWords.headline(outcome)
+        val result = "${bag.symbol} ${BagMath.signedPct(pct)} · ${Fmt.signedUsd(pnl)}"
+        val detail = if (solReceived != null) "Received ${"%.4f".format(java.util.Locale.US, solReceived)} SOL · confirmed on Solana"
+            else com.castlemints.livebags.data.CloseWords.line(bag.symbol, Fmt.usd(price))
+        val title = "$headline · $result"
+        val text = detail
+        val tint = when (outcome) {
+            com.castlemints.livebags.data.CloseWords.Outcome.LOSS -> RED
+            else -> 0xFF4ADE80.toInt()
+        }
         val density = context.resources.displayMetrics.density
         fun card(layout: Int, dp: Int) = android.widget.RemoteViews(context.packageName, layout).apply {
-            setTextViewText(R.id.secured_title, title)
-            setTextViewText(R.id.secured_text, text)
+            setTextViewText(R.id.secured_title, headline)
+            setTextColor(R.id.secured_title, tint)
+            setTextViewText(R.id.secured_result, result)
+            setTextViewText(R.id.secured_text, detail)
             setImageViewBitmap(R.id.secured_bagsy, NotificationArt.zipBagsy(context, pct, 1f, true, (dp * density * 1.5f).toInt(), BagMath.fullness(bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct)))
         }
         val n = NotificationCompat.Builder(context, CHANNEL_ALERTS)

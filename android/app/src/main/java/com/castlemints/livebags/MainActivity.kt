@@ -207,7 +207,7 @@ class MainActivity : ComponentActivity() {
         }
         val keepAliveNeeded = remember(refresh.intValue) { !KeepAlive.isUnrestricted(this@MainActivity) }
         val live = remember(refresh.intValue) {
-            LiveStatus(LiveUpdates.canNotify(this@MainActivity), LiveUpdates.canPromote(this@MainActivity))
+            LiveStatus(LiveUpdates.canNotify(this@MainActivity), null)
         }
         val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
             refresh.intValue++

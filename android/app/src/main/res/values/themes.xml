@@ -3,4 +3,12 @@
     <style name="Theme.LiveBags" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">#FF0B0F14</item>
     </style>
+    <!-- See-through screen for zip-to-sell: only the zip sheet shows over whatever is behind it. -->
+    <style name="Theme.LiveBags.Zip" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
 </resources>

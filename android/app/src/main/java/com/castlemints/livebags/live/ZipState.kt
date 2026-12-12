@@ -45,7 +45,22 @@ object ZipState {
         val closing: Boolean = false,
         val sparkle: Boolean = false,
         val done: Boolean = false,
+        /** Wallet bag waiting on the wallet: zipper held half way, no time-out. */
+        val held: Boolean = false,
+        /** Where a wallet zip-to-sell is, for the card's status line. */
+        val stage: Stage? = null,
     )
+
+    /** Wallet zip-to-sell stages shown on the card: waiting for approval, sent, confirmed on chain. */
+    enum class Stage { APPROVE, CONFIRMING, CONFIRMED }
+
+    private val stages = ConcurrentHashMap<String, Stage>()
+
+    /** Moves a wallet bag's zip-to-sell to [stage] and redraws its card. */
+    fun stage(bagId: String, stage: Stage) {
+        stages[bagId] = stage
+        ticks.value = ticks.value + 1
+    }
 
     private val armedAt = ConcurrentHashMap<String, Long>()
     private val closingAt = ConcurrentHashMap<String, Long>()
@@ -94,6 +109,7 @@ object ZipState {
     /** The sale confirmed: run the rest of the zip shut. */
     fun finish(bagId: String, now: Long = System.currentTimeMillis()) {
         held.remove(bagId)
+        stages[bagId] = Stage.CONFIRMED
         closingFrom[bagId] = 0.5f
         closingAt[bagId] = now
         ticks.value = ticks.value + 1
@@ -108,10 +124,10 @@ object ZipState {
             val from = closingFrom[bagId] ?: 0.5f
             val run = zipMs(from)
             val zip = from + (1f - from) * (e / run.toFloat()).coerceIn(0f, 1f)
-            return Frame(zip = zip, closing = true, sparkle = e >= run, done = e >= run + SETTLE_MS)
+            return Frame(zip = zip, closing = true, sparkle = e >= run, done = e >= run + SETTLE_MS, stage = stages[bagId])
         }
         held[bagId]?.let { t ->
-            return Frame(zip = if (now - t < ARM_SLIDE_MS) 0.3f else 0.5f, armed = true)
+            return Frame(zip = if (now - t < ARM_SLIDE_MS) 0.3f else 0.5f, held = true, stage = stages[bagId] ?: Stage.APPROVE)
         }
         armedAt[bagId]?.let { t ->
             val e = now - t
@@ -129,6 +145,7 @@ object ZipState {
 
     fun clear(bagId: String) {
         held.remove(bagId)
+        stages.remove(bagId)
         armedAt.remove(bagId)
         closingAt.remove(bagId)
         closingFrom.remove(bagId)

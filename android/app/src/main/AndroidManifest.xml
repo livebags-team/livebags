@@ -88,6 +88,17 @@
                 android:resource="@xml/dream_info" />
         </service>
 
+        <!-- Zip-to-sell from the Live Update. showWhenLocked lets a lock-screen tap open just the zip sheet
+             and the wallet approval on top of the lock screen, without unlocking into the app. -->
+        <activity
+            android:name=".ZipActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:taskAffinity="com.castlemints.livebags.zip"
+            android:theme="@style/Theme.LiveBags.Zip"
+            android:turnScreenOn="true" />
         <activity
             android:name=".desk.DeskActivity"
             android:exported="false"

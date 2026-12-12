@@ -156,7 +156,7 @@ adb exec-out screencap -p > "$OUT/12-zip-closing.png"; echo "saved 12-zip-closin
 sleep 3
 shot 13-bag-secured
 adb logcat -d -v time > "$OUT/logcat-taps.txt" || true
-adb shell dumpsys notification --noredact | grep -iE "Bag secured|Bag closed" | head -3 > "$OUT/secured.txt" || true
+adb shell dumpsys notification --noredact | grep -iE "Profit bagged|Bag secured|Bag closed" | head -3 > "$OUT/secured.txt" || true
 adb shell cmd statusbar collapse
 
 # One tap: pick it in the app's setting, open a fresh bag, and a single tap zips it shut and closes it.
@@ -171,7 +171,7 @@ sleep 0.6
 adb exec-out screencap -p > "$OUT/13b-one-tap-zipping.png"; echo "saved 13b-one-tap-zipping.png"
 sleep 3
 shot 13c-one-tap-secured
-adb shell dumpsys notification --noredact | grep -iE "Bag secured|Bag closed" | head -3 > "$OUT/secured-one-tap.txt" || true
+adb shell dumpsys notification --noredact | grep -iE "Profit bagged|Bag secured|Bag closed" | head -3 > "$OUT/secured-one-tap.txt" || true
 adb shell cmd statusbar collapse
 adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/closetaps?n=2" $PKG
 # What the vibrator was asked to play (the emulator has no motor; diag.log shows each zip buzz request).

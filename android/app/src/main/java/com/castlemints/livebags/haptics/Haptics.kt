@@ -75,6 +75,14 @@ object Haptics {
     /** Which PnL "step" a bag is on, e.g. +2.4% with a 1% step is step 2. */
     fun stepOf(pnlPct: Double, step: Double): Int = floor(pnlPct / step).toInt()
 
+    /** "+10%", "−20%", "+2.5%": the PnL level a haptic step marks, for the card's "you felt that" line. */
+    fun levelLabel(level: Double): String {
+        val sign = if (level >= 0) "+" else "−"
+        val a = kotlin.math.abs(level)
+        val body = if (a == kotlin.math.floor(a)) a.toLong().toString() else "%.1f".format(java.util.Locale.US, a)
+        return "$sign$body%"
+    }
+
     /**
      * Decides which cue (if any) to play when a bag's PnL moves from [previousStep] to [pnlPct].
      * Pure so it can be unit tested; near-target cues win over step cues.
