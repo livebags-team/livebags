@@ -50,33 +50,34 @@
                 android:id="@+id/pnl_pct"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="5dp"
+                android:layout_marginStart="4dp"
                 android:maxLines="1"
-                android:textSize="13sp"
+                android:textSize="12.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/pnl_usd"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="5dp"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
                 android:maxLines="1"
-                android:textSize="12sp" />
+                android:textSize="11.5sp" />
 
             <ImageView
                 android:id="@+id/live_dot"
                 android:layout_width="6dp"
                 android:layout_height="6dp"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="6dp"
                 android:contentDescription="@null"
                 android:src="@drawable/live_dot" />
 
             <Chronometer
                 android:id="@+id/live_clock"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:layout_weight="1"
+                android:layout_marginStart="3dp"
                 android:maxLines="1"
                 android:textColor="#FF8B98A9"
                 android:textSize="11sp" />
@@ -165,9 +166,9 @@
          fills the full 48dp the system allows a collapsed card. Tapping him closes the bag. -->
     <ImageView
         android:id="@+id/bagsy"
-        android:layout_width="46dp"
+        android:layout_width="44dp"
         android:layout_height="match_parent"
-        android:layout_marginStart="4dp"
+        android:layout_marginStart="2dp"
         android:layout_marginTop="-2dp"
         android:layout_marginBottom="-2dp"
         android:contentDescription="Close bag"
