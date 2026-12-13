@@ -224,9 +224,12 @@ object LiveUpdates {
         }
     }
 
-    /** Details side of the compact card: "52.6M BONK · in $0.000001901 · now $0.000001899". */
+    /**
+     * Details side of the compact card: "Now $0.000001899 · in $0.000001901 · 52.6M BONK".
+     * The live price leads, so a narrow card cuts the bag size, not the price.
+     */
     internal fun detailLine(bag: Bag, price: Double): String =
-        "${compactAmount(bag.amountTokens)} ${bag.symbol} · in ${Fmt.usd(bag.entryPriceUsd)} · now ${Fmt.usd(price)}"
+        "Now ${Fmt.usd(price)} · in ${Fmt.usd(bag.entryPriceUsd)} · ${compactAmount(bag.amountTokens)} ${bag.symbol}"
 
     /** The compact card's hint that Bagsy is the button. */
     internal fun tapHint(wallet: Boolean): String = if (wallet) "Tap the bag to sell →" else "Tap the bag to close →"
