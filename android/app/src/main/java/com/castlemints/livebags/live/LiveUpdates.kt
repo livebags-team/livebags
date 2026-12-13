@@ -211,6 +211,20 @@ object LiveUpdates {
         else -> if (big) "Tap once more to zip & close →" else "1 more tap to zip →"
     }
 
+    /** Dollar PnL short enough for the compact card: +$0.18, −$12.40, +$1.2K, +<$0.01. */
+    internal fun compactUsd(v: Double): String {
+        val a = kotlin.math.abs(v)
+        val sign = if (v >= 0) "+" else "−"
+        fun f(fmt: String, x: Double) = fmt.format(java.util.Locale.US, x)
+        return sign + when {
+            a >= 1_000_000 -> "$" + f("%.1f", a / 1_000_000).removeSuffix(".0") + "M"
+            a >= 1_000 -> "$" + f("%.1f", a / 1_000).removeSuffix(".0") + "K"
+            a >= 0.01 -> "$" + f("%.2f", a)
+            a == 0.0 -> "$0"
+            else -> "<$0.01"
+        }
+    }
+
     /** The compact card's hint that Bagsy is the button. */
     internal fun tapHint(wallet: Boolean): String = if (wallet) "Tap the bag to sell →" else "Tap the bag to close →"
 
@@ -310,7 +324,7 @@ object LiveUpdates {
             // The compact card's second row: a gold hint that Bagsy is the close button, or the zip prompt.
             v.setTextViewText(R.id.tap_hint, tapHint(wallet))
             v.setViewVisibility(R.id.tap_hint, if (cta != null) View.GONE else View.VISIBLE)
-            v.setTextViewText(R.id.pnl_usd, Fmt.signedUsd(pnl))
+            v.setTextViewText(R.id.pnl_usd, compactUsd(pnl))
             v.setTextColor(R.id.pnl_usd, col)
         } else {
             v.setViewVisibility(R.id.price, if (cta != null) View.GONE else View.VISIBLE)
