@@ -332,14 +332,14 @@ object LiveUpdates {
             v.setViewVisibility(R.id.tap_hint, if (cta != null) View.GONE else View.VISIBLE)
             v.setTextViewText(R.id.pnl_usd, compactUsd(pnl))
             v.setTextColor(R.id.pnl_usd, col)
-            // Its own expand arrow: flips the card to a details side in the same space and back again.
-            // (Android can't expand a notification for an app, and some phones hide the system's arrow.)
+            // Its own expand arrow along the bottom edge: opens two details rows under everything the card
+            // already shows, and closes them again. (Android can't expand a notification for an app, and some
+            // phones hide the system's arrow.)
             val details = CardDetails.isOpen(bag.id) && cta == null
-            v.setViewVisibility(R.id.main_rows, if (details) View.GONE else View.VISIBLE)
             v.setViewVisibility(R.id.detail_rows, if (details) View.VISIBLE else View.GONE)
-            val flip = actionIntent(context, bag, BagActionReceiver.ACTION_DETAILS)
-            v.setOnClickPendingIntent(R.id.more, flip)
-            v.setOnClickPendingIntent(R.id.less, flip)
+            v.setImageViewResource(R.id.more, if (details) R.drawable.ic_card_less else R.drawable.ic_card_more)
+            v.setContentDescription(R.id.more_strip, if (details) "Hide details" else "Show details")
+            v.setOnClickPendingIntent(R.id.more_strip, actionIntent(context, bag, BagActionReceiver.ACTION_DETAILS))
             if (details) {
                 v.setTextViewText(R.id.detail_line, detailLine(bag, price))
                 val (line, lineColor) = statusLine(context, bag, price, extras)
