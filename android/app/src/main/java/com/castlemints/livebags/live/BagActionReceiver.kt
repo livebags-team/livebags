@@ -16,6 +16,11 @@ class BagActionReceiver : BroadcastReceiver() {
         when (intent.action) {
             ACTION_UNPIN -> BagActions.setPinned(context, bagId, false)
             ACTION_ZIP -> zip(context, bagId)
+            ACTION_DETAILS -> {
+                val shown = CardDetails.toggle(bagId)
+                com.castlemints.livebags.diag.Diag.record(context, "card details: ${if (shown) "shown" else "hidden"}")
+                BagTrackerService.sync(context)
+            }
             ACTION_CLOSE -> {
                 val bag = context.app.store.get(bagId) ?: return
                 if (bag.mode == com.castlemints.livebags.data.BagMode.PAPER) {
@@ -52,6 +57,7 @@ class BagActionReceiver : BroadcastReceiver() {
         const val ACTION_CLOSE = "com.castlemints.livebags.CLOSE_BAG"
         const val ACTION_UNPIN = "com.castlemints.livebags.UNPIN_BAG"
         const val ACTION_ZIP = "com.castlemints.livebags.ZIP_BAG"
+        const val ACTION_DETAILS = "com.castlemints.livebags.CARD_DETAILS"
         const val EXTRA_BAG_ID = "bag_id"
     }
 }

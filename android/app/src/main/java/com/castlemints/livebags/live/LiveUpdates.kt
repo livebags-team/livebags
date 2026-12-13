@@ -224,6 +224,10 @@ object LiveUpdates {
         }
     }
 
+    /** Details side of the compact card: "52.6M BONK · in $0.000001901 · now $0.000001899". */
+    internal fun detailLine(bag: Bag, price: Double): String =
+        "${compactAmount(bag.amountTokens)} ${bag.symbol} · in ${Fmt.usd(bag.entryPriceUsd)} · now ${Fmt.usd(price)}"
+
     /** The compact card's hint that Bagsy is the button. */
     internal fun tapHint(wallet: Boolean): String = if (wallet) "Tap the bag to sell →" else "Tap the bag to close →"
 
@@ -325,6 +329,20 @@ object LiveUpdates {
             v.setViewVisibility(R.id.tap_hint, if (cta != null) View.GONE else View.VISIBLE)
             v.setTextViewText(R.id.pnl_usd, compactUsd(pnl))
             v.setTextColor(R.id.pnl_usd, col)
+            // Its own expand arrow: flips the card to a details side in the same space and back again.
+            // (Android can't expand a notification for an app, and some phones hide the system's arrow.)
+            val details = CardDetails.isOpen(bag.id) && cta == null
+            v.setViewVisibility(R.id.main_rows, if (details) View.GONE else View.VISIBLE)
+            v.setViewVisibility(R.id.detail_rows, if (details) View.VISIBLE else View.GONE)
+            val flip = actionIntent(context, bag, BagActionReceiver.ACTION_DETAILS)
+            v.setOnClickPendingIntent(R.id.more, flip)
+            v.setOnClickPendingIntent(R.id.less, flip)
+            if (details) {
+                v.setTextViewText(R.id.detail_line, detailLine(bag, price))
+                val (line, lineColor) = statusLine(context, bag, price, extras)
+                v.setTextViewText(R.id.detail_status, line)
+                v.setTextColor(R.id.detail_status, lineColor)
+            }
         } else {
             v.setViewVisibility(R.id.price, if (cta != null) View.GONE else View.VISIBLE)
             v.setViewVisibility(R.id.spark, if (zipping) View.GONE else View.VISIBLE)

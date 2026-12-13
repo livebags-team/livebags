@@ -75,6 +75,24 @@ adb shell input keyevent KEYCODE_WAKEUP
 sleep 3
 shot 05-lock-screen
 
+# The card's own expand arrow: tap it on the lock screen to flip to the details side, then tap the up arrow.
+arrow_xy() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb exec-out cat /sdcard/ui.xml 2>/dev/null | tr '>' '\n' | grep -E "content-desc=\"$1\"" | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | tail -1 \
+    | sed -E 's/bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\1 \2 \3 \4/' | awk '{print int(($1+$3)/2), int(($2+$4)/2)}'
+}
+: > "$OUT/details-method.txt"
+AXY=$(arrow_xy "Show details")
+if [ -n "$AXY" ]; then adb shell input tap $AXY; echo "show: real tap at $AXY" >> "$OUT/details-method.txt"
+else adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/details?open=1" $PKG >/dev/null; echo "show: debug link (arrow not found)" >> "$OUT/details-method.txt"; fi
+sleep 3
+shot 05b-lock-details
+AXY=$(arrow_xy "Hide details")
+if [ -n "$AXY" ]; then adb shell input tap $AXY; echo "hide: real tap at $AXY" >> "$OUT/details-method.txt"
+else adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/details?open=0" $PKG >/dev/null; echo "hide: debug link (arrow not found)" >> "$OUT/details-method.txt"; fi
+sleep 3
+shot 05c-lock-back
+
 adb shell input keyevent 82 || true
 adb shell wm dismiss-keyguard || true
 sleep 2

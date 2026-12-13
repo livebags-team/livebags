@@ -100,6 +100,15 @@ class MainActivity : ComponentActivity() {
             finish()
             return
         }
+        if (BuildConfig.DEBUG && data.scheme == "livebags" && data.host == "debug" && data.path == "/details") {
+            // Flips the compact card of the first pinned bag to its details side (?open=1) or back (?open=0), for the CI demo.
+            val show = data.getQueryParameter("open") != "0"
+            app.store.pinnedOpen().firstOrNull()?.let { com.castlemints.livebags.live.CardDetails.set(it.id, show) }
+            com.castlemints.livebags.diag.Diag.record(this, "card details set ${if (show) "shown" else "hidden"}")
+            com.castlemints.livebags.live.BagTrackerService.sync(this)
+            finish()
+            return
+        }
         if (BuildConfig.DEBUG && data.scheme == "livebags" && data.host == "debug" && data.path == "/closetaps") {
             // Sets the "close from the Live Update" choice: ?n=1 for one tap, ?n=2 for two (used by the CI demo).
             val one = data.getQueryParameter("n") == "1"

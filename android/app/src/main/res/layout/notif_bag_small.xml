@@ -20,6 +20,12 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
+    <LinearLayout
+        android:id="@+id/main_rows"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -159,7 +165,70 @@
                 android:textColor="#FF1A1033"
                 android:textSize="11sp"
                 android:visibility="gone" />
+
+            <!-- The card's own expand arrow: shows the details side (Android has no way for an app to
+                 expand its notification, and Xiaomi phones hide the system arrow on custom cards). -->
+            <ImageView
+                android:id="@+id/more"
+                android:layout_width="24dp"
+                android:layout_height="20dp"
+                android:layout_marginStart="4dp"
+                android:contentDescription="Show details"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_card_more" />
         </LinearLayout>
+    </LinearLayout>
+
+    <!-- Details side, same size: bag size with entry and now price, then how far to take-profit or stop-loss. -->
+    <LinearLayout
+        android:id="@+id/detail_rows"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/detail_line"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:textColor="#FFE6E9F0"
+            android:textSize="11.5sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingBottom="1dp">
+
+            <TextView
+                android:id="@+id/detail_status"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/less"
+                android:layout_width="24dp"
+                android:layout_height="20dp"
+                android:layout_marginStart="4dp"
+                android:contentDescription="Hide details"
+                android:paddingStart="2dp"
+                android:paddingEnd="2dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_card_less" />
+        </LinearLayout>
+    </LinearLayout>
     </LinearLayout>
 
     <!-- Bagsy runs edge to edge: the negative margins eat the card's 2dp top/bottom padding so he
