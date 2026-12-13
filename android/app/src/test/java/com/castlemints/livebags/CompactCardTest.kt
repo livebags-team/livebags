@@ -29,4 +29,11 @@ class CompactCardTest {
         org.junit.Assert.assertFalse(com.castlemints.livebags.live.CardDetails.toggle(id))
         org.junit.Assert.assertFalse(com.castlemints.livebags.live.CardDetails.isOpen(id))
     }
+
+    @Test
+    fun statusShrinksToSitBesideTheBar() {
+        assertEquals("▼ 7% to stop-loss", LiveUpdates.shortStatus("▼ 7% of the way to stop-loss"))
+        assertEquals("▲ 40% to take-profit", LiveUpdates.shortStatus("▲ 40% of the way to take-profit"))
+        assertEquals("⚠ Near stop-loss · 85%", LiveUpdates.shortStatus("⚠ Close to stop-loss · 85% of the way"))
+    }
 }

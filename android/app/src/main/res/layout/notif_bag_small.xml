@@ -5,11 +5,12 @@
      second   = target bar and a gold "Tap the bag to close" hint (the zip prompt takes the hint's place)
      bottom   = a small centred arrow strip that opens the details rows (and closes them again)
      right    = Bagsy at full height, which is the tap-to-close button.
-     With details open the card keeps all of that and adds two rows above the arrow. -->
+     With details open it keeps the top row and the target bar and fits two more lines into the same height
+     (the system cuts a collapsed card off at 48dp, so it can't grow): the live price, entry and bag size under
+     the top row, and how far to take-profit or stop-loss beside the bar, with the up arrow at its end. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:minHeight="48dp"
+    android:layout_height="48dp"
     android:background="@drawable/notif_card_bg"
     android:orientation="horizontal"
     android:paddingStart="10dp"
@@ -17,22 +18,24 @@
     android:paddingEnd="8dp"
     android:paddingBottom="1dp">
 
+    <!-- Row heights share the space by weight: closed 20dp + 16dp + the 10dp arrow tab, open about 18 + 14 + 14. -->
     <LinearLayout
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:layout_weight="1"
         android:orientation="vertical">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="20dp"
+            android:layout_height="0dp"
+            android:layout_weight="5"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <ImageView
                 android:id="@+id/logo"
-                android:layout_width="18dp"
-                android:layout_height="18dp"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
                 android:contentDescription="@null"
                 android:scaleType="centerCrop" />
 
@@ -93,16 +96,31 @@
                 android:visibility="gone" />
         </LinearLayout>
 
+        <!-- Details: live price, entry price and bag size. -->
+        <TextView
+            android:id="@+id/detail_line"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="4"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="#FFE6E9F0"
+            android:textSize="11sp"
+            android:visibility="gone" />
+
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="16dp"
+            android:layout_height="0dp"
+            android:layout_weight="4"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <ImageView
                 android:id="@+id/bar"
                 android:layout_width="0dp"
-                android:layout_height="11dp"
+                android:layout_height="10dp"
                 android:layout_weight="1"
                 android:contentDescription="@null"
                 android:scaleType="fitXY" />
@@ -160,42 +178,41 @@
                 android:textColor="#FF1A1033"
                 android:textSize="11sp"
                 android:visibility="gone" />
-        </LinearLayout>
 
-        <!-- Details rows, shown under the two rows above when the arrow is tapped:
-             live price, entry price and bag size, then how far to take-profit or stop-loss. -->
-        <LinearLayout
-            android:id="@+id/detail_rows"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingTop="2dp"
-            android:visibility="gone">
-
-            <TextView
-                android:id="@+id/detail_line"
-                android:layout_width="match_parent"
-                android:layout_height="17dp"
-                android:ellipsize="end"
-                android:gravity="center_vertical"
-                android:maxLines="1"
-                android:textColor="#FFE6E9F0"
-                android:textSize="11.5sp" />
-
+            <!-- Details: how far to take-profit or stop-loss, then the up arrow that closes the details. -->
             <TextView
                 android:id="@+id/detail_status"
-                android:layout_width="match_parent"
-                android:layout_height="17dp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
                 android:ellipsize="end"
-                android:gravity="center_vertical"
+                android:includeFontPadding="false"
                 android:maxLines="1"
-                android:textSize="11.5sp"
-                android:textStyle="bold" />
+                android:maxWidth="170dp"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <FrameLayout
+                android:id="@+id/less_tab"
+                android:layout_width="38dp"
+                android:layout_height="match_parent"
+                android:contentDescription="Hide details"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="30dp"
+                    android:layout_height="10dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_card_less" />
+            </FrameLayout>
         </LinearLayout>
 
         <!-- The card's own expand arrow, a small centred tab along the bottom edge, well apart from the
              "Tap the bag to close" hint. Android has no way for an app to expand its notification, and Xiaomi
-             phones hide the system arrow on custom cards, so this one opens the details rows itself. -->
+             phones hide the system arrow on custom cards, so this one opens the details itself. -->
         <FrameLayout
             android:id="@+id/more_strip"
             android:layout_width="match_parent"

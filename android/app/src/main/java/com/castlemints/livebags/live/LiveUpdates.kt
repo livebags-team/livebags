@@ -254,6 +254,10 @@ object LiveUpdates {
     private const val GOLD = 0xFFFDE68A.toInt()
     private const val LILAC = 0xFFC4B5FD.toInt()
 
+    /** The status line squeezed to sit beside the compact card's bar: "▼ 7% to stop-loss". */
+    internal fun shortStatus(line: String): String =
+        line.replace(" of the way to ", " to ").replace("Close to stop-loss · ", "Near stop-loss · ").replace(" of the way", "")
+
     /**
      * The card's one status line, most important first: the zip-to-sell stage, a paper bag zipping shut,
      * the haptic step just felt, then the way to take-profit (or stop-loss).
@@ -332,18 +336,25 @@ object LiveUpdates {
             v.setViewVisibility(R.id.tap_hint, if (cta != null) View.GONE else View.VISIBLE)
             v.setTextViewText(R.id.pnl_usd, compactUsd(pnl))
             v.setTextColor(R.id.pnl_usd, col)
-            // Its own expand arrow along the bottom edge: opens two details rows under everything the card
-            // already shows, and closes them again. (Android can't expand a notification for an app, and some
-            // phones hide the system's arrow.)
+            // Its own expand arrow, a tab along the bottom edge. Open, the card keeps its top row and bar and
+            // fits the details into the same 48dp (the system cuts a taller collapsed card off): live price,
+            // entry and size under the top row, the take-profit/stop-loss line beside the bar, and an up arrow.
+            // (Android can't expand a notification for an app, and some phones hide the system's arrow.)
             val details = CardDetails.isOpen(bag.id) && cta == null
-            v.setViewVisibility(R.id.detail_rows, if (details) View.VISIBLE else View.GONE)
-            v.setImageViewResource(R.id.more, if (details) R.drawable.ic_card_less else R.drawable.ic_card_more)
-            v.setContentDescription(R.id.more_strip, if (details) "Hide details" else "Show details")
-            v.setOnClickPendingIntent(R.id.more_strip, actionIntent(context, bag, BagActionReceiver.ACTION_DETAILS))
+            val shown = if (details) View.VISIBLE else View.GONE
+            val hidden = if (details) View.GONE else View.VISIBLE
+            v.setViewVisibility(R.id.detail_line, shown)
+            v.setViewVisibility(R.id.detail_status, shown)
+            v.setViewVisibility(R.id.less_tab, shown)
+            v.setViewVisibility(R.id.more_strip, hidden)
+            if (details) v.setViewVisibility(R.id.tap_hint, View.GONE)
+            val flip = actionIntent(context, bag, BagActionReceiver.ACTION_DETAILS)
+            v.setOnClickPendingIntent(R.id.more_strip, flip)
+            v.setOnClickPendingIntent(R.id.less_tab, flip)
             if (details) {
                 v.setTextViewText(R.id.detail_line, detailLine(bag, price))
                 val (line, lineColor) = statusLine(context, bag, price, extras)
-                v.setTextViewText(R.id.detail_status, line)
+                v.setTextViewText(R.id.detail_status, shortStatus(line))
                 v.setTextColor(R.id.detail_status, lineColor)
             }
         } else {
