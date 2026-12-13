@@ -169,9 +169,10 @@ object LiveUpdates {
             wallet -> openBagIntent(context, bag, sell = true, zip = true)
             else -> actionIntent(context, bag, BagActionReceiver.ACTION_CLOSE)
         }
-        // The collapsed card (what the lock screen and shade show at rest) uses the full rich layout too,
-        // so the whole film card — big PnL, bag line, chart, target bar, status — shows without expanding.
-        val small = richViews(context, bag, price, extras, R.layout.notif_bag_big)
+        // The collapsed card is what the lock screen and shade show at rest. Android cuts it to 48dp, so it
+        // gets its own compact layout (PnL %, PnL $, clock, target bar, "Tap the bag to close" and Bagsy)
+        // rather than the tall film card, which would be cut off with the bag and the details hidden.
+        val small = richViews(context, bag, price, extras, R.layout.notif_bag_small)
         val big = richViews(context, bag, price, extras, R.layout.notif_bag_big)
         return NotificationCompat.Builder(context, CHANNEL_LIVE)
             .setSmallIcon(R.drawable.ic_stat_bag)
@@ -209,6 +210,9 @@ object LiveUpdates {
         !zf.armed -> null
         else -> if (big) "Tap once more to zip & close →" else "1 more tap to zip →"
     }
+
+    /** The compact card's hint that Bagsy is the button. */
+    internal fun tapHint(wallet: Boolean): String = if (wallet) "Tap the bag to sell →" else "Tap the bag to close →"
 
     /** "Wallet bag · 70.8M BONK · entry $0.000001412" */
     internal fun bagLine(bag: Bag): String =
@@ -303,9 +307,11 @@ object LiveUpdates {
             v.setTextViewText(R.id.zip_cta_still, cta)
         }
         if (!big) {
-            // Make room on the one-line card: the sparkline steps aside for the few seconds of the prompt.
-            v.setViewVisibility(R.id.symbol, if (cta != null) View.GONE else View.VISIBLE)
-            v.setViewVisibility(R.id.spark, if (cta != null) View.GONE else View.VISIBLE)
+            // The compact card's second row: a gold hint that Bagsy is the close button, or the zip prompt.
+            v.setTextViewText(R.id.tap_hint, tapHint(wallet))
+            v.setViewVisibility(R.id.tap_hint, if (cta != null) View.GONE else View.VISIBLE)
+            v.setTextViewText(R.id.pnl_usd, Fmt.signedUsd(pnl))
+            v.setTextColor(R.id.pnl_usd, col)
         } else {
             v.setViewVisibility(R.id.price, if (cta != null) View.GONE else View.VISIBLE)
             v.setViewVisibility(R.id.spark, if (zipping) View.GONE else View.VISIBLE)
@@ -330,13 +336,9 @@ object LiveUpdates {
             v.setTextColor(R.id.progress_text, lineColor)
         } else {
             v.setImageViewBitmap(
-                R.id.spark,
-                NotificationArt.sparkline(extras.history.ifEmpty { listOf(bag.entryPriceUsd, price) }, bag.entryPriceUsd, (64 * density).toInt(), (22 * density).toInt(), extras.pulse),
-            )
-            v.setImageViewBitmap(
                 R.id.bar,
                 NotificationArt.targetBar(
-                    bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct, (250 * density).toInt(), (16 * density).toInt(),
+                    bag.entryPriceUsd, price, bag.takeProfitPct, bag.stopLossPct, (200 * density).toInt(), (12 * density).toInt(),
                     motion(context, extras, pct, null),
                 ),
             )

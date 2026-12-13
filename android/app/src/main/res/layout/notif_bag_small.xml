@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Collapsed custom Live Update (Android 15 and below). Fits the 48dp collapsed height:
-     left column = top row (logo, ticker, PnL, LIVE clock, sparkline) over a shorter target bar;
-     right = a big Bagsy spanning the full height, which is also the tap-to-close button. -->
+<!-- Collapsed custom Live Update (Android 15 and below), which is also what the lock screen shows at rest.
+     It must fit the 48dp the system allows a collapsed card, so it is a compact version of the film card:
+     top row  = logo, ticker, PnL % and PnL $, LIVE clock
+     second   = target bar and a gold "Tap the bag to close" hint (the zip prompt takes the hint's place)
+     right    = Bagsy at full height, which is the tap-to-close button. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="48dp"
@@ -9,7 +11,7 @@
     android:orientation="horizontal"
     android:paddingStart="10dp"
     android:paddingTop="2dp"
-    android:paddingEnd="10dp"
+    android:paddingEnd="8dp"
     android:paddingBottom="2dp">
 
     <LinearLayout
@@ -18,120 +20,156 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <ImageView
-            android:id="@+id/logo"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:contentDescription="@null"
-            android:scaleType="centerCrop" />
-
-        <!-- "Zip the bag" prompt, shown in place of the ticker while Bagsy waits for the second tap.
-             The flipper cross-fades a solid and an outlined gold pill (no notification redraw, so the
-             tap on Bagsy is never swallowed); zip_cta_still is the same pill without motion. -->
-        <ViewFlipper
-            android:id="@+id/zip_cta"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:autoStart="true"
-            android:flipInterval="700"
-            android:inAnimation="@android:anim/fade_in"
-            android:outAnimation="@android:anim/fade_out"
-            android:visibility="gone">
-
-            <TextView
-                android:id="@+id/zip_cta_on"
-                style="@style/ZipCtaSmall"
-                android:background="@drawable/zip_cta_filled"
-                android:textColor="#FF1A1033" />
-
-            <TextView
-                android:id="@+id/zip_cta_off"
-                style="@style/ZipCtaSmall"
-                android:background="@drawable/zip_cta_outline"
-                android:textColor="#FFFFC53D" />
-        </ViewFlipper>
-
-        <TextView
-            android:id="@+id/zip_cta_still"
-            style="@style/ZipCtaSmall"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/zip_cta_filled"
-            android:textColor="#FF1A1033"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/symbol"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="#FFFFFFFF"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/pnl_pct"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="5dp"
-            android:maxLines="1"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-
-        <ImageView
-            android:id="@+id/live_dot"
-            android:layout_width="6dp"
-            android:layout_height="6dp"
-            android:layout_marginStart="8dp"
-            android:contentDescription="@null"
-            android:src="@drawable/live_dot" />
-
-        <Chronometer
-            android:id="@+id/live_clock"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
             android:layout_weight="1"
-            android:maxLines="1"
-            android:textColor="#FF8B98A9"
-            android:textSize="11sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <ImageView
-            android:id="@+id/spark"
-            android:layout_width="64dp"
-            android:layout_height="22dp"
-            android:contentDescription="@null"
-            android:scaleType="fitXY" />
+            <ImageView
+                android:id="@+id/logo"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop" />
 
-    </LinearLayout>
+            <TextView
+                android:id="@+id/symbol"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:maxWidth="72dp"
+                android:textColor="#FFFFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold" />
 
-    <ImageView
-        android:id="@+id/bar"
-        android:layout_width="match_parent"
-        android:layout_height="16dp"
-        android:layout_marginEnd="4dp"
-        android:contentDescription="@null"
-        android:scaleType="fitXY" />
+            <TextView
+                android:id="@+id/pnl_pct"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:maxLines="1"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/pnl_usd"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:maxLines="1"
+                android:textSize="12sp" />
+
+            <ImageView
+                android:id="@+id/live_dot"
+                android:layout_width="6dp"
+                android:layout_height="6dp"
+                android:layout_marginStart="8dp"
+                android:contentDescription="@null"
+                android:src="@drawable/live_dot" />
+
+            <Chronometer
+                android:id="@+id/live_clock"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:maxLines="1"
+                android:textColor="#FF8B98A9"
+                android:textSize="11sp" />
+
+            <!-- Kept for the shared fill code; no room for a sparkline on the compact card. -->
+            <ImageView
+                android:id="@+id/spark"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:contentDescription="@null"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingBottom="1dp">
+
+            <ImageView
+                android:id="@+id/bar"
+                android:layout_width="0dp"
+                android:layout_height="12dp"
+                android:layout_weight="1"
+                android:contentDescription="@null"
+                android:scaleType="fitXY" />
+
+            <TextView
+                android:id="@+id/tap_hint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:maxLines="1"
+                android:textColor="#FFFFC53D"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+
+            <!-- "Zip the bag" prompt, shown in place of the hint while Bagsy waits for the second tap.
+                 The flipper cross-fades a solid and an outlined gold pill (no notification redraw, so the
+                 tap on Bagsy is never swallowed); zip_cta_still is the same pill without motion. -->
+            <ViewFlipper
+                android:id="@+id/zip_cta"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:autoStart="true"
+                android:flipInterval="700"
+                android:inAnimation="@android:anim/fade_in"
+                android:outAnimation="@android:anim/fade_out"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/zip_cta_on"
+                    style="@style/ZipCtaSmall"
+                    android:background="@drawable/zip_cta_filled"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp"
+                    android:textColor="#FF1A1033"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/zip_cta_off"
+                    style="@style/ZipCtaSmall"
+                    android:background="@drawable/zip_cta_outline"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp"
+                    android:textColor="#FFFFC53D"
+                    android:textSize="11sp" />
+            </ViewFlipper>
+
+            <TextView
+                android:id="@+id/zip_cta_still"
+                style="@style/ZipCtaSmall"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/zip_cta_filled"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                android:textColor="#FF1A1033"
+                android:textSize="11sp"
+                android:visibility="gone" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- Bagsy runs edge to edge: the negative margins eat the card's 2dp top/bottom padding so he
-         fills the full 48dp the system allows a collapsed card. -->
+         fills the full 48dp the system allows a collapsed card. Tapping him closes the bag. -->
     <ImageView
         android:id="@+id/bagsy"
-        android:layout_width="48dp"
+        android:layout_width="46dp"
         android:layout_height="match_parent"
-        android:layout_marginStart="2dp"
+        android:layout_marginStart="4dp"
         android:layout_marginTop="-2dp"
         android:layout_marginBottom="-2dp"
-        android:scaleType="fitCenter"
-        android:contentDescription="Close bag" />
+        android:contentDescription="Close bag"
+        android:scaleType="fitCenter" />
 </LinearLayout>
