@@ -211,7 +211,7 @@ object LiveUpdates {
         else -> if (big) "Tap once more to zip & close →" else "1 more tap to zip →"
     }
 
-    /** Dollar PnL short enough for the compact card: +$0.18, −$12.40, +$1.2K, +<$0.01. */
+    /** Dollar PnL short enough for the compact card: +$0.18, −$12.40, +$1.2K, +$0.00. */
     internal fun compactUsd(v: Double): String {
         val a = kotlin.math.abs(v)
         val sign = if (v >= 0) "+" else "−"
@@ -220,8 +220,7 @@ object LiveUpdates {
             a >= 1_000_000 -> "$" + f("%.1f", a / 1_000_000).removeSuffix(".0") + "M"
             a >= 1_000 -> "$" + f("%.1f", a / 1_000).removeSuffix(".0") + "K"
             a >= 0.01 -> "$" + f("%.2f", a)
-            a == 0.0 -> "$0"
-            else -> "<$0.01"
+            else -> "$0.00"
         }
     }
 
