@@ -4,28 +4,67 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/", "destination": "/betatesters", "permanent": false },
-    { "source": "/Betatesters", "destination": "/betatesters", "permanent": true },
-    { "source": "/BetaTesters", "destination": "/betatesters", "permanent": true },
-    { "source": "/beta", "destination": "/betatesters", "permanent": true },
-    { "source": "/beta-testers", "destination": "/betatesters", "permanent": true }
+    {
+      "source": "/",
+      "destination": "/betatesters",
+      "permanent": false
+    },
+    {
+      "source": "/beta",
+      "destination": "/betatesters",
+      "permanent": true
+    },
+    {
+      "source": "/beta-testers",
+      "destination": "/betatesters",
+      "permanent": true
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "X-Frame-Options", "value": "DENY" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
       ]
     },
     {
       "source": "/betatesters/admin(.*)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     },
     {
       "source": "/api/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "no-store" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/betatesters",
+      "destination": "/betatesters.html"
+    },
+    {
+      "source": "/betatesters/admin",
+      "destination": "/betatesters/admin.html"
     }
   ]
 }
