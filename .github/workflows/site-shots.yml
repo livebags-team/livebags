@@ -5,6 +5,8 @@ jobs:
   shots:
     name: Dark-theme screens for livebags.fun
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -50,3 +52,15 @@ jobs:
         with:
           name: site-shots
           path: shots/
+      - name: Publish shots to the site-shots branch
+        if: always()
+        run: |
+          set -e
+          rm -rf /tmp/pub && mkdir -p /tmp/pub && cp -r shots/. /tmp/pub/ || true
+          cd /tmp/pub
+          echo "run ${{ github.run_id }} commit ${{ github.sha }}" > RUN.txt
+          git init -q -b site-shots
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Site shots for ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" site-shots
