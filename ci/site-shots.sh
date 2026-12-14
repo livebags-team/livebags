@@ -8,7 +8,20 @@ APK=${APK:-apk/app-debug.apk}
 PKG=com.castlemints.livebags
 BONK=DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263
 mkdir -p "$OUT"
-shot() { adb exec-out screencap -p > "$OUT/$1.png"; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb exec-out cat /sdcard/ui.xml > "$OUT/$1.xml" 2>/dev/null; echo "saved $1"; }
+# The emulator's System UI sometimes reports "isn't responding" on a slow CI host: press "Wait".
+calm() {
+  for _ in 1 2 3; do
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || return 0
+    local xml; xml=$(adb exec-out cat /sdcard/ui.xml 2>/dev/null)
+    case "$xml" in *"t responding"*) ;; *) return 0 ;; esac
+    local b; b=$(printf '%s' "$xml" | grep -o 'text="Wait"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | head -1)
+    [ -z "$b" ] && return 0
+    set -- $(echo "$b" | tr -c '0-9' ' ')
+    adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 )); echo "dismissed a System UI dialog"; sleep 2
+  done
+}
+price() { curl -s "http://127.0.0.1:8787/v1/prices?addresses=$BONK" | python3 -c 'import sys,re; m=re.search(r"\"priceUsd\":\s*([0-9.eE+-]+)", sys.stdin.read()); print(m.group(1) if m else "")'; }
+shot() { calm; adb exec-out screencap -p > "$OUT/$1.png"; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb exec-out cat /sdcard/ui.xml > "$OUT/$1.xml" 2>/dev/null; echo "saved $1"; }
 
 adb wait-for-device
 adb shell settings put global window_animation_scale 0
@@ -39,6 +52,7 @@ adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb shell am start -W -n $PKG/.MainActivity
 sleep 6
 adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/open?mint=$BONK\&size=100\&tp=5\&sl=5" $PKG
+P0=$(price); echo "entry around $P0"
 sleep 25
 shot 01-bag-detail
 adb shell input keyevent KEYCODE_BACK
@@ -58,6 +72,9 @@ adb shell input keyevent KEYCODE_SLEEP
 sleep 3
 adb shell input keyevent KEYCODE_WAKEUP
 sleep 4
+calm
+adb shell input keyevent KEYCODE_WAKEUP
+sleep 2
 shot 04-lock-screen
 adb shell input keyevent 82 || true
 adb shell wm dismiss-keyguard || true
@@ -73,6 +90,13 @@ adb shell settings put system user_rotation 0
 adb shell input keyevent KEYCODE_BACK
 sleep 3
 
+# Wait (up to 10 minutes) for BONK to tick above the entry price, so the close shows a real profit.
+for i in $(seq 1 60); do
+  now=$(price)
+  if [ -n "$P0" ] && [ -n "$now" ] && python3 -c "import sys; sys.exit(0 if float('$now') > float('$P0') else 1)"; then echo "price up: $P0 -> $now"; break; fi
+  sleep 10
+done
+calm
 # Close the bag with two zips (the same broadcast a tap on the card sends), then show "Profit bagged".
 adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null
 sleep 1
@@ -82,7 +106,5 @@ adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/zip" $P
 adb shell cmd statusbar expand-notifications
 sleep 8
 shot 06-bag-secured
-sleep 6
-shot 07-bag-secured-later
 adb shell cmd statusbar collapse
 echo done
