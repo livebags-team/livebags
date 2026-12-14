@@ -1,0 +1,16 @@
+{
+  "name": "livebags-site",
+  "version": "0.1.0",
+  "private": true,
+  "description": "livebags.fun: the LiveBags beta tester sign-up page and its small API (Vercel functions + private Vercel Blob).",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}

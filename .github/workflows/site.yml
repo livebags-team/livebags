@@ -1,0 +1,53 @@
+name: Site (livebags.fun)
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/site.yml']
+  pull_request:
+    paths: ['site/**', '.github/workflows/site.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Site tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm test
+
+  deploy:
+    # Same reason as the proxy: Vercel's free plan can't auto-deploy a private organization repo,
+    # so CI deploys livebags.fun with the Vercel CLI after the tests pass.
+    name: Deploy livebags.fun to Vercel
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: team_MioMWSH8pqXTzGLvkReCrwDP
+      VERCEL_PROJECT_ID: prj_NPoTVlXWERDJ7DPGnb9jxYZxVCLu
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deploy (production)
+        if: env.VERCEL_TOKEN != ''
+        # The project's Root Directory is "site", so deploy from the repo root.
+        run: |
+          TOKEN=$(printf '%s' "$VERCEL_TOKEN" | tr -d '\r\n[:space:]')
+          npx --yes vercel@latest deploy --prod --yes --token "$TOKEN" > deploy-url.txt && echo "Deployed"

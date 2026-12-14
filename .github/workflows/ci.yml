@@ -3,7 +3,10 @@ name: CI
 on:
   push:
     branches: [main]
+    # livebags.fun has its own workflow (site.yml); a site-only change doesn't rebuild the app.
+    paths-ignore: ['site/**', '.github/workflows/site.yml']
   pull_request:
+    paths-ignore: ['site/**', '.github/workflows/site.yml']
   workflow_dispatch:
 
 concurrency:
