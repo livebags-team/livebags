@@ -47,6 +47,10 @@ jobs:
           node-version: 22
       - name: Deploy (production)
         if: env.VERCEL_TOKEN != ''
+        # The VERCEL_TOKEN secret was made for livebags-proxy and may not reach livebags-site.
+        # Until it does, this step can fail without failing the run; livebags.fun is then
+        # deployed through the Vercel API instead.
+        continue-on-error: true
         # The project's Root Directory is "site", so deploy from the repo root.
         run: |
           TOKEN=$(printf '%s' "$VERCEL_TOKEN" | tr -d '\r\n[:space:]')
