@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LiveBags · Your Solana trades, live on your lock screen</title>
+<meta name="description" content="LiveBags puts your open Solana trades on your lock screen with live PnL. When it pumps, tap Bagsy and secure the bag without opening the app. Built for the Solana Seeker.">
+<meta name="theme-color" content="#0B0F14">
+<link rel="canonical" href="https://livebags.fun/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LiveBags">
+<meta property="og:url" content="https://livebags.fun/">
+<meta property="og:title" content="LiveBags · Your Solana trades, live on your lock screen">
+<meta property="og:description" content="Watch your PnL live on the lock screen. Tap Bagsy to secure the bag without opening the app. Built for the Solana Seeker.">
+<meta property="og:image" content="https://livebags.fun/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LiveBags · Your Solana trades, live on your lock screen">
+<meta name="twitter:description" content="Watch your PnL live on the lock screen. Tap Bagsy to secure the bag without opening the app.">
+<meta name="twitter:image" content="https://livebags.fun/img/og.jpg">
+<link rel="icon" href="/bagsy.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/bagsy.png">
+<link rel="preload" as="image" href="/img/lock-screen.webp" type="image/webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="/store-links.js"></script>
+<style>
+  :root {
+    --bg: #0B0F14; --bg2: #0E131A; --panel: #121821; --panel2: #161E29; --line: #1F2833; --line2: #2A3644;
+    --text: #E6EDF3; --muted: #8B98A8; --dim: #64727F;
+    --purple: #9945FF; --purple-soft: #B98AFF; --gold: #FFC53D; --gold-deep: #F5A623; --on-gold: #1A1206;
+    --green: #22C55E; --red: #F87171;
+    --radius: 22px;
+    --max: 1160px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body { font-family: Poppins, system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.5; overflow-x: hidden; }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- header ---------- */
+  header.top { position: sticky; top: 0; z-index: 30; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); background: rgba(11, 15, 20, .72); border-bottom: 1px solid transparent; transition: border-color .2s; }
+  header.top.scrolled { border-bottom-color: var(--line); }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 12px; }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .logo svg { width: 34px; height: 34px; }
+  .wordmark { font-weight: 700; font-size: 22px; letter-spacing: -.4px; }
+  .wordmark .live { color: var(--purple-soft); }
+  .wordmark .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); margin-left: 3px; vertical-align: 12px; box-shadow: 0 0 10px var(--green); animation: pulse 1.8s infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  nav.links { display: none; gap: 26px; font-size: 14px; color: var(--muted); }
+  nav.links a { text-decoration: none; transition: color .15s; }
+  nav.links a:hover { color: var(--text); }
+  .bar-cta { display: flex; align-items: center; gap: 10px; }
+  .btn-ghost { font: inherit; font-size: 14px; font-weight: 600; color: var(--text); text-decoration: none; padding: 9px 14px; border-radius: 12px; border: 1px solid var(--line2); background: rgba(255, 255, 255, .03); transition: border-color .15s, background .15s; white-space: nowrap; }
+  .btn-ghost:hover { border-color: var(--purple-soft); background: rgba(153, 69, 255, .08); }
+  .btn-get { font: inherit; font-size: 14px; font-weight: 700; color: var(--on-gold); text-decoration: none; padding: 9px 16px; border-radius: 12px; background: linear-gradient(180deg, #FFD466, var(--gold)); box-shadow: 0 6px 20px rgba(255, 197, 61, .25); white-space: nowrap; }
+
+  /* ---------- store badges ---------- */
+  .stores { display: flex; flex-wrap: wrap; gap: 12px; }
+  .store {
+    position: relative; display: inline-flex; align-items: center; gap: 10px;
+    height: 62px; min-width: 196px; padding: 0 20px 0 16px;
+    background: #000; color: #fff; border: 1.5px solid #A6A6A6; border-radius: 13px;
+    text-decoration: none; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+    transition: transform .15s, box-shadow .2s, border-color .2s;
+  }
+  .store:hover { transform: translateY(-2px); border-color: #fff; box-shadow: 0 12px 30px rgba(0, 0, 0, .5); }
+  .store:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .store svg.glyph { width: 30px; height: 30px; flex: none; }
+  .store .txt { display: flex; flex-direction: column; line-height: 1; }
+  .store .small { font-size: 11px; font-weight: 500; letter-spacing: .2px; }
+  .store .big { font-size: 23px; font-weight: 600; letter-spacing: -.4px; margin-top: 3px; font-family: -apple-system, "SF Pro Display", "Segoe UI", Poppins, sans-serif; }
+  .store[data-store="googlePlay"] .small, .store[data-store="dappStore"] .small { text-transform: uppercase; font-size: 10.5px; letter-spacing: .6px; }
+  .store .soon {
+    position: absolute; top: -10px; right: -8px; font-size: 10.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase;
+    color: var(--on-gold); background: linear-gradient(180deg, #FFD466, var(--gold)); padding: 3px 8px; border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(255, 197, 61, .4); white-space: nowrap;
+  }
+  .store.live .soon { display: none; }
+  .stores.lg { align-items: center; }
+  .stores.lg .store.primary { height: 80px; min-width: 300px; padding: 0 26px 0 20px; border-radius: 17px; gap: 14px; border-color: rgba(255, 197, 61, .7);
+    box-shadow: 0 0 0 4px rgba(255, 197, 61, .12), 0 18px 50px rgba(153, 69, 255, .35); }
+  .stores.lg .store.primary:hover { border-color: var(--gold); box-shadow: 0 0 0 5px rgba(255, 197, 61, .2), 0 22px 60px rgba(153, 69, 255, .45); }
+  .stores.lg .store.primary svg.glyph { width: 40px; height: 40px; }
+  .stores.lg .store.primary .big { font-size: 27px; }
+  .stores.lg .store.primary .small { font-size: 12.5px; }
+  .stores.lg .store:not(.primary) { height: 58px; min-width: 190px; border-radius: 13px; }
+  .stores.lg .store:not(.primary) svg.glyph { width: 28px; height: 28px; }
+  .stores.lg .store:not(.primary) .big { font-size: 21px; }
+  .stores.lg .store:not(.primary) .small { font-size: 10.5px; }
+  .stores.sm .store { height: 46px; min-width: 0; padding: 0 12px 0 10px; border-radius: 10px; gap: 7px; }
+  .stores.sm .store svg.glyph { width: 22px; height: 22px; }
+  .stores.sm .store .big { font-size: 16px; margin-top: 1px; }
+  .stores.sm .store .small { font-size: 8.5px; }
+  .stores.sm .store .soon { font-size: 8.5px; top: -8px; right: -6px; padding: 2px 6px; }
+
+  .download-box {
+    position: relative; display: inline-block; padding: 22px 22px 18px; border-radius: 24px;
+    background: linear-gradient(180deg, rgba(255, 197, 61, .10), rgba(255, 197, 61, .02));
+    border: 1px solid rgba(255, 197, 61, .35);
+    box-shadow: 0 0 0 6px rgba(255, 197, 61, .04), 0 30px 80px rgba(255, 197, 61, .10);
+  }
+  .download-box .label { font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--gold); margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+  .download-box .label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 12px var(--gold); animation: pulse 1.6s infinite; }
+  .download-box .note { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+  .download-box .note a { color: var(--gold); font-weight: 600; text-decoration: none; }
+  .download-box .note a:hover { text-decoration: underline; }
+
+  .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 60;
+    background: var(--panel2); border: 1px solid var(--line2); color: var(--text); padding: 12px 16px; border-radius: 14px; font-size: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, .5); transition: opacity .2s, transform .2s; width: max-content; max-width: calc(100vw - 32px); text-align: center; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .toast a { color: var(--gold); font-weight: 700; text-decoration: none; }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; padding: 36px 0 56px; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; inset: -20% -30% auto; height: 900px; z-index: -1;
+    background:
+      radial-gradient(42rem 26rem at 70% 30%, rgba(153, 69, 255, .30), transparent 65%),
+      radial-gradient(30rem 20rem at 15% 10%, rgba(255, 197, 61, .10), transparent 70%); }
+  .hero-grid { display: grid; gap: 44px; align-items: center; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--purple-soft); border: 1px solid rgba(185, 138, 255, .35); background: rgba(153, 69, 255, .10); padding: 6px 12px; border-radius: 999px; letter-spacing: .4px; text-transform: uppercase; }
+  h1 { font-size: clamp(38px, 9.2vw, 68px); line-height: 1.04; letter-spacing: -1.8px; margin: 18px 0 16px; font-weight: 800; }
+  h1 .gold { background: linear-gradient(90deg, #FFE08A, var(--gold) 45%, var(--gold-deep)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lede { font-size: clamp(16px, 4.2vw, 19px); color: #B4C0CC; margin: 0 0 28px; max-width: 540px; }
+  .lede b { color: var(--text); font-weight: 600; }
+
+  .phone-stage { position: relative; display: grid; place-items: center; min-height: 520px; }
+  .phone-stage::before { content: ""; position: absolute; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle, rgba(153, 69, 255, .55), transparent 65%); filter: blur(30px); }
+  .phone {
+    position: relative; width: min(270px, 70vw); aspect-ratio: 9 / 19.6; border-radius: 42px; padding: 10px;
+    background: linear-gradient(160deg, #2A313C, #0D1117 40%, #1C222B);
+    box-shadow: 0 0 0 1.5px #3A4452, 0 40px 90px rgba(0, 0, 0, .6), inset 0 0 0 2px #000;
+    transform: rotate(-4deg);
+  }
+  .phone .screen { width: 100%; height: 100%; border-radius: 33px; overflow: hidden; background: #000; position: relative; }
+  .phone .screen img { width: 100%; height: 100%; object-fit: cover; }
+  .phone .cam { position: absolute; top: 18px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #05070A; box-shadow: inset 0 0 0 2px #1A2029; z-index: 2; }
+  .float-card { position: absolute; width: min(300px, 74vw); right: -6px; bottom: 26px; border-radius: 20px; box-shadow: 0 30px 70px rgba(0, 0, 0, .6); transform: rotate(3deg); animation: float 6s ease-in-out infinite; }
+  .float-bagsy { position: absolute; width: 92px; left: 2%; top: 4%; filter: drop-shadow(0 16px 30px rgba(153, 69, 255, .55)); animation: bob 3.4s ease-in-out infinite; }
+  @keyframes float { 50% { transform: rotate(3deg) translateY(-10px); } }
+  @keyframes bob { 50% { transform: translateY(-8px) rotate(-4deg); } }
+
+  /* ---------- trust strip ---------- */
+  .strip { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg2); }
+  .strip ul { list-style: none; margin: 0; padding: 18px 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 30px; font-size: 13.5px; color: var(--muted); }
+  .strip li { display: flex; align-items: center; gap: 8px; }
+  .strip li b { color: var(--text); font-weight: 600; }
+  .strip li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+
+  /* ---------- sections ---------- */
+  section.block { padding: 84px 0; }
+  .kicker { font-size: 12px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--gold); margin: 0 0 12px; }
+  h2 { font-size: clamp(30px, 6.4vw, 46px); line-height: 1.1; letter-spacing: -1.1px; margin: 0 0 14px; font-weight: 800; }
+  .sub { color: var(--muted); font-size: 17px; margin: 0; max-width: 620px; }
+  .center { text-align: center; }
+  .center .sub { margin: 0 auto; }
+
+  .steps { display: grid; gap: 16px; margin-top: 44px; counter-reset: step; }
+  .step { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px 24px 24px; }
+  .step .n { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; color: var(--on-gold); background: linear-gradient(180deg, #FFD466, var(--gold)); margin-bottom: 16px; }
+  .step h3 { margin: 0 0 6px; font-size: 20px; letter-spacing: -.3px; }
+  .step p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .spot { display: grid; gap: 36px; align-items: center; padding: 40px 0; }
+  .spot + .spot { border-top: 1px solid var(--line); }
+  .spot .copy h3 { font-size: clamp(26px, 5.6vw, 38px); line-height: 1.12; letter-spacing: -.9px; margin: 0 0 14px; font-weight: 800; }
+  .spot .copy p { color: #AEBAC6; font-size: 16.5px; margin: 0 0 18px; max-width: 520px; }
+  .ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .ticks li { display: flex; gap: 10px; font-size: 15px; color: var(--text); }
+  .ticks li::before { content: ""; flex: none; width: 20px; height: 20px; margin-top: 2px; border-radius: 6px; background: rgba(34, 197, 94, .14) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 6.5' fill='none' stroke='%2322C55E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat; }
+  .shot { position: relative; border-radius: var(--radius); padding: clamp(18px, 4vw, 34px); background: radial-gradient(120% 90% at 50% 0%, rgba(153, 69, 255, .22), transparent 60%), var(--panel); border: 1px solid var(--line); overflow: hidden; }
+  .shot img { margin: 0 auto; border-radius: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
+  .shot .cap { margin: 14px 0 0; text-align: center; font-size: 12.5px; color: var(--dim); }
+  .shot.wide img { border-radius: 14px; }
+
+  .grid { display: grid; gap: 14px; margin-top: 44px; }
+  .feat { background: linear-gradient(180deg, var(--panel), var(--bg2)); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; transition: border-color .2s, transform .2s; }
+  .feat:hover { border-color: var(--line2); transform: translateY(-3px); }
+  .feat .ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: rgba(153, 69, 255, .14); border: 1px solid rgba(185, 138, 255, .25); margin-bottom: 18px; }
+  .feat .ic svg { width: 24px; height: 24px; }
+  .feat .tag { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--purple-soft); margin: 0 0 6px; }
+  .feat h3 { margin: 0 0 8px; font-size: 19px; line-height: 1.25; letter-spacing: -.3px; }
+  .feat p { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+  .faq { max-width: 760px; margin: 40px auto 0; display: grid; gap: 10px; }
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 0 20px; }
+  details[open] { border-color: var(--line2); }
+  summary { list-style: none; cursor: pointer; padding: 18px 0; font-weight: 600; font-size: 16px; display: flex; justify-content: space-between; gap: 16px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--gold); font-size: 22px; line-height: 1; transition: transform .2s; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { margin: 0 0 18px; color: var(--muted); font-size: 15px; }
+
+  .final { position: relative; text-align: center; padding: 90px 0 96px; overflow: hidden; }
+  .final::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(40rem 22rem at 50% 30%, rgba(153, 69, 255, .30), transparent 70%), radial-gradient(30rem 16rem at 50% 100%, rgba(255, 197, 61, .12), transparent 70%); }
+  .final .bagsy-xl { width: 128px; margin: 0 auto 18px; filter: drop-shadow(0 20px 40px rgba(153, 69, 255, .55)); animation: bob 3.4s ease-in-out infinite; }
+  .final .stores { justify-content: center; }
+  .final .download-box { margin-top: 30px; }
+
+  footer { border-top: 1px solid var(--line); padding: 44px 0 calc(110px + env(safe-area-inset-bottom)); color: var(--muted); font-size: 14px; }
+  .foot { display: grid; gap: 28px; }
+  .foot .tagline { margin: 10px 0 0; }
+  .foot nav { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+  .foot nav a { text-decoration: none; color: var(--text); }
+  .foot nav a:hover { color: var(--gold); }
+  .legal { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--dim); display: grid; gap: 6px; }
+
+  /* sticky mobile download bar */
+  .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(11, 15, 20, .9); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center; gap: 10px; transform: translateY(110%); transition: transform .3s ease; }
+  .dock.show { transform: none; }
+  .dock .stores { flex-wrap: nowrap; gap: 10px; }
+
+  /* reveal on scroll */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (min-width: 640px) {
+    .steps { grid-template-columns: repeat(3, 1fr); }
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 900px) {
+    nav.links { display: flex; }
+    .hero { padding: 64px 0 90px; }
+    .hero-grid { grid-template-columns: 1.08fr .92fr; gap: 30px; }
+    .phone-stage { min-height: 640px; }
+    .phone { width: 300px; }
+    .float-card { width: 330px; right: -30px; bottom: 60px; }
+    .float-bagsy { width: 112px; left: 4%; top: 6%; }
+    .spot { grid-template-columns: 1fr 1fr; gap: 64px; padding: 56px 0; }
+    .spot.flip .copy { order: 2; }
+    .grid { grid-template-columns: repeat(4, 1fr); }
+    .foot { grid-template-columns: 1.4fr 1fr; align-items: start; }
+    .foot .right { justify-self: end; text-align: right; }
+    .foot .right .stores { justify-content: flex-end; }
+    .dock { display: none; }
+    footer { padding-bottom: 44px; }
+  }
+  @media (max-width: 420px) {
+    .stores:not(.sm) { display: grid; grid-template-columns: 1fr; }
+    .stores:not(.sm) .store { width: 100%; justify-content: center; }
+    .download-box { display: block; padding: 20px 16px 16px; }
+    .bar-cta .btn-ghost { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Reusable glyphs -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="bagsy" viewBox="24 22 60 62">
+      <path d="M44 40V35a10 10 0 0 1 20 0v5" fill="none" stroke="#B98AFF" stroke-width="5" stroke-linecap="round"/>
+      <path d="M34 40h40a4 4 0 0 1 4 4l2 30a6 6 0 0 1-6 6.5H34a6 6 0 0 1-6-6.5l2-30a4 4 0 0 1 4-4z" fill="#9945FF"/>
+      <circle cx="45" cy="54" r="4.2" fill="#fff"/><circle cx="63" cy="54" r="4.2" fill="#fff"/>
+      <circle cx="46.2" cy="54.8" r="1.9" fill="#0B0F14"/><circle cx="64.2" cy="54.8" r="1.9" fill="#0B0F14"/>
+      <path d="M41 70l6.5-4 6 3 11.5-7.5" fill="none" stroke="#22C55E" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <linearGradient id="solg" x1="2" y1="22" x2="22" y2="2" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9945FF"/><stop offset=".55" stop-color="#5F8DE8"/><stop offset="1" stop-color="#14F195"/></linearGradient>
+    <symbol id="solana" viewBox="0 0 24 24"><path fill="url(#solg)" d="m23.8764 18.0313-3.962 4.1393a.9201.9201 0 0 1-.306.2106.9407.9407 0 0 1-.367.0742H.4599a.4689.4689 0 0 1-.2522-.0733.4513.4513 0 0 1-.1696-.1962.4375.4375 0 0 1-.0314-.2545.4438.4438 0 0 1 .117-.2298l3.9649-4.1393a.92.92 0 0 1 .3052-.2102.9407.9407 0 0 1 .3658-.0746H23.54a.4692.4692 0 0 1 .2523.0734.4531.4531 0 0 1 .1697.196.438.438 0 0 1 .0313.2547.4442.4442 0 0 1-.1169.2297zm-3.962-8.3355a.9202.9202 0 0 0-.306-.2106.941.941 0 0 0-.367-.0742H.4599a.4687.4687 0 0 0-.2522.0734.4513.4513 0 0 0-.1696.1961.4376.4376 0 0 0-.0314.2546.444.444 0 0 0 .117.2297l3.9649 4.1394a.9204.9204 0 0 0 .3052.2102c.1154.049.24.0744.3658.0746H23.54a.469.469 0 0 0 .2523-.0734.453.453 0 0 0 .1697-.1961.4382.4382 0 0 0 .0313-.2546.4444.4444 0 0 0-.1169-.2297zM.46 6.7225h18.7815a.9411.9411 0 0 0 .367-.0742.9202.9202 0 0 0 .306-.2106l3.962-4.1394a.4442.4442 0 0 0 .117-.2297.4378.4378 0 0 0-.0314-.2546.453.453 0 0 0-.1697-.196.469.469 0 0 0-.2523-.0734H4.7596a.941.941 0 0 0-.3658.0745.9203.9203 0 0 0-.3052.2102L.1246 5.9687a.4438.4438 0 0 0-.1169.2295.4375.4375 0 0 0 .0312.2544.4512.4512 0 0 0 .1692.196.4689.4689 0 0 0 .2518.0739z"/></symbol>
+    <symbol id="apple" viewBox="0 0 24 24"><path fill="#fff" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></symbol>
+    <symbol id="play" viewBox="0 0 30 32">
+      <path d="M1.2 1.1 16.3 16 1.2 30.9C.7 30.4.4 29.7.4 28.8V3.2c0-.9.3-1.6.8-2.1z" fill="#00A0FF"/>
+      <path d="M21.3 21 16.3 16l5-5 6 3.4c1.7 1 1.7 2.6 0 3.6l-6 3.4z" fill="#FFBC00"/>
+      <path d="M21.3 21 16.3 16 1.2 30.9c.6.6 1.5.7 2.6.1L21.3 21z" fill="#FF3A44"/>
+      <path d="M21.3 11 3.8 1C2.7.4 1.8.5 1.2 1.1L16.3 16l5-5z" fill="#00F076"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="top" id="top">
+  <div class="wrap bar">
+    <a class="logo" href="/" aria-label="LiveBags home">
+      <svg aria-hidden="true"><use href="#bagsy"/></svg>
+      <span class="wordmark"><span class="live">live</span>bags<span class="dot"></span></span>
+    </a>
+    <nav class="links" aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="bar-cta">
+      <a class="btn-ghost" href="/betatesters">Join the beta</a>
+      <a class="btn-get" href="#download">Get the app</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Built for the Solana Seeker</span>
+        <h1>Your trades, live on your <span class="gold">lock screen.</span></h1>
+        <p class="lede">Pin a Solana trade and watch its PnL move <b>without opening an app</b>. When it pumps, tap Bagsy and <b>secure the bag right from the lock screen</b>.</p>
+
+        <div class="download-box" id="download">
+          <p class="label">Download LiveBags</p>
+          <div class="stores lg" data-stores></div>
+          <p class="note">Coming soon to the Solana dApp Store on your Seeker, and to Google Play. <a href="/betatesters">Join the beta and try it first →</a></p>
+        </div>
+      </div>
+
+      <div class="phone-stage" aria-hidden="true">
+        <div class="phone">
+          <span class="cam"></span>
+          <div class="screen"><img src="/img/lock-screen.webp" width="486" height="1080" alt=""></div>
+        </div>
+        <img class="float-card" src="/img/live-card.webp" width="620" height="571" alt="">
+        <svg class="float-bagsy"><use href="#bagsy"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TRUST STRIP ================= -->
+  <div class="strip">
+    <ul class="wrap">
+      <li><span>Prices by <b>CoinGecko API</b></span></li>
+      <li><span>Swaps routed by <b>Jupiter</b></span></li>
+      <li><span>Signed in <b>Seed Vault</b></span></li>
+      <li><span>Native <b>Android</b> app</span></li>
+    </ul>
+  </div>
+
+  <!-- ================= HOW IT WORKS ================= -->
+  <section class="block" id="how">
+    <div class="wrap">
+      <div class="center reveal">
+        <p class="kicker">How it works</p>
+        <h2>Pin it. Watch it. Zip it.</h2>
+        <p class="sub">Three steps from opening a position to taking profit, and the last two happen on your lock screen.</p>
+      </div>
+      <div class="steps">
+        <div class="step reveal">
+          <div class="n">1</div>
+          <h3>Pin a bag</h3>
+          <p>Pick a Solana token and pin your position. Use real tokens from your wallet, or a $100 paper bag to practise.</p>
+        </div>
+        <div class="step reveal">
+          <div class="n">2</div>
+          <h3>Watch it live</h3>
+          <p>It becomes a Live Update with live PnL, a sparkline and a bar from your stop-loss through entry to take-profit.</p>
+        </div>
+        <div class="step reveal">
+          <div class="n">3</div>
+          <h3>Zip it shut</h3>
+          <p>Tap Bagsy on the card, approve in your wallet, and the profit is bagged. Your phone can stay locked.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SPOTLIGHTS ================= -->
+  <section class="block" style="padding-top:20px">
+    <div class="wrap">
+      <div class="spot reveal">
+        <div class="copy">
+          <p class="kicker">Live Updates</p>
+          <h3>Your PnL, where you already look.</h3>
+          <p>Most apps make you unlock, open and dig to check a trade. LiveBags keeps it on your lock screen, at the top of your notification shade and on the always-on display.</p>
+          <ul class="ticks">
+            <li>Token, live PnL and a sparkline at a glance</li>
+            <li>A bar from stop-loss to take-profit, with the live price moving along it</li>
+            <li>Prices refresh every 15 seconds from the CoinGecko API</li>
+          </ul>
+        </div>
+        <div class="shot"><img src="/img/live-card.webp" width="620" height="571" alt="A LiveBags Live Update card for a BONK bag showing live PnL, a price sparkline and a stop-loss to take-profit bar" loading="lazy"><p class="cap">Real screenshot · Android emulator</p></div>
+      </div>
+
+      <div class="spot flip reveal">
+        <div class="copy">
+          <p class="kicker">Zip to sell</p>
+          <h3>Take profit without opening the app.</h3>
+          <p>The card is a control, not just a display. Tap Bagsy when the pump hits, approve the sale in your wallet, and the profit is bagged in seconds.</p>
+          <ul class="ticks">
+            <li>Works right on the lock screen; only your wallet's approval appears</li>
+            <li>Two taps by default, so a pocket tap can never close a trade</li>
+            <li>Prefer speed? Switch to one tap in settings</li>
+          </ul>
+        </div>
+        <div class="shot"><img src="/img/profit-bagged.webp" width="620" height="214" alt="A LiveBags notification reading Profit bagged after a BONK bag was closed" loading="lazy"><p class="cap">Real screenshot · Android emulator</p></div>
+      </div>
+
+      <div class="spot reveal">
+        <div class="copy">
+          <p class="kicker">Desk mode</p>
+          <h3>A market display on your charger.</h3>
+          <p>Dock your phone and your bags become a calm, glanceable dashboard while it charges. Keep working and still see every move.</p>
+          <ul class="ticks">
+            <li>Total PnL across your open bags</li>
+            <li>Each bag's distance to stop-loss and take-profit</li>
+          </ul>
+        </div>
+        <div class="shot wide"><img src="/img/desk-mode.webp" width="960" height="432" alt="LiveBags desk mode showing the clock, total PnL and a BONK bag bar" loading="lazy"><p class="cap">Real screenshot · Android emulator</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FEATURE GRID ================= -->
+  <section class="block" id="features" style="background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="wrap">
+      <div class="center reveal">
+        <p class="kicker">Everything in the bag</p>
+        <h2>Made for traders who can't stare at charts all day.</h2>
+        <p class="sub">Each feature exists for one reason: so you catch the move without living inside an app.</p>
+      </div>
+      <div class="grid">
+        <article class="feat reveal">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#B98AFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-5 3 10 3-7 2 4h7"/></svg></div>
+          <p class="tag">Haptics</p>
+          <h3>Feel the market move</h3>
+          <p>A buzz each time a bag crosses a step you set: 5, 10, 25 or 50%, or your own. Know it moved without looking.</p>
+        </article>
+        <article class="feat reveal">
+          <div class="ic"><svg viewBox="24 22 60 62"><use href="#bagsy"/></svg></div>
+          <p class="tag">Bagsy</p>
+          <h3>Read your position at a glance</h3>
+          <p>Bagsy swells as a bag heads for take-profit and sags toward stop-loss, so you feel it before you read a number.</p>
+        </article>
+        <article class="feat reveal">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#B98AFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+          <p class="tag">Seed Vault</p>
+          <h3>Nothing sells without you</h3>
+          <p>Every sale is a real Jupiter swap signed in your own wallet. On a Seeker that's Seed Vault. LiveBags never holds your keys.</p>
+        </article>
+        <article class="feat reveal">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#B98AFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18"/></svg></div>
+          <p class="tag">Paper bags</p>
+          <h3>Practise with zero risk</h3>
+          <p>Open a $100 paper bag on any Solana token and run the whole loop. No wallet, no funds needed.</p>
+        </article>
+        <article class="feat reveal">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#B98AFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+          <p class="tag">Safety facts</p>
+          <h3>Know what you're holding</h3>
+          <p>GT Score, mint and freeze authority, and top-10 holder share on every token page before you commit.</p>
+        </article>
+        <article class="feat reveal">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#B98AFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="15" r="1.4" fill="#B98AFF"/></svg></div>
+          <p class="tag">Track my wallet</p>
+          <h3>Your true entry price</h3>
+          <p>Bring in what you already hold and get real PnL from your average buy price, not a guess.</p>
+        </article>
+        <article class="feat reveal">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#B98AFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
+          <p class="tag">Trending</p>
+          <h3>Find what's moving</h3>
+          <p>Trending Solana pools, token search, liquidity and volume, with price charts marked with your entry, TP and SL.</p>
+        </article>
+        <article class="feat reveal">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#FFC53D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></div>
+          <p class="tag">Seeker Genesis</p>
+          <h3>More live bags for Genesis holders</h3>
+          <p>One-tap Connect with Seeker. Seeker Genesis Token holders get 5 live bags at once, everyone else gets 3.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section class="block" id="faq">
+    <div class="wrap">
+      <div class="center reveal">
+        <p class="kicker">Questions</p>
+        <h2>Good to know</h2>
+      </div>
+      <div class="faq">
+        <details class="reveal">
+          <summary>Can LiveBags sell my tokens without me?</summary>
+          <p>No. Selling real tokens is always a swap that you approve in your own wallet. LiveBags never holds your keys, and that approval step can't be skipped.</p>
+        </details>
+        <details class="reveal">
+          <summary>Do I need a wallet to try it?</summary>
+          <p>No. Paper bags let you practise with a simulated $100 position on any Solana token. You get the full Live Update and close flow with no wallet and no funds.</p>
+        </details>
+        <details class="reveal">
+          <summary>Which phones does it work on?</summary>
+          <p>LiveBags is a native Android app built for the Solana Seeker and its Seed Vault. It also runs on other Android 8+ phones, and Live Updates look their best on Android 16 and the Seeker.</p>
+        </details>
+        <details class="reveal">
+          <summary>Where do the prices come from?</summary>
+          <p>Live prices, charts, trending tokens and safety facts come from the CoinGecko API. PnL, targets and progress are worked out by LiveBags.</p>
+        </details>
+        <details class="reveal">
+          <summary>When can I download it?</summary>
+          <p>LiveBags is coming soon to the Solana dApp Store, the app store built into every Seeker, and to Google Play. <a href="/betatesters" style="color:var(--gold);font-weight:600;text-decoration:none">Join the beta</a> to get it before launch.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FINAL CTA ================= -->
+  <section class="final">
+    <div class="wrap reveal">
+      <svg class="bagsy-xl" viewBox="24 22 60 62" aria-hidden="true"><use href="#bagsy"/></svg>
+      <h2>Never miss the moment<br>to secure the bag.</h2>
+      <p class="sub">Your trades on your lock screen. One tap to take profit.</p>
+      <div class="download-box">
+        <p class="label">Download LiveBags</p>
+        <div class="stores lg" data-stores></div>
+        <p class="note">Coming soon. <a href="/betatesters">Join the beta →</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="/" aria-label="LiveBags home">
+          <svg aria-hidden="true"><use href="#bagsy"/></svg>
+          <span class="wordmark"><span class="live">live</span>bags<span class="dot"></span></span>
+        </a>
+        <p class="tagline">Your Solana trades, live on your lock screen.</p>
+      </div>
+      <div class="right">
+        <div class="stores sm" data-stores></div>
+      </div>
+    </div>
+    <div class="foot" style="margin-top:26px">
+      <nav aria-label="Footer">
+        <a href="#how">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#faq">FAQ</a>
+        <a href="/betatesters">Join the beta</a>
+      </nav>
+    </div>
+    <div class="legal">
+      <span>Data by CoinGecko API. PnL by LiveBags.</span>
+      <span>LiveBags is a tool, not financial advice. Crypto prices move fast and you can lose money.</span>
+      <span>Solana dApp Store is a product of Solana Mobile. Google Play and the Google Play logo are trademarks of Google LLC.</span>
+      <span>© 2026 LiveBags</span>
+    </div>
+  </div>
+</footer>
+
+<div class="dock" id="dock" aria-label="Download LiveBags">
+  <div class="stores sm" data-stores></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var links = window.LIVEBAGS_STORE_LINKS || {};
+  // dApp Store first and biggest (Seeker users install apps there). The App Store badge only shows once a link is set.
+  var STORES = [
+    { key: "dappStore", small: "Get it on", big: "Solana dApp Store", glyph: "solana", primary: true },
+    { key: "googlePlay", small: "Get it on", big: "Google Play", glyph: "play" },
+    { key: "appStore", small: "Download on the", big: "App Store", glyph: "apple", onlyWhenLive: true }
+  ];
+  function isLink(u) { return /^(https:\/\/|solanadappstore:\/\/)/.test((u || "").trim()); }
+  STORES = STORES.filter(function (s) { return !s.onlyWhenLive || isLink(links[s.key]); });
+
+  function badge(s) {
+    var url = (links[s.key] || "").trim();
+    var live = isLink(url);
+    var el = document.createElement(live ? "a" : "div");
+    el.className = "store" + (s.primary ? " primary" : "") + (live ? " live" : "");
+    el.setAttribute("data-store", s.key);
+    if (live) {
+      el.href = url;
+      if (url.indexOf("https://") === 0) { el.target = "_blank"; el.rel = "noopener"; }
+      el.setAttribute("aria-label", s.small + " " + s.big);
+    } else {
+      el.setAttribute("role", "button");
+      el.setAttribute("tabindex", "0");
+      el.setAttribute("aria-label", s.big + ", coming soon");
+      el.addEventListener("click", function () { soon(s.big); });
+      el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); soon(s.big); } });
+    }
+    el.innerHTML =
+      '<svg class="glyph" aria-hidden="true"><use href="#' + s.glyph + '"/></svg>' +
+      '<span class="txt"><span class="small">' + s.small + '</span><span class="big">' + s.big + '</span></span>' +
+      (live ? "" : '<span class="soon">Coming soon</span>');
+    return el;
+  }
+
+  document.querySelectorAll("[data-stores]").forEach(function (box) {
+    STORES.forEach(function (s) { box.appendChild(badge(s)); });
+  });
+
+  // When both stores are live, drop the "coming soon" wording.
+  if (STORES.every(function (s) { return isLink(links[s.key]); })) {
+    document.querySelectorAll(".download-box .note").forEach(function (n) { n.innerHTML = 'Free to download. <a href="/betatesters">Join the beta community →</a>'; });
+  }
+
+  var toast = document.getElementById("toast"), tTimer;
+  function soon(store) {
+    toast.innerHTML = "LiveBags is coming to the " + store + " soon. <a href=\"/betatesters\">Join the beta →</a>";
+    toast.classList.add("show");
+    clearTimeout(tTimer);
+    tTimer = setTimeout(function () { toast.classList.remove("show"); }, 3600);
+  }
+
+  // Header border + mobile download dock once the hero's buttons scroll away.
+  var header = document.getElementById("top"), dock = document.getElementById("dock");
+  var heroBox = document.getElementById("download"), finalBox = document.querySelector(".final .download-box");
+  var heroGone = false, finalIn = false;
+  function syncDock() { dock.classList.toggle("show", heroGone && !finalIn); }
+  addEventListener("scroll", function () { header.classList.toggle("scrolled", scrollY > 8); }, { passive: true });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (es) { heroGone = !es[0].isIntersecting && es[0].boundingClientRect.top < 0; syncDock(); }).observe(heroBox);
+    new IntersectionObserver(function (es) { finalIn = es[0].isIntersecting; syncDock(); }).observe(finalBox);
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
+  } else {
+    document.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("in"); });
+  }
+})();
+</script>
+</body>
+</html>
