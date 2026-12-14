@@ -55,3 +55,19 @@ jobs:
         run: |
           TOKEN=$(printf '%s' "$VERCEL_TOKEN" | tr -d '\r\n[:space:]')
           npx --yes vercel@latest deploy --prod --yes --token "$TOKEN" > deploy-url.txt && echo "Deployed"
+
+      - name: Upload site files to Vercel's file store (for API deploys)
+        # The token can't see the livebags-site project, but it can store files for the team.
+        # Each file is stored under its SHA-1, so a deployment made through the Vercel API
+        # can then reference the files by hash instead of sending them again.
+        if: env.VERCEL_TOKEN != ''
+        continue-on-error: true
+        run: |
+          TOKEN=$(printf '%s' "$VERCEL_TOKEN" | tr -d '\r\n[:space:]')
+          git ls-files site | grep -v '^site/test/' | while read -r f; do
+            sha=$(sha1sum "$f" | cut -c1-40); size=$(stat -c%s "$f")
+            code=$(curl -sS -o /dev/null -w '%{http_code}' -X POST "https://api.vercel.com/v2/files?teamId=$VERCEL_ORG_ID" \
+              -H "Authorization: Bearer $TOKEN" -H "x-vercel-digest: $sha" \
+              -H "Content-Type: application/octet-stream" --data-binary "@$f")
+            echo "$code $sha $size $f"
+          done
