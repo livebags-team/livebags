@@ -13,6 +13,7 @@
   .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
   input { flex: 1 1 260px; font: inherit; font-size: 15px; color: #E6EDF3; background: #121821; border: 1px solid #1F2833; border-radius: 10px; padding: 11px 12px; }
   button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 11px 16px; cursor: pointer; background: #FFC53D; color: #1A1206; }
+  button.rm { background: transparent; color: #F87171; border: 1px solid #3A2228; padding: 5px 10px; font-size: 12px; }
   button.ghost { background: #121821; color: #E6EDF3; border: 1px solid #1F2833; }
   .count { font-size: 28px; font-weight: 700; color: #FFC53D; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -39,7 +40,7 @@
       <div class="row" style="margin:0"><button class="ghost" id="refresh" type="button">Refresh</button><button id="csv" type="button">Download CSV</button></div>
     </div>
     <div class="wrap"><table>
-      <thead><tr><th>Signed up (UTC)</th><th>X</th><th>Telegram</th><th>Solana address</th></tr></thead>
+      <thead><tr><th>Signed up (UTC)</th><th>X</th><th>Telegram</th><th>Solana address</th><th></th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
   </section>
@@ -62,9 +63,18 @@
     for (const s of data.signups.slice().reverse()) {
       const tr = document.createElement('tr');
       tr.append(cell(String(s.signedUpAt).replace('T', ' ').slice(0, 16)), cell('@' + s.x), cell('@' + s.telegram), cell(s.address, 'mono'));
+      const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rm'; rm.textContent = 'Remove';
+      rm.addEventListener('click', () => remove(s));
+      const td = document.createElement('td'); td.append(rm); tr.append(td);
       tbody.append(tr);
     }
     $('list').hidden = false;
+  }
+  async function remove(s) {
+    if (!confirm('Remove @' + s.x + ' (' + s.address.slice(0, 6) + '…) from the list?')) return;
+    const res = await fetch('/api/admin/delete', { method: 'POST', headers: { ...authHeaders(), 'content-type': 'application/json' }, body: JSON.stringify({ address: s.address }) });
+    if (!res.ok) { $('msg').textContent = 'Couldn’t remove (' + res.status + ').'; return; }
+    load();
   }
   $('auth').addEventListener('submit', (e) => { e.preventDefault(); key = $('key').value.trim(); if (key) load(); });
   $('refresh').addEventListener('click', load);
