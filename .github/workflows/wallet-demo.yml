@@ -1,0 +1,49 @@
+name: Wallet demo (Fake Wallet)
+on:
+  push:
+    branches: [wallet-demo]
+  workflow_dispatch:
+jobs:
+  wallet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: LiveBags APK (latest phone build, hosted proxy)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release download dev-latest -R "$GITHUB_REPOSITORY" -p livebags.apk -D apk
+      - name: Build Solana Mobile Fake Wallet
+        run: |
+          git clone --depth 1 https://github.com/solana-mobile/mobile-wallet-adapter.git mwa
+          cd mwa/android
+          ./gradlew --no-daemon :fakewallet:assembleDebug -x lint
+          find . -path '*fakewallet*' -name '*.apk' | head
+          cp $(find . -path '*fakewallet*' -name '*debug*.apk' | head -1) ../../apk/fakewallet.apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Record connect + sign on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: OUT=wallet APK=apk/livebags.apk FAKE=apk/fakewallet.apk bash ci/wallet-demo.sh
+      - name: Publish to wallet-demo-artifacts branch
+        if: always()
+        run: |
+          rm -rf /tmp/pub && mkdir -p /tmp/pub && cp -r wallet/. /tmp/pub/ || true
+          cd /tmp/pub && echo "run ${{ github.run_id }}" > RUN.txt
+          git init -q -b wallet-demo-artifacts
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Wallet demo ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" wallet-demo-artifacts
