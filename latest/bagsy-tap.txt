@@ -1,0 +1,2 @@
+Tap target at: 881 961
+One-tap target at: not found

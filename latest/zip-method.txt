@@ -1,0 +1,3 @@
+two-tap #1: real tap at 881 961
+two-tap #2: real tap at 857 977
+one-tap: debug broadcast (no tap target found in the shade)
