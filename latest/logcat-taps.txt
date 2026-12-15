@@ -1,0 +1,689 @@
+--------- beginning of main
+12-15 23:29:43.678 D/WifiClientModeImpl[37240:wlan0](  700): updateLinkLayerStatsRssiSpeedFrequencyCapabilities rssi=-50 TxLinkspeed=2 freq=2437 RxLinkSpeed=2
+12-15 23:29:43.678 D/WifiDataStall(  700): tx tput in kbps: 37000
+12-15 23:29:43.678 D/WifiDataStall(  700): rx tput in kbps: 37000
+12-15 23:29:43.678 V/WifiConfigManager(  700): Updating scan detail cache freq=2437 BSSID=02:15:b2:00:00:01 RSSI=-50 for "AndroidWifi"NONE
+12-15 23:29:43.678 D/WifiThroughputPredictor(  700):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-15 23:29:43.678 D/WifiThroughputPredictor(  700):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-15 23:29:43.678 D/WifiThroughputPredictor(  700):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-15 23:29:43.678 D/WifiThroughputPredictor(  700):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-15 23:29:43.678 D/WifiThroughputPredictor(  700):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-15 23:29:43.678 D/WifiThroughputPredictor(  700):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-15 23:29:43.678 D/WifiThroughputPredictor(  700):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-15 23:29:43.678 D/WifiThroughputPredictor(  700):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-15 23:29:43.679 I/HalDevMgr(  700): bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-15 23:29:43.679 D/WifiScoreCard(  700): BSSID update SIGNAL_POLL ID: 1163329880 SSID: "AndroidWifi", BSSID: 02:15:b2:00:00:01, MAC: 02:15:b2:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -50, Link speed: 2Mbps, Tx Link speed: 2Mbps, Max Supported Tx Link speed: 54Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Frequency: 2437MHz, Net ID: 0, Metered hint: false, score: 83, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"AndroidWifi"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>
+12-15 23:29:43.679 D/WifiScoreCard(  700): txRate: 2 txSpeed: 2
+12-15 23:29:43.679 D/WifiScoreCard(  700): network update SIGNAL_POLL "AndroidWifi" ID: 872327201 RSSI -50 txSpeed -1
+12-15 23:29:43.679 D/WifiClientModeImpl[37240:wlan0](  700):  ClientModeImpl$L2ConnectedState screen=on 3 0 "AndroidWifi" 02:15:b2:00:00:01 rssi=-50 f=2437 sc=83 link=2 tx=1.4, 0.0, 0.0 rx=1.3 bcn=0 [on:0 tx:0 rx:0 period:3005] from screen [on:0 period:156321] score=83
+12-15 23:29:43.804 W/AudioFlinger(  567): createTrack_l(): mismatch between requested flags (00000004) and output flags (00000002)
+12-15 23:29:43.804 I/AF::PthrPatchRecord(  567): creating track with enforcement level 0
+12-15 23:29:43.807 W/AS.PlaybackActivityMon(  700): No piid assigned for invalid/internal port id 17
+--------- beginning of system
+12-15 23:29:43.810 D/OomAdjuster(  700): Not killing cached processes
+12-15 23:29:43.856 D/AudioFlinger(  567): mixer(0x75f66d470790) throttle end: throttle time(33)
+12-15 23:29:44.041 W/AiAiEcho( 1790): LyftNotificationParser Ridesharing ETA not enabled
+12-15 23:29:44.041 I/AiAiEcho( 1790): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-15 23:29:44.073 W/AiAiEcho( 1790): LyftNotificationParser Ridesharing ETA not enabled
+12-15 23:29:44.073 I/AiAiEcho( 1790): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-15 23:29:44.288 W/AiAiEcho( 1790): LyftNotificationParser Ridesharing ETA not enabled
+12-15 23:29:44.288 I/AiAiEcho( 1790): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-15 23:29:44.331 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:44.331 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:44.461 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:44.461 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:44.483 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{1ac62e6 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{6c6027 V.E...... ......ID 0,52-503,94}
+12-15 23:29:44.488 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{1ac62e6 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{6c6027 V.E...... ......ID 0,52-503,94}
+12-15 23:29:44.489 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{4de9c96 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{8829017 V.E...... ......I. 0,0-0,0}
+12-15 23:29:44.489 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{4de9c96 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{8829017 V.E...... ......I. 0,0-0,0}
+12-15 23:29:44.489 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{377c3b G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{1c0f58 V.E...... ........ 0,0-533,187}
+12-15 23:29:44.489 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{377c3b G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{1c0f58 V.E...... ........ 0,0-533,187}
+12-15 23:29:44.490 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{85fec22 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{f1616b3 V.E...... ......I. 0,0-0,0}
+12-15 23:29:44.490 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{85fec22 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{f1616b3 V.E...... ......I. 0,0-0,0}
+12-15 23:29:44.493 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{4de9c96 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{8829017 V.E...... ......I. 0,0-0,0}
+12-15 23:29:44.493 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{85fec22 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{f1616b3 V.E...... ......I. 0,0-0,0}
+12-15 23:29:44.565 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:44.565 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:44.670 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:44.670 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:44.730 W/AiAiEcho( 1790): LyftNotificationParser Ridesharing ETA not enabled
+12-15 23:29:44.730 I/AiAiEcho( 1790): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-15 23:29:44.751 W/System  ( 1348): A resource failed to call release. 
+12-15 23:29:44.751 W/System  ( 1348): A resource failed to call release. 
+12-15 23:29:44.751 W/System  ( 1348): A resource failed to call release. 
+12-15 23:29:44.781 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:44.781 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:44.794 W/libbinder.BackendUnifiedServiceManager( 5824): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-15 23:29:44.795 W/libbinder.BpBinder( 5824): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-15 23:29:44.795 W/libbinder.ProcessState( 5824): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+--------- beginning of kernel
+12-15 23:29:45.071 I/servicemanager(    0): Caller(pid=5824,uid=2000,sid=u:r:shell:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+12-15 23:29:44.915 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:44.915 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:45.096 I/servicemanager(    0): Caller(pid=5824,uid=2000,sid=u:r:shell:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+12-15 23:29:45.104 I/servicemanager(    0): Caller(pid=5824,uid=2000,sid=u:r:shell:s0) Found mapper/ranchu in device VINTF manifest.
+12-15 23:29:45.022 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:45.022 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:45.089 W/Looper  ( 1073): Slow delivery took 50ms wmshell.main app=com.android.systemui main=false group=TOP_APP h=android.os.Handler c=com.android.wm.shell.bubbles.BubbleController$BubblesImpl$$ExternalSyntheticLambda15@de1fef4 m=0
+12-15 23:29:45.197 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:45.197 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:45.305 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:45.305 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:45.376 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{4de9c96 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{8829017 V.E...... ......ID 0,52-503,94}
+12-15 23:29:45.377 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{4de9c96 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{8829017 V.E...... ......ID 0,52-503,94}
+12-15 23:29:45.377 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{20f3b4a G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{9c8fabb V.E...... ......I. 0,0-0,0}
+12-15 23:29:45.377 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{20f3b4a G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{9c8fabb V.E...... ......I. 0,0-0,0}
+12-15 23:29:45.378 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{85fec22 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{f1616b3 V.E...... ........ 0,19-491,191}
+12-15 23:29:45.378 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{85fec22 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{f1616b3 V.E...... ........ 0,19-491,191}
+12-15 23:29:45.378 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{78dc216 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{b828797 V.E...... ......I. 0,0-0,0}
+12-15 23:29:45.378 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{78dc216 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{b828797 V.E...... ......I. 0,0-0,0}
+12-15 23:29:45.382 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{20f3b4a G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{9c8fabb V.E...... ......I. 0,0-0,0}
+12-15 23:29:45.382 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{78dc216 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{b828797 V.E...... ......I. 0,0-0,0}
+12-15 23:29:45.411 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:45.411 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:45.533 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:45.533 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:45.647 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:45.647 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:45.749 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:45.749 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:45.786 W/libbinder.BackendUnifiedServiceManager( 5826): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-15 23:29:45.786 W/libbinder.BpBinder( 5826): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-15 23:29:45.786 W/libbinder.ProcessState( 5826): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-15 23:29:45.853 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:46.004 I/servicemanager(    0): Caller(pid=5826,uid=2000,sid=u:r:shell:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+12-15 23:29:46.007 I/servicemanager(    0): Caller(pid=5826,uid=2000,sid=u:r:shell:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+12-15 23:29:45.853 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:46.009 I/servicemanager(    0): Caller(pid=5826,uid=2000,sid=u:r:shell:s0) Found mapper/ranchu in device VINTF manifest.
+12-15 23:29:45.897 D/SatelliteController( 1255): iisInCarrierRoamingNbIotNtn: satellite is disabled
+12-15 23:29:45.898 D/SatelliteController( 1255): getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-15 23:29:45.957 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:45.957 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:46.061 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:46.061 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:46.078 W/AS.PlaybackActivityMon(  700): No piid assigned for invalid/internal port id 17
+12-15 23:29:46.165 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:46.165 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:46.269 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:46.269 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:46.295 W/Looper  ( 1073): Drained
+12-15 23:29:46.320 W/AiAiEcho( 1790): LyftNotificationParser Ridesharing ETA not enabled
+12-15 23:29:46.320 I/AiAiEcho( 1790): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-15 23:29:46.322 W/AiAiEcho( 1790): LyftNotificationParser Ridesharing ETA not enabled
+12-15 23:29:46.322 I/AiAiEcho( 1790): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-15 23:29:46.352 W/AiAiEcho( 1790): LyftNotificationParser Ridesharing ETA not enabled
+12-15 23:29:46.352 I/AiAiEcho( 1790): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-15 23:29:46.373 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:46.373 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:46.477 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:46.477 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:46.571 W/libbinder.BackendUnifiedServiceManager( 5842): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-15 23:29:46.571 W/libbinder.BpBinder( 5842): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-15 23:29:46.572 W/libbinder.ProcessState( 5842): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-15 23:29:46.582 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:46.585 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:46.633 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{20f3b4a G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{9c8fabb V.E...... ......ID 0,52-503,94}
+12-15 23:29:46.633 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{20f3b4a G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{9c8fabb V.E...... ......ID 0,52-503,94}
+12-15 23:29:46.633 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{e36b21b G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{3703fb8 V.E...... ......I. 0,0-0,0}
+12-15 23:29:46.633 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{e36b21b G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{3703fb8 V.E...... ......I. 0,0-0,0}
+12-15 23:29:46.634 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{78dc216 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{b828797 V.E...... ........ 0,19-491,191}
+12-15 23:29:46.634 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{78dc216 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{b828797 V.E...... ........ 0,19-491,191}
+12-15 23:29:46.634 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{10454f7 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{ec59f64 V.E...... ......I. 0,0-0,0}
+12-15 23:29:46.634 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{10454f7 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{ec59f64 V.E...... ......I. 0,0-0,0}
+12-15 23:29:46.681 D/WifiClientModeImpl[37240:wlan0](  700): updateLinkLayerStatsRssiSpeedFrequencyCapabilities rssi=-50 TxLinkspeed=1 freq=2437 RxLinkSpeed=2
+12-15 23:29:46.681 D/WifiDataStall(  700): tx tput in kbps: 37000
+12-15 23:29:46.681 D/WifiDataStall(  700): rx tput in kbps: 37000
+12-15 23:29:46.681 V/WifiConfigManager(  700): Updating scan detail cache freq=2437 BSSID=02:15:b2:00:00:01 RSSI=-50 for "AndroidWifi"NONE
+12-15 23:29:46.681 D/WifiThroughputPredictor(  700):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-15 23:29:46.681 D/WifiThroughputPredictor(  700):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-15 23:29:46.681 D/WifiThroughputPredictor(  700):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-15 23:29:46.681 D/WifiThroughputPredictor(  700):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-15 23:29:46.681 D/WifiThroughputPredictor(  700):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-15 23:29:46.681 D/WifiThroughputPredictor(  700):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-15 23:29:46.681 D/WifiThroughputPredictor(  700):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-15 23:29:46.681 D/WifiThroughputPredictor(  700):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-15 23:29:46.689 I/HalDevMgr(  700): bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-15 23:29:46.690 D/WifiScoreCard(  700): BSSID update SIGNAL_POLL ID: 1163329880 SSID: "AndroidWifi", BSSID: 02:15:b2:00:00:01, MAC: 02:15:b2:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -50, Link speed: 1Mbps, Tx Link speed: 1Mbps, Max Supported Tx Link speed: 54Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Frequency: 2437MHz, Net ID: 0, Metered hint: false, score: 83, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"AndroidWifi"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>
+12-15 23:29:46.690 D/WifiScoreCard(  700): txRate: 2 txSpeed: 1
+12-15 23:29:46.690 D/WifiScoreCard(  700): network update SIGNAL_POLL "AndroidWifi" ID: 872327201 RSSI -50 txSpeed -1
+12-15 23:29:46.690 D/WifiClientModeImpl[37240:wlan0](  700):  ClientModeImpl$L2ConnectedState screen=on 3 0 "AndroidWifi" 02:15:b2:00:00:01 rssi=-50 f=2437 sc=83 link=1 tx=1.7, 0.0, 0.0 rx=1.7 bcn=0 [on:0 tx:0 rx:0 period:3011] from screen [on:0 period:159332] score=83
+12-15 23:29:46.701 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:46.701 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:46.859 I/servicemanager(    0): Caller(pid=5842,uid=2000,sid=u:r:shell:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+12-15 23:29:46.863 I/servicemanager(    0): Caller(pid=5842,uid=2000,sid=u:r:shell:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+12-15 23:29:46.865 I/servicemanager(    0): Caller(pid=5842,uid=2000,sid=u:r:shell:s0) Found mapper/ranchu in device VINTF manifest.
+12-15 23:29:46.809 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:46.809 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:46.828 W/AiAiEcho( 1790): LyftNotificationParser Ridesharing ETA not enabled
+12-15 23:29:46.828 I/AiAiEcho( 1790): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-15 23:29:46.881 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{e36b21b G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{3703fb8 V.E...... ......ID 0,52-503,94}
+12-15 23:29:46.955 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:46.955 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:47.046 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{10454f7 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{ec59f64 V.E...... ........ 0,11-491,198}
+12-15 23:29:47.067 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:47.067 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:47.074 W/AiAiEcho( 1790): LyftNotificationParser Ridesharing ETA not enabled
+12-15 23:29:47.074 I/AiAiEcho( 1790): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-15 23:29:47.186 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:47.186 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:47.329 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:47.330 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:47.439 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:47.439 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:47.500 W/AiAiEcho( 1790): LyftNotificationParser Ridesharing ETA not enabled
+12-15 23:29:47.500 I/AiAiEcho( 1790): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-15 23:29:47.523 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{e36b21b G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{3703fb8 V.E...... ......ID 0,52-503,94}
+12-15 23:29:47.524 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{e36b21b G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{3703fb8 V.E...... ......ID 0,52-503,94}
+12-15 23:29:47.524 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{240597b G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{cbc398 V.E...... ......I. 0,0-0,0}
+12-15 23:29:47.524 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{240597b G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{cbc398 V.E...... ......I. 0,0-0,0}
+12-15 23:29:47.525 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{10454f7 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{ec59f64 V.E...... ........ 0,11-491,198}
+12-15 23:29:47.525 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{10454f7 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{ec59f64 V.E...... ........ 0,11-491,198}
+12-15 23:29:47.525 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{bf11257 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{f858144 V.E...... ......I. 0,0-0,0}
+12-15 23:29:47.526 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{bf11257 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{f858144 V.E...... ......I. 0,0-0,0}
+12-15 23:29:47.529 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{240597b G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{cbc398 V.E...... ......I. 0,0-0,0}
+12-15 23:29:47.529 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{bf11257 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{f858144 V.E...... ......I. 0,0-0,0}
+12-15 23:29:47.541 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:47.544 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:47.633 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{240597b G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{cbc398 V.E...... ......ID 0,52-503,94}
+12-15 23:29:47.633 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{240597b G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{cbc398 V.E...... ......ID 0,52-503,94}
+12-15 23:29:47.634 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{d7f015 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{c55cf2a V.E...... ......I. 0,0-0,0}
+12-15 23:29:47.634 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{d7f015 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{c55cf2a V.E...... ......I. 0,0-0,0}
+12-15 23:29:47.636 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{bf11257 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{f858144 V.E...... ........ 0,11-491,198}
+12-15 23:29:47.636 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{bf11257 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{f858144 V.E...... ........ 0,11-491,198}
+12-15 23:29:47.637 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{b547891 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{d9b3f6 V.E...... ......I. 0,0-0,0}
+12-15 23:29:47.637 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{b547891 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{d9b3f6 V.E...... ......I. 0,0-0,0}
+12-15 23:29:47.640 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{d7f015 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{c55cf2a V.E...... ......I. 0,0-0,0}
+12-15 23:29:47.641 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{b547891 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{d9b3f6 V.E...... ......I. 0,0-0,0}
+12-15 23:29:47.646 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:47.646 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:47.749 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:47.749 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:47.831 W/AiAiEcho( 1790): LyftNotificationParser Ridesharing ETA not enabled
+12-15 23:29:47.832 I/AiAiEcho( 1790): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-15 23:29:47.857 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:47.857 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:47.963 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{d7f015 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{c55cf2a V.E...... ......ID 0,52-503,94}
+12-15 23:29:47.963 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{d7f015 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{c55cf2a V.E...... ......ID 0,52-503,94}
+12-15 23:29:47.963 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{2986ab G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{bf8a108 V.E...... ......I. 0,0-0,0}
+12-15 23:29:47.963 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{2986ab G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{bf8a108 V.E...... ......I. 0,0-0,0}
+12-15 23:29:47.963 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{b547891 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{d9b3f6 V.E...... ........ 0,11-491,198}
+12-15 23:29:47.963 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{b547891 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{d9b3f6 V.E...... ........ 0,11-491,198}
+12-15 23:29:47.964 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{4f7e287 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{ffac5b4 V.E...... ......I. 0,0-0,0}
+12-15 23:29:47.964 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{4f7e287 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{ffac5b4 V.E...... ......I. 0,0-0,0}
+12-15 23:29:47.976 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:47.976 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:48.018 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{2986ab G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{bf8a108 V.E...... ......ID 0,52-503,94}
+12-15 23:29:48.019 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{4f7e287 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{ffac5b4 V.E...... ........ 0,11-491,198}
+12-15 23:29:48.082 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:48.082 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:48.101 W/ForegroundServiceTypeLoggerModule(  700): FGS stop call for: 10226 has no types!
+12-15 23:29:48.103 D/BackgroundInstallControlService(  700): Package event received: 0
+12-15 23:29:48.152 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{2986ab G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{bf8a108 V.E...... ......ID 0,52-503,94}
+12-15 23:29:48.153 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{2986ab G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{bf8a108 V.E...... ......ID 0,52-503,94}
+12-15 23:29:48.153 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{4f7e287 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{ffac5b4 V.E...... ........ 0,11-491,198}
+12-15 23:29:48.153 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{4f7e287 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{ffac5b4 V.E...... ........ 0,11-491,198}
+12-15 23:29:48.155 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{2986ab G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{bf8a108 V.E...... ......ID 0,52-503,94}
+12-15 23:29:48.158 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{2986ab G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{bf8a108 V.E...... ......ID 0,52-503,94}
+12-15 23:29:48.159 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{4f7e287 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{ffac5b4 V.E...... ........ 0,11-491,198}
+12-15 23:29:48.160 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{4f7e287 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{ffac5b4 V.E...... ........ 0,11-491,198}
+12-15 23:29:48.165 I/PluginActionManager[com.android.systemui.action.PLUGIN_NOTIFICATION_MENU_ROW]( 1073): Found 0 plugins
+12-15 23:29:48.185 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:48.185 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:48.329 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:48.329 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:48.353 I/netd    (  501): tetherGetStats() -> {[]} <0.42ms>
+12-15 23:29:48.402 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{2986ab G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{bf8a108 V.E...... ......ID 0,52-503,94}
+12-15 23:29:48.402 D/ViewFlipper( 1073): updateRunning() mVisible=true, mStarted=true, mInhibited=false, mRunning=true, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{4f7e287 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{ffac5b4 V.E...... ........ 0,11-491,198}
+12-15 23:29:48.403 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{2986ab G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{bf8a108 V.E...... ......ID 0,52-503,94}
+12-15 23:29:48.404 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{2986ab G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{bf8a108 V.E...... ......ID 0,52-503,94}
+12-15 23:29:48.404 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=false, mFlipInterval=700, view=android.widget.ViewFlipper{4f7e287 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{ffac5b4 V.E...... ........ 0,11-491,198}
+12-15 23:29:48.404 D/ViewFlipper( 1073): updateRunning() mVisible=false, mStarted=true, mInhibited=false, mRunning=false, mInhibited=false, flipNow=true, mFlipInterval=700, view=android.widget.ViewFlipper{4f7e287 G.E...... ......I. 0,0-0,0 #7f050085 app:id/zip_cta}, parent=com.android.internal.widget.NotificationOptimizedLinearLayout{ffac5b4 V.E...... ........ 0,11-491,198}
+12-15 23:29:48.433 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:48.433 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:48.537 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:48.537 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:48.560 D/RingtonePlayer( 1073): playAsync(uri=content://settings/system/notification_sound, user=UserHandle{0})
+12-15 23:29:48.560 V/NotificationHistory(  700): Attempted to add notif for locked/gone/disabled user 0
+12-15 23:29:48.562 D/RingtonePlayer( 1073): play uri=content://settings/system/notification_sound
+12-15 23:29:48.562 D/BackgroundInstallControlService(  700): Package event received: 0
+12-15 23:29:48.565 D/RingtonePlayer( 1073): RemoveFirst
+12-15 23:29:48.565 D/RingtonePlayer( 1073): PLAY
+12-15 23:29:48.565 D/RingtonePlayer( 1073): startSound()
+12-15 23:29:48.566 D/RingtonePlayer( 1073): in run: new looper Looper (Thread-7, tid 101) {5bf920d}
+12-15 23:29:48.581 W/AiAiEcho( 1790): LyftNotificationParser Ridesharing ETA not enabled
+12-15 23:29:48.581 I/AiAiEcho( 1790): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-15 23:29:48.624 D/NuPlayerDriver(  643): NuPlayerDriver(0x75cfa76117d0) created, clientPid(1073)
+12-15 23:29:48.628 I/hwservicemanager(  216): getTransport: Cannot find entry android.hardware.media.omx@1.0::IOmx/default in either framework or device VINTF manifest.
+12-15 23:29:48.628 D/MediaPlayerService(  643): OMX service is not available
+12-15 23:29:48.636 I/PluginActionManager[com.android.systemui.action.PLUGIN_NOTIFICATION_MENU_ROW]( 1073): Found 0 plugins
+12-15 23:29:48.638 E/StackScroll( 1073): Heads up view appearing 0|com.castlemints.livebags|33052|null|10226 for ANIMATION_TYPE_ADD
+12-15 23:29:48.647 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:48.647 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:48.690 D/AudioSystem(  643): onNewService: media.audio_policy service obtained 0x75ceb76182c0
+12-15 23:29:48.693 D/AudioSystem(  643): getService: IAudioPolicyService retrieved: 0x75ceb76182c0  cached: 0x75ceb76182c0
+12-15 23:29:48.751 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:48.751 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:48.857 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:48.857 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:48.857 D/GenericSource(  643): FileSource remote
+12-15 23:29:48.906 D/BackgroundInstallControlService(  700): Package event received: 0
+12-15 23:29:48.949 D/RingtonePlayer( 1073): requesting AudioFocus
+12-15 23:29:48.950 I/MediaFocusControl(  700): requestAudioFocus() from uid/pid 10185/1073 AA=USAGE_NOTIFICATION/CONTENT_TYPE_SONIFICATION clientId=android.media.AudioManager@30136f0 callingPack=com.android.systemui req=3 flags=0x0 sdk=36
+12-15 23:29:48.958 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:48.958 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:48.978 I/AS.FadeOutManager(  700): unfadeOutUid() uid:10185
+12-15 23:29:48.980 D/RingtonePlayer( 1073): notification will be delayed by 500ms
+12-15 23:29:49.061 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:49.061 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:49.165 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:49.165 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:49.167 D/android.hardware.audio@7.1-impl.ranchu(  514): threadLoop: entering standby, frames: 527680
+12-15 23:29:49.167 D/android.hardware.audio@7.1-impl.ranchu(  514): ~TinyalsaSink: joining consumeThread
+12-15 23:29:49.269 W/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:259 pcm_writei failed with 'cannot read/write stream data: I/O error' (-1)
+12-15 23:29:49.269 E/android.hardware.audio@7.1-impl.ranchu(  514): pcmWrite:260 failure: -1
+12-15 23:29:49.269 D/android.hardware.audio@7.1-impl.ranchu(  514): consumeThread: exiting
+12-15 23:29:49.269 D/android.hardware.audio@7.1-impl.ranchu(  514): ~TinyalsaSink: stopping PCM stream
+12-15 23:29:49.480 D/RingtonePlayer( 1073): player.start piid:175
+12-15 23:29:49.480 I/GenericSource(  643): start
+12-15 23:29:49.484 D/MediaRouter( 1073): onRestoreRoute() : route=RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-15 23:29:49.484 V/MediaRouter( 1073): Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-15 23:29:49.487 D/CCodec  (  643): allocate(c2.android.vorbis.decoder)
+12-15 23:29:49.487 I/CCodec  (  643): setting up 'default' as default (vendor) store
+12-15 23:29:49.510 D/BufferPoolAccessor2.0(  700): bufferpool2 0x725e056a87d8 : 0(0 size) total buffers - 0(0 size) used buffers - 2/7 (recycle/alloc) - 5/24 (fetch/transfer)
+12-15 23:29:49.510 D/BufferPoolAccessor2.0(  700): Destruction - bufferpool2 0x725e056a87d8 cached: 0/0M, 0/0% in use; allocs: 7, 29% recycled; transfers: 24, 79% unfetched
+12-15 23:29:49.510 D/BufferPoolAccessor2.0(  700): bufferpool2 0x725e056a6e68 : 0(0 size) total buffers - 0(0 size) used buffers - 1/7 (recycle/alloc) - 6/24 (fetch/transfer)
+12-15 23:29:49.510 D/BufferPoolAccessor2.0(  700): bufferpool2 0x725e056a5be8 : 0(0 size) total buffers - 0(0 size) used buffers - 1/7 (recycle/alloc) - 6/26 (fetch/transfer)
+12-15 23:29:49.510 D/BufferPoolAccessor2.0(  700): Destruction - bufferpool2 0x725e056a5be8 cached: 0/0M, 0/0% in use; allocs: 7, 14% recycled; transfers: 26, 77% unfetched
+12-15 23:29:49.510 D/BufferPoolAccessor2.0(  700): Destruction - bufferpool2 0x725e056a6e68 cached: 0/0M, 0/0% in use; allocs: 7, 14% recycled; transfers: 24, 75% unfetched
+12-15 23:29:49.510 D/BufferPoolAccessor2.0(  700): bufferpool2 0x725e056a1d78 : 0(0 size) total buffers - 0(0 size) used buffers - 2/7 (recycle/alloc) - 5/34 (fetch/transfer)
+12-15 23:29:49.511 D/BufferPoolAccessor2.0(  700): Destruction - bufferpool2 0x725e056a1d78 cached: 0/0M, 0/0% in use; allocs: 7, 29% recycled; transfers: 34, 85% unfetched
+12-15 23:29:49.511 D/BufferPoolAccessor2.0(  700): bufferpool2 0x725e056a6088 : 0(0 size) total buffers - 0(0 size) used buffers - 2/7 (recycle/alloc) - 5/34 (fetch/transfer)
+12-15 23:29:49.511 D/BufferPoolAccessor2.0(  700): Destruction - bufferpool2 0x725e056a6088 cached: 0/0M, 0/0% in use; allocs: 7, 29% recycled; transfers: 34, 85% unfetched
+12-15 23:29:49.511 D/BufferPoolAccessor2.0( 1073): bufferpool2 0x725e0562ca08 : 0(0 size) total buffers - 0(0 size) used buffers - 1/7 (recycle/alloc) - 6/36 (fetch/transfer)
+12-15 23:29:49.511 D/BufferPoolAccessor2.0( 1073): Destruction - bufferpool2 0x725e0562ca08 cached: 0/0M, 0/0% in use; allocs: 7, 14% recycled; transfers: 36, 83% unfetched
+12-15 23:29:49.511 D/BufferPoolAccessor2.0( 1073): bufferpool2 0x725e0562b788 : 0(0 size) total buffers - 0(0 size) used buffers - 2/7 (recycle/alloc) - 5/38 (fetch/transfer)
+12-15 23:29:49.511 D/BufferPoolAccessor2.0( 1073): Destruction - bufferpool2 0x725e0562b788 cached: 0/0M, 0/0% in use; allocs: 7, 29% recycled; transfers: 38, 87% unfetched
+12-15 23:29:49.511 D/BufferPoolAccessor2.0( 1073): bufferpool2 0x725e0562ae48 : 0(0 size) total buffers - 0(0 size) used buffers - 2/7 (recycle/alloc) - 5/18 (fetch/transfer)
+12-15 23:29:49.511 D/BufferPoolAccessor2.0( 1073): Destruction - bufferpool2 0x725e0562ae48 cached: 0/0M, 0/0% in use; allocs: 7, 29% recycled; transfers: 18, 72% unfetched
+12-15 23:29:49.512 I/CCodec  (  643): Created component [c2.android.vorbis.decoder] for [c2.android.vorbis.decoder]
+12-15 23:29:49.513 D/CCodecConfig(  643): read media type: audio/vorbis
+12-15 23:29:49.514 D/ReflectedParamUpdater(  643): extent() != 1 for single value type: algo.buffers.max-count.values
+12-15 23:29:49.514 D/ReflectedParamUpdater(  643): extent() != 1 for single value type: output.subscribed-indices.values
+12-15 23:29:49.514 D/ReflectedParamUpdater(  643): extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-15 23:29:49.514 D/ReflectedParamUpdater(  643): extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-15 23:29:49.514 D/ReflectedParamUpdater(  643): extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-15 23:29:49.514 D/ReflectedParamUpdater(  643): extent() != 1 for single value type: output.buffers.pool-ids.values
+12-15 23:29:49.514 D/ReflectedParamUpdater(  643): extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-15 23:29:49.515 I/CCodecConfig(  643): query failed after returning 8 values (BAD_INDEX)
+12-15 23:29:49.516 D/CCodecConfig(  643): c2 config diff is Dict {
+12-15 23:29:49.516 D/CCodecConfig(  643):   c2::u32 coded.bitrate.value = 64000
+12-15 23:29:49.516 D/CCodecConfig(  643):   c2::u32 input.buffers.max-size.value = 32768
+12-15 23:29:49.516 D/CCodecConfig(  643):   c2::u32 input.delay.value = 0
+12-15 23:29:49.516 D/CCodecConfig(  643):   string input.media-type.value = "audio/vorbis"
+12-15 23:29:49.516 D/CCodecConfig(  643):   c2::u32 output.large-frame.max-size = 0
+12-15 23:29:49.516 D/CCodecConfig(  643):   c2::u32 output.large-frame.threshold-size = 0
+12-15 23:29:49.516 D/CCodecConfig(  643):   string output.media-type.value = "audio/raw"
+12-15 23:29:49.516 D/CCodecConfig(  643):   c2::u32 raw.channel-count.value = 1
+12-15 23:29:49.516 D/CCodecConfig(  643):   c2::u32 raw.sample-rate.value = 48000
+12-15 23:29:49.516 D/CCodecConfig(  643): }
+12-15 23:29:49.517 I/MediaCodec(  643): media_quality service unavailable, skipping updatePictureProfile
+12-15 23:29:49.517 D/CCodec  (  643): [c2.android.vorbis.decoder] buffers are bound to CCodec for this session
+12-15 23:29:49.517 D/CCodecConfig(  643): no c2 equivalents for durationUs
+12-15 23:29:49.517 D/CCodecConfig(  643): no c2 equivalents for csd-1
+12-15 23:29:49.517 D/CCodecConfig(  643): no c2 equivalents for flags
+12-15 23:29:49.517 D/CCodecConfig(  643): c2 config diff is   c2::u32 coded.bitrate.value = 70000
+12-15 23:29:49.518 W/Codec2Client(  643): query -- param skipped: index = 1107298332.
+12-15 23:29:49.518 D/CCodec  (  643): encoding statistics level = 0
+12-15 23:29:49.518 D/CCodec  (  643): setup formats input: AMessage(what = 0x00000000) = {
+12-15 23:29:49.518 D/CCodec  (  643):   int32_t bitrate = 70000
+12-15 23:29:49.518 D/CCodec  (  643):   int32_t channel-count = 1
+12-15 23:29:49.518 D/CCodec  (  643):   int32_t max-input-size = 32768
+12-15 23:29:49.518 D/CCodec  (  643):   string mime = "audio/vorbis"
+12-15 23:29:49.518 D/CCodec  (  643):   int32_t sample-rate = 48000
+12-15 23:29:49.518 D/CCodec  (  643): }
+12-15 23:29:49.518 D/CCodec  (  643): setup formats output: AMessage(what = 0x00000000) = {
+12-15 23:29:49.518 D/CCodec  (  643):   int32_t buffer-batch-max-output-size = 0
+12-15 23:29:49.518 D/CCodec  (  643):   int32_t buffer-batch-threshold-output-size = 0
+12-15 23:29:49.518 D/CCodec  (  643):   int32_t channel-count = 1
+12-15 23:29:49.518 D/CCodec  (  643):   string mime = "audio/raw"
+12-15 23:29:49.518 D/CCodec  (  643):   int32_t sample-rate = 48000
+12-15 23:29:49.518 D/CCodec  (  643):   int32_t channel-mask = 1
+12-15 23:29:49.518 D/CCodec  (  643):   int32_t android._config-pcm-encoding = 2
+12-15 23:29:49.518 D/CCodec  (  643): }
+12-15 23:29:49.518 I/CCodecConfig(  643): query failed after returning 8 values (BAD_INDEX)
+12-15 23:29:49.518 E/mediaserver(  643): Failed to query component interface for required system resources: 6
+12-15 23:29:49.519 I/MediaCodec(  643): MediaCodec will operate in async mode
+12-15 23:29:49.519 D/MediaCodec(  643): keep callback message for reclaim
+12-15 23:29:49.520 W/Codec2Client(  643): query -- param skipped: index = 1342179345.
+12-15 23:29:49.520 W/Codec2Client(  643): query -- param skipped: index = 2415921170.
+12-15 23:29:49.520 D/C2Store (  643): Using DMABUF Heaps
+12-15 23:29:49.521 D/CCodecBufferChannel(  643): [c2.android.vorbis.decoder#800] Created input block pool with allocatorID 16 => poolID 17 - OK (0)
+12-15 23:29:49.522 I/CCodecBufferChannel(  643): [c2.android.vorbis.decoder#800] Created output block pool with allocatorID 16 => poolID 36 - OK
+12-15 23:29:49.522 D/CCodecBufferChannel(  643): [c2.android.vorbis.decoder#800] Configured output block pool ids 36 => OK
+12-15 23:29:49.524 E/Codec2-ComponentInterface(  650): We have a failed config
+12-15 23:29:49.524 I/DMABUFHEAPS(  643): Using DMA-BUF heap named: system
+12-15 23:29:49.524 D/SimpleC2Component(  650): Using output block pool with poolID 36 => got 36 - 0
+12-15 23:29:49.528 D/AudioSystem(  643): onNewServiceWithAdapter: media.audio_flinger service obtained 0x75cf476301e0
+12-15 23:29:49.529 D/AudioSystem(  643): getService: IAudioFlingerService retrieved: 0x75ceb761d1d0  IAudioFlinger cached: 0x75cf476301e0
+12-15 23:29:49.530 D/AudioFlinger(  567): Client defaulted notificationFrames to 12512 for frameCount 25024
+12-15 23:29:49.530 I/AF::PthrPatchRecord(  567): creating track with enforcement level 0
+12-15 23:29:49.532 E/AppOps  (  700): attributionTag  not declared in manifest of com.android.systemui
+12-15 23:29:49.533 E/AppOps  (  700): attributionTag  not declared in manifest of com.android.systemui
+12-15 23:29:49.533 D/MediaPlayerService(  643): onAudioDeviceUpdate deviceIds: 2
+12-15 23:29:49.534 D/AudioSystem( 1073): onNewService: media.audio_policy service obtained 0x725d65666ac0
+12-15 23:29:49.534 D/AudioTrack(  643): getTimestamp_l(18): device stall time corrected using current time 331141461862
+12-15 23:29:49.534 D/AudioSystem( 1073): getService: IAudioPolicyService retrieved: 0x725d65666ac0  cached: 0x725d65666ac0
+12-15 23:29:49.600 D/AudioFlinger(  567): mixer(0x75f66d470790) throttle end: throttle time(33)
+12-15 23:29:49.691 D/WifiClientModeImpl[37240:wlan0](  700): updateLinkLayerStatsRssiSpeedFrequencyCapabilities rssi=-50 TxLinkspeed=6 freq=2437 RxLinkSpeed=2
+12-15 23:29:49.691 D/WifiDataStall(  700): tx tput in kbps: 37000
+12-15 23:29:49.691 D/WifiDataStall(  700): rx tput in kbps: 37000
+12-15 23:29:49.691 V/WifiConfigManager(  700): Updating scan detail cache freq=2437 BSSID=02:15:b2:00:00:01 RSSI=-50 for "AndroidWifi"NONE
+12-15 23:29:49.691 D/WifiThroughputPredictor(  700):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-15 23:29:49.691 D/WifiThroughputPredictor(  700):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-15 23:29:49.691 D/WifiThroughputPredictor(  700):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-15 23:29:49.691 D/WifiThroughputPredictor(  700):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-15 23:29:49.692 D/WifiThroughputPredictor(  700):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-15 23:29:49.692 D/WifiThroughputPredictor(  700):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-15 23:29:49.692 D/WifiThroughputPredictor(  700):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-15 23:29:49.692 D/WifiThroughputPredictor(  700):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-15 23:29:49.693 I/HalDevMgr(  700): bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-15 23:29:49.693 D/WifiScoreCard(  700): BSSID update SIGNAL_POLL ID: 1163329880 SSID: "AndroidWifi", BSSID: 02:15:b2:00:00:01, MAC: 02:15:b2:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -50, Link speed: 6Mbps, Tx Link speed: 6Mbps, Max Supported Tx Link speed: 54Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Frequency: 2437MHz, Net ID: 0, Metered hint: false, score: 83, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"AndroidWifi"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>
+12-15 23:29:49.693 D/WifiScoreCard(  700): txRate: 3 txSpeed: 6
+12-15 23:29:49.693 D/WifiScoreCard(  700): network update SIGNAL_POLL "AndroidWifi" ID: 872327201 RSSI -50 txSpeed -1
+12-15 23:29:49.693 D/WifiClientModeImpl[37240:wlan0](  700):  ClientModeImpl$L2ConnectedState screen=on 3 0 "AndroidWifi" 02:15:b2:00:00:01 rssi=-50 f=2437 sc=83 link=6 tx=2.7, 0.0, 0.0 rx=2.5 bcn=0 [on:0 tx:0 rx:0 period:3003] from screen [on:0 period:162335] score=83
+12-15 23:29:50.541 D/AndroidRuntime( 5879): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-15 23:29:50.544 I/AndroidRuntime( 5879): Using default boot image
+12-15 23:29:50.544 I/AndroidRuntime( 5879): Leaving lock profiling enabled
+12-15 23:29:50.545 I/app_process( 5879): Core platform API reporting enabled by runtime option
+12-15 23:29:50.545 I/app_process( 5879): Using CollectorTypeCMC GC.
+12-15 23:29:50.592 D/nativeloader( 5879): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-15 23:29:50.598 D/nativeloader( 5879): Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-15 23:29:50.599 D/app_process( 5879): u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/9/icu") succeeded. 
+12-15 23:29:50.599 D/app_process( 5879): I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt76l.dat
+12-15 23:29:50.599 D/nativeloader( 5879): Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-15 23:29:50.599 D/nativeloader( 5879): Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-15 23:29:50.600 I/app_process( 5879): Priority-to-niceness mapping: 19, 16, 13, 10, 0, -2, -4, -5, -6, -8
+12-15 23:29:50.600 W/app_process( 5879): Unexpected CPU variant for x86: x86_64.
+12-15 23:29:50.600 W/app_process( 5879): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-15 23:29:50.601 W/app_process( 5879): ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*1947731759]#PCL[/system/framework/android.test.mock.jar*3673435773]} | PCL[])
+12-15 23:29:50.602 W/app_process( 5879): ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*3527284906]{PCL[/system/framework/android.test.base.jar*1947731759]#PCL[/system/framework/android.test.mock.jar*3673435773]}#PCL[/system/framework/android.test.base.jar*1947731759]} | PCL[/system/framework/android.test.runner.jar*3527284906])
+12-15 23:29:50.604 D/CCodecBufferChannel(  643): [c2.android.vorbis.decoder#800] buffers after EOS ignored (0 us)
+12-15 23:29:50.615 D/nativeloader( 5879): Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-15 23:29:50.615 D/AndroidRuntime( 5879): Calling main entry com.android.commands.uiautomator.Launcher
+12-15 23:29:50.617 I/AconfigPackage( 5879): android.media.swcodec.flags is mapped to com.android.media.swcodec
+12-15 23:29:50.617 I/AconfigPackage( 5879): com.android.permission.flags is mapped to com.android.permission
+12-15 23:29:50.618 I/AconfigPackage( 5879): com.android.permissioncontroller.flags is mapped to com.android.permission
+12-15 23:29:50.618 I/AconfigPackage( 5879): com.android.icu is mapped to com.android.i18n
+12-15 23:29:50.618 I/AconfigPackage( 5879): com.android.appsearch.flags is mapped to com.android.appsearch
+12-15 23:29:50.618 I/AconfigPackage( 5879): android.uprobestats.mainline.flags is mapped to com.android.uprobestats
+12-15 23:29:50.618 I/AconfigPackage( 5879): com.android.crashrecovery.flags is mapped to com.android.crashrecovery
+12-15 23:29:50.618 I/AconfigPackage( 5879): android.provider.flags is mapped to com.android.configinfrastructure
+12-15 23:29:50.618 I/AconfigPackage( 5879): com.android.server.deviceconfig is mapped to com.android.configinfrastructure
+12-15 23:29:50.618 I/AconfigPackage( 5879): com.android.compos.flags is mapped to com.android.compos
+12-15 23:29:50.618 I/AconfigPackage( 5879): com.android.art.flags is mapped to com.android.art
+12-15 23:29:50.618 I/AconfigPackage( 5879): com.android.art.rw.flags is mapped to com.android.art
+12-15 23:29:50.618 I/AconfigPackage( 5879): com.android.libcore is mapped to com.android.art
+12-15 23:29:50.618 I/AconfigPackage( 5879): com.android.telephony.flags is mapped to com.android.telephonycore
+12-15 23:29:50.618 I/AconfigPackage( 5879): com.android.media.extractor.flags is mapped to com.android.media
+12-15 23:29:50.618 I/AconfigPackage( 5879): com.android.media.mainline.flags is mapped to com.android.media
+12-15 23:29:50.618 I/AconfigPackage( 5879): com.android.wifi.flags is mapped to com.android.wifi
+12-15 23:29:50.618 I/AconfigPackage( 5879): com.android.org.conscrypt.flags is mapped to com.android.conscrypt
+12-15 23:29:50.618 I/AconfigPackage( 5879): com.android.org.conscrypt.net.flags is mapped to com.android.conscrypt
+12-15 23:29:50.618 I/AconfigPackage( 5879): com.android.healthfitness.flags is mapped to com.android.healthfitness
+12-15 23:29:50.619 I/AconfigPackage( 5879): com.android.ipsec.flags is mapped to com.android.ipsec
+12-15 23:29:50.619 I/AconfigPackage( 5879): com.android.nfc.module.flags is mapped to com.android.nfcservices
+12-15 23:29:50.619 I/AconfigPackage( 5879): com.android.adservices.ondevicepersonalization.flags is mapped to com.android.ondevicepersonalization
+12-15 23:29:50.619 I/AconfigPackage( 5879): com.android.adbd.flags is mapped to com.android.adbd
+12-15 23:29:50.619 I/AconfigPackage( 5879): com.android.bluetooth.flags is mapped to com.android.bt
+12-15 23:29:50.619 I/AconfigPackage( 5879): com.android.devicelock.flags is mapped to com.android.devicelock
+12-15 23:29:50.619 I/AconfigPackage( 5879): android.os.profiling is mapped to com.android.profiling
+12-15 23:29:50.619 I/AconfigPackage( 5879): android.os.profiling.anomaly.flags is mapped to com.android.profiling
+12-15 23:29:50.619 I/AconfigPackage( 5879): com.android.os.statsd.flags is mapped to com.android.os.statsd
+12-15 23:29:50.619 I/AconfigPackage( 5879): com.android.rkpd.flags is mapped to com.android.rkpd
+12-15 23:29:50.619 I/AconfigPackage( 5879): com.android.cellbroadcastreceiver.flags is mapped to com.android.cellbroadcast
+12-15 23:29:50.619 I/AconfigPackage( 5879): com.android.adservices.flags is mapped to com.android.adservices
+12-15 23:29:50.619 I/AconfigPackage( 5879): com.android.sdksandbox.flags is mapped to com.android.adservices
+12-15 23:29:50.619 I/AconfigPackage( 5879): com.android.uwb.flags is mapped to com.android.uwb
+12-15 23:29:50.619 I/AconfigPackage( 5879): com.android.ranging.flags is mapped to com.android.uwb
+12-15 23:29:50.619 I/AconfigPackage( 5879): android.graphics.pdf.flags is mapped to com.android.mediaprovider
+12-15 23:29:50.619 I/AconfigPackage( 5879): com.android.providers.media.flags is mapped to com.android.mediaprovider
+12-15 23:29:50.619 I/AconfigPackage( 5879): android.graphics.pdf.flags.readonly is mapped to com.android.mediaprovider
+12-15 23:29:50.620 I/AconfigPackage( 5879): com.android.tethering.mainline.beta is mapped to com.android.tethering
+12-15 23:29:50.620 I/AconfigPackage( 5879): android.net.http is mapped to com.android.tethering
+12-15 23:29:50.620 I/AconfigPackage( 5879): com.android.tethering.readonly.flags is mapped to com.android.tethering
+12-15 23:29:50.620 I/AconfigPackage( 5879): android.net.vcn is mapped to com.android.tethering
+12-15 23:29:50.620 I/AconfigPackage( 5879): com.android.net.flags is mapped to com.android.tethering
+12-15 23:29:50.620 I/AconfigPackage( 5879): com.android.tethering.beta.test is mapped to com.android.tethering
+12-15 23:29:50.620 I/AconfigPackage( 5879): com.android.nearby.flags is mapped to com.android.tethering
+12-15 23:29:50.620 I/AconfigPackage( 5879): com.android.net.ct.flags is mapped to com.android.tethering
+12-15 23:29:50.620 I/AconfigPackage( 5879): com.android.net.thread.flags is mapped to com.android.tethering
+12-15 23:29:50.620 I/AconfigPackage( 5879): com.android.system.virtualmachine.flags is mapped to com.android.virt
+12-15 23:29:50.620 E/FeatureFlagsImplExport( 5879): android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-15 23:29:50.621 D/UiAutomationConnection( 5879): Created on user UserHandle{0}
+12-15 23:29:50.621 I/UiAutomation( 5879): Initialized for user 0 on display 0
+12-15 23:29:50.621 W/UiAutomation( 5879): Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-15 23:29:50.622 D/AccessibilityManagerService(  700): changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-15 23:29:50.622 I/UiAutomationManager(  700): Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-15 23:29:50.622 V/AccessibilityManagerService(  700): onUserStateChangedLocked for userId: 0, forceUpdate: false
+12-15 23:29:50.622 V/AccessibilityUserState(  700): updateShortcutTargets: type:accessibility_shortcut_target_service, current:{}, new:{}
+12-15 23:29:50.622 V/AccessibilityUserState(  700): updateShortcutTargets: type:accessibility_button_targets, current:{}, new:{}
+12-15 23:29:50.622 V/AccessibilityUserState(  700): updateShortcutTargets: type:accessibility_gesture_targets, current:{}, new:{}
+12-15 23:29:50.622 V/AccessibilityUserState(  700): updateShortcutTargets: type:accessibility_qs_targets, current:{}, new:{}
+12-15 23:29:50.622 V/AccessibilityUserState(  700): updateShortcutTargets: type:accessibility_key_gesture_targets, current:{}, new:{}
+12-15 23:29:50.622 W/MagnificationConnectionManager(  700): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-15 23:29:50.623 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.623 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.624 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.624 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.624 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.624 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.624 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.624 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.624 V/UiAutomation( 5879): Init UiAutomation@f1cf918[id=20, displayId=0, flags=0]
+12-15 23:29:50.624 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.624 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.624 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.624 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.625 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.625 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.625 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.625 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.625 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.625 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.625 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.625 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.626 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.626 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.626 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.626 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.626 D/BatterySaverPolicy(  700): accessibility changed to true, updating policy.
+12-15 23:29:50.626 I/AiAiEcho( 1790): Settings changed for uri: content://settings/secure/accessibility_enabled
+12-15 23:29:50.626 V/AccessibilityManagerService(  700): onUserStateChangedLocked for userId: 0, forceUpdate: false
+12-15 23:29:50.627 I/AiAiEcho( 1790): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-15 23:29:50.627 V/AccessibilityUserState(  700): updateShortcutTargets: type:accessibility_shortcut_target_service, current:{}, new:{}
+12-15 23:29:50.627 V/AccessibilityUserState(  700): updateShortcutTargets: type:accessibility_button_targets, current:{}, new:{}
+12-15 23:29:50.627 V/AccessibilityUserState(  700): updateShortcutTargets: type:accessibility_gesture_targets, current:{}, new:{}
+12-15 23:29:50.627 V/AccessibilityUserState(  700): updateShortcutTargets: type:accessibility_qs_targets, current:{}, new:{}
+12-15 23:29:50.627 V/AccessibilityUserState(  700): updateShortcutTargets: type:accessibility_key_gesture_targets, current:{}, new:{}
+12-15 23:29:50.627 W/MagnificationConnectionManager(  700): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-15 23:29:50.627 I/AiAiEcho( 1790): EchoTargets: 
+12-15 23:29:50.627 I/AiAiEcho( 1790): Filtered by AiAi flag check: 
+12-15 23:29:50.627 I/AiAiEcho( 1790): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-15 23:29:50.627 I/AiAiEcho( 1790): Settings changed for uri: content://settings/secure/accessibility_enabled
+12-15 23:29:50.627 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.629 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.629 I/AiAiEcho( 1790): #remoteViewsTwiddler: feature disabled.
+12-15 23:29:50.629 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.629 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.629 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.629 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.629 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.629 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.629 I/AiAiEcho( 1790): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-15 23:29:50.629 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.629 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.630 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.630 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.630 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.630 D/AccessibilityManagerService(  700): .getAccessibilityShortcutTargets {shortcutType=32, userId=0}
+12-15 23:29:50.630 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.630 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.630 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:50.630 I/AiAiEcho( 1790): EchoTargets: 
+12-15 23:29:50.630 I/AiAiEcho( 1790): Filtered by AiAi flag check: 
+12-15 23:29:50.630 I/AiAiEcho( 1790): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-15 23:29:50.630 I/AiAiEcho( 1790): #remoteViewsTwiddler: feature disabled.
+12-15 23:29:50.630 I/AiAiEcho( 1790): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-15 23:29:50.630 I/AiAiEcho( 1790): EchoTargets: 
+12-15 23:29:50.630 I/AiAiEcho( 1790): Filtered by AiAi flag check: 
+12-15 23:29:50.630 I/AiAiEcho( 1790): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-15 23:29:50.631 I/AiAiEcho( 1790): #remoteViewsTwiddler: feature disabled.
+12-15 23:29:50.631 I/AiAiEcho( 1790): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-15 23:29:50.631 I/AiAiEcho( 1790): EchoTargets: 
+12-15 23:29:50.631 I/AiAiEcho( 1790): Filtered by AiAi flag check: 
+12-15 23:29:50.631 I/AiAiEcho( 1790): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-15 23:29:50.631 I/AiAiEcho( 1790): #remoteViewsTwiddler: feature disabled.
+12-15 23:29:50.631 I/AiAiEcho( 1790): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-15 23:29:50.631 I/AiAiEcho( 1790): EchoTargets: 
+12-15 23:29:50.631 I/AiAiEcho( 1790): Filtered by AiAi flag check: 
+12-15 23:29:50.631 I/AiAiEcho( 1790): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-15 23:29:50.631 I/AiAiEcho( 1790): #remoteViewsTwiddler: feature disabled.
+12-15 23:29:50.631 I/AiAiEcho( 1790): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-15 23:29:50.632 I/AiAiEcho( 1790): EchoTargets: 
+12-15 23:29:50.632 I/AiAiEcho( 1790): Filtered by AiAi flag check: 
+12-15 23:29:50.632 I/AiAiEcho( 1790): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-15 23:29:50.632 I/AiAiEcho( 1790): #remoteViewsTwiddler: feature disabled.
+12-15 23:29:50.632 I/AiAiEcho( 1790): #postPredictionTargets: Sending updates to UISurface ambientcue with targets# 0 (types=[])
+12-15 23:29:50.632 I/AmbientCueRepository( 1073): Receiving SmartSpace targets # 0
+12-15 23:29:50.632 I/AiAiEcho( 1790): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-15 23:29:50.632 I/AiAiEcho( 1790): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-15 23:29:50.632 W/SsPagerDots( 1073): Total number of pages invalid: 0. Assuming 1 page.
+12-15 23:29:50.633 I/AiAiEcho( 1790): #postPredictionTargets: Sending updates to UISurface ambientcue with targets# 0 (types=[])
+12-15 23:29:50.633 I/AmbientCueRepository( 1073): Receiving SmartSpace targets # 0
+12-15 23:29:50.633 I/AiAiEcho( 1790): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-15 23:29:50.634 I/AiAiEcho( 1790): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-15 23:29:50.637 W/SsPagerDots( 1073): Total number of pages invalid: 0. Assuming 1 page.
+12-15 23:29:50.652 D/SsBaseTemplateCard( 1348): Passed-in item info is null
+12-15 23:29:50.652 D/SsBaseTemplateCard( 1348): Passed-in item info is null
+12-15 23:29:50.652 D/SsBaseTemplateCard( 1348): Passed-in item info is null
+12-15 23:29:50.652 D/SsBaseTemplateCard( 1348): Passed-in item info is null
+12-15 23:29:50.652 I/SsBaseTemplateCard( 1348): Secondary card pane is null
+12-15 23:29:50.756 D/AudioFlinger(  567): mixer(0x75f66d470790) throttle end: throttle time(35)
+12-15 23:29:50.865 D/AudioTrack(  643): stop(18): called with 82980 frames delivered
+12-15 23:29:50.865 E/AppOps  (  700): attributionTag  not declared in manifest of com.android.systemui
+12-15 23:29:50.866 E/AppOps  (  700): attributionTag  not declared in manifest of com.android.systemui
+12-15 23:29:50.866 W/libprocessgroup(  643): A JoinCgroup action in the SystemMemoryProcess profile is used for controller memory in the cgroup v2 hierarchy and will be ignored
+12-15 23:29:51.284 D/RingtonePlayer( 1073): onCompletion() abandoning AudioFocus
+12-15 23:29:51.285 I/MediaFocusControl(  700): abandonAudioFocus() from uid/pid 10185/1073 clientId=android.media.AudioManager@30136f0 callingPack=com.android.systemui
+12-15 23:29:51.285 D/RingtonePlayer( 1073): onCompletion queue size=0
+12-15 23:29:51.285 D/RingtonePlayer( 1073): in onCompletion quitting looper Looper (Thread-7, tid 101) {5bf920d}
+12-15 23:29:51.285 I/NotificationPlayer( 1073): About to release MediaPlayer piid:175 due to onCompletion
+12-15 23:29:51.285 V/MediaPlayer( 1073): resetDrmState:  mDrmInfo=null mDrmProvisioningThread=null mPrepareDrmInProgress=false mActiveDrmScheme=false
+12-15 23:29:51.285 V/MediaPlayer( 1073): cleanDrmObj: mDrmObj=null mDrmSessionId=null
+12-15 23:29:51.285 D/NuPlayerDriver(  643): reset(0x75cfa76117d0) at state 6
+12-15 23:29:51.287 I/hw-BpHwBinder(  643): onLastStrongRef automatically unlinking death recipients
+12-15 23:29:51.287 I/hw-BpHwBinder(  650): onLastStrongRef automatically unlinking death recipients
+12-15 23:29:51.287 I/hw-BpHwBinder(  650): onLastStrongRef automatically unlinking death recipients
+12-15 23:29:51.288 D/BufferPoolAccessor2.0(  650): Destruction - bufferpool2 0x7151afa11ce8 cached: 0/0M, 0/0% in use; allocs: 0, 0% recycled; transfers: 0, 0% unfetched
+12-15 23:29:51.289 D/NuPlayerDriver(  643): notifyResetComplete(0x75cfa76117d0)
+12-15 23:29:51.289 W/AMessage(  643): failed to post message as target looper for handler 0 is gone.
+12-15 23:29:51.534 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.630 W/View    ( 1073): couldn't find view with id 16909369
+12-15 23:29:51.634 I/AccessibilityNodeInfoDumper( 5879): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@42755b; boundsInParent: Rect(0, 0 - 126, 0); boundsInScreen: Rect(42, 640 - 168, 640); boundsInWindow: Rect(42, 640 - 168, 640); packageName: com.android.systemui; className: android.widget.Button; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.android.systemui:id/veto; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-15 23:29:51.636 I/AccessibilityNodeInfoDumper( 5879): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@cf35a; boundsInParent: Rect(0, 0 - 126, 0); boundsInScreen: Rect(42, 1161 - 168, 1161); boundsInWindow: Rect(42, 1161 - 168, 1161); packageName: com.android.systemui; className: android.widget.Button; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.android.systemui:id/veto; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-15 23:29:51.638 W/View    ( 1073): couldn't find view with id 16909369
+12-15 23:29:51.643 I/AccessibilityNodeInfoDumper( 5879): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@eb211; boundsInParent: Rect(0, 0 - 126, 0); boundsInScreen: Rect(42, 1261 - 168, 1261); boundsInWindow: Rect(42, 1261 - 168, 1261); packageName: com.android.systemui; className: android.widget.Button; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.android.systemui:id/veto; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-15 23:29:51.644 I/AccessibilityNodeInfoDumper( 5879): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@100f2e; boundsInParent: Rect(0, 0 - 126, 0); boundsInScreen: Rect(42, 1333 - 168, 1333); boundsInWindow: Rect(42, 1333 - 168, 1333); packageName: com.android.systemui; className: android.widget.Button; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.android.systemui:id/veto; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-15 23:29:51.649 I/AccessibilityNodeInfoDumper( 5879): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@ba180; boundsInParent: Rect(0, 0 - 126, 0); boundsInScreen: Rect(42, 1431 - 168, 1431); boundsInWindow: Rect(42, 1431 - 168, 1431); packageName: com.android.systemui; className: android.widget.Button; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.android.systemui:id/veto; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-15 23:29:51.657 I/AccessibilityNodeInfoDumper( 5879): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@23b3f; boundsInParent: Rect(0, 0 - 0, 62); boundsInScreen: Rect(168, 0 - 168, 62); boundsInWindow: Rect(168, 0 - 168, 62); packageName: com.android.systemui; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.android.systemui:id/date; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-15 23:29:51.657 I/AccessibilityNodeInfoDumper( 5879): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@23f00; boundsInParent: Rect(0, 0 - 411, 63); boundsInScreen: Rect(627, 0 - 1038, 63); boundsInWindow: Rect(627, 0 - 1038, 63); packageName: com.android.systemui; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.android.systemui:id/carrier_group; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-15 23:29:51.673 I/AccessibilityNodeInfoDumper( 5879): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@73f15; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(819, 31 - 819, 31); boundsInWindow: Rect(819, 31 - 819, 31); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-15 23:29:51.673 I/AccessibilityNodeInfoDumper( 5879): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@71209; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(819, 31 - 819, 31); boundsInWindow: Rect(819, 31 - 819, 31); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-15 23:29:51.676 I/AccessibilityNodeInfoDumper( 5879): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@3a39f; boundsInParent: Rect(0, 0 - 0, 63); boundsInScreen: Rect(1027, 0 - 1027, 63); boundsInWindow: Rect(1027, 0 - 1027, 63); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.android.systemui:id/privacy_container; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-15 23:29:51.677 W/AccessibilityNodeInfoDumper( 5879): Fetch time: 45ms
+12-15 23:29:51.679 V/AccessibilityManagerService(  700): onUserStateChangedLocked for userId: 0, forceUpdate: false
+12-15 23:29:51.680 V/AccessibilityUserState(  700): updateShortcutTargets: type:accessibility_shortcut_target_service, current:{}, new:{}
+12-15 23:29:51.680 V/AccessibilityUserState(  700): updateShortcutTargets: type:accessibility_button_targets, current:{}, new:{}
+12-15 23:29:51.680 V/AccessibilityUserState(  700): updateShortcutTargets: type:accessibility_gesture_targets, current:{}, new:{}
+12-15 23:29:51.680 V/AccessibilityUserState(  700): updateShortcutTargets: type:accessibility_qs_targets, current:{}, new:{}
+12-15 23:29:51.680 V/AccessibilityUserState(  700): updateShortcutTargets: type:accessibility_key_gesture_targets, current:{}, new:{}
+12-15 23:29:51.680 W/MagnificationConnectionManager(  700): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-15 23:29:51.680 D/AccessibilityManagerService(  700): restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-15 23:29:51.680 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.680 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.680 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.680 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.680 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.680 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.680 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.680 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.680 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.680 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.680 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.680 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.680 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.680 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.680 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.681 D/AndroidRuntime( 5879): Shutting down VM
+12-15 23:29:51.681 W/libbinder.IPCThreadState( 5879): call to talkWithDriver in joinThreadPool returned error: -9 (Bad file descriptor), FD: -1
+12-15 23:29:51.681 W/libbinder.IPCThreadState( 5879): call to talkWithDriver in joinThreadPool returned error: -9 (Bad file descriptor), FD: -1
+12-15 23:29:51.681 I/AiAiEcho( 1790): Settings changed for uri: content://settings/secure/accessibility_enabled
+12-15 23:29:51.682 W/libbinder.IPCThreadState( 5879): call to talkWithDriver in joinThreadPool returned error: -9 (Bad file descriptor), FD: -1
+12-15 23:29:51.683 I/AiAiEcho( 1790): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-15 23:29:51.683 I/AiAiEcho( 1790): EchoTargets: 
+12-15 23:29:51.683 I/AiAiEcho( 1790): Filtered by AiAi flag check: 
+12-15 23:29:51.683 I/AiAiEcho( 1790): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-15 23:29:51.683 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.684 I/AiAiEcho( 1790): #remoteViewsTwiddler: feature disabled.
+12-15 23:29:51.684 I/AiAiEcho( 1790): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-15 23:29:51.684 I/AiAiEcho( 1790): EchoTargets: 
+12-15 23:29:51.684 I/AiAiEcho( 1790): Filtered by AiAi flag check: 
+12-15 23:29:51.684 I/AiAiEcho( 1790): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-15 23:29:51.684 I/AiAiEcho( 1790): #remoteViewsTwiddler: feature disabled.
+12-15 23:29:51.684 I/AiAiEcho( 1790): Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-15 23:29:51.684 I/AiAiEcho( 1790): EchoTargets: 
+12-15 23:29:51.684 I/AiAiEcho( 1790): Filtered by AiAi flag check: 
+12-15 23:29:51.684 I/AiAiEcho( 1790): [CONTEXT ratelimit_period="10 SECONDS" ]
+12-15 23:29:51.684 I/AiAiEcho( 1790): #remoteViewsTwiddler: feature disabled.
+12-15 23:29:51.685 I/AiAiEcho( 1790): #postPredictionTargets: Sending updates to UISurface ambientcue with targets# 0 (types=[])
+12-15 23:29:51.685 I/AiAiEcho( 1790): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-15 23:29:51.685 I/AiAiEcho( 1790): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-15 23:29:51.685 W/SsPagerDots( 1073): Total number of pages invalid: 0. Assuming 1 page.
+12-15 23:29:51.689 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.689 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.689 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.689 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.689 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.690 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.690 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.690 W/libbinder.IPCThreadState(  700): Sending oneway calls to frozen process.
+12-15 23:29:51.690 D/BatterySaverPolicy(  700): accessibility changed to false, updating policy.
+12-15 23:29:51.692 I/AmbientCueRepository( 1073): Receiving SmartSpace targets # 0
+12-15 23:29:51.717 D/SsBaseTemplateCard( 1348): Passed-in item info is null
+12-15 23:29:51.717 D/SsBaseTemplateCard( 1348): Passed-in item info is null
+12-15 23:29:51.717 D/SsBaseTemplateCard( 1348): Passed-in item info is null
+12-15 23:29:51.717 D/SsBaseTemplateCard( 1348): Passed-in item info is null
+12-15 23:29:51.717 I/SsBaseTemplateCard( 1348): Secondary card pane is null
+12-15 23:29:52.660 W/libbinder.BackendUnifiedServiceManager( 5899): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: SurfaceFlingerAIDL
+12-15 23:29:52.661 W/libbinder.BpBinder( 5899): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-15 23:29:52.661 W/libbinder.ProcessState( 5899): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-15 23:29:52.695 D/WifiClientModeImpl[37240:wlan0](  700): updateLinkLayerStatsRssiSpeedFrequencyCapabilities rssi=-50 TxLinkspeed=18 freq=2437 RxLinkSpeed=2
+12-15 23:29:52.695 D/WifiDataStall(  700): tx tput in kbps: 37000
+12-15 23:29:52.695 D/WifiDataStall(  700): rx tput in kbps: 37000
+12-15 23:29:52.696 V/WifiConfigManager(  700): Updating scan detail cache freq=2437 BSSID=02:15:b2:00:00:01 RSSI=-50 for "AndroidWifi"NONE
+12-15 23:29:52.696 D/WifiThroughputPredictor(  700):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-15 23:29:52.696 D/WifiThroughputPredictor(  700):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-15 23:29:52.696 D/WifiThroughputPredictor(  700):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-15 23:29:52.696 D/WifiThroughputPredictor(  700):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-15 23:29:52.696 D/WifiThroughputPredictor(  700):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-15 23:29:52.696 D/WifiThroughputPredictor(  700):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-15 23:29:52.696 D/WifiThroughputPredictor(  700):  utilization (LLS) 80 isBluetoothConnected: false final utilization: 80
+12-15 23:29:52.696 D/WifiThroughputPredictor(  700):  BW: 0 RSSI: -50 Nss: 1 Mode: 1 symDur: 4000 snrDb 30 bitPerTone: 4500 rate: 54 throughput: 37
+12-15 23:29:52.696 I/HalDevMgr(  700): bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-15 23:29:52.696 D/WifiScoreCard(  700): BSSID update SIGNAL_POLL ID: 1163329880 SSID: "AndroidWifi", BSSID: 02:15:b2:00:00:01, MAC: 02:15:b2:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -50, Link speed: 18Mbps, Tx Link speed: 18Mbps, Max Supported Tx Link speed: 54Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Frequency: 2437MHz, Net ID: 0, Metered hint: false, score: 83, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"AndroidWifi"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>
+12-15 23:29:52.696 D/WifiScoreCard(  700): txRate: 2 txSpeed: 18
+12-15 23:29:52.697 D/WifiScoreCard(  700): network update SIGNAL_POLL "AndroidWifi" ID: 872327201 RSSI -50 txSpeed -1
+12-15 23:29:52.697 D/WifiClientModeImpl[37240:wlan0](  700):  ClientModeImpl$L2ConnectedState screen=on 3 0 "AndroidWifi" 02:15:b2:00:00:01 rssi=-50 f=2437 sc=83 link=18 tx=1.6, 0.0, 0.0 rx=1.7 bcn=0 [on:0 tx:0 rx:0 period:3004] from screen [on:0 period:165339] score=83
+12-15 23:29:52.875 I/servicemanager(    0): Caller(pid=5899,uid=2000,sid=u:r:shell:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+12-15 23:29:52.879 I/servicemanager(    0): Caller(pid=5899,uid=2000,sid=u:r:shell:s0) Found android.hardware.graphics.allocator.IAllocator/default in device VINTF manifest.
+12-15 23:29:52.882 I/servicemanager(    0): Caller(pid=5899,uid=2000,sid=u:r:shell:s0) Found mapper/ranchu in device VINTF manifest.
