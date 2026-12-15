@@ -4,7 +4,7 @@ Paste-ready text for the Superteam Earn submission form.
 
 - **GitHub repo:** https://github.com/livebags-team/livebags
 - **APK / live link:** https://livebags-proxy.vercel.app/v1/app/apk (direct download of the latest CI build; also on https://github.com/livebags-team/livebags/releases)
-- **Demo video (≤3 min):** https://x.com/livebagsx/status/2132967750326775881
+- **Demo video (≤3 min):** https://x.com/livebagsx/status/2132979098360381653
 
 ---
 
