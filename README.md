@@ -6,15 +6,17 @@
 
 **Secure the bag without opening the app.** When the pump hits, tap the bag on its Live Update — right from the lock screen. LiveBags zips it shut, your wallet approves the sale, and the profit is bagged. The LiveBags app never opens.
 
+**▶ Demo video:** https://x.com/livebagsx/status/2132967750326775881 · **📲 Install the APK:** https://livebags-proxy.vercel.app/v1/app/apk
+
 Built for the **Long Tail hackathon** (CoinGecko API × Superteam), *Seeker Mobile Apps* track. All code in this repository was written from **10 Dec 2026** onwards, scaffolded from Solana Mobile's official `kotlin-compose-minimal` template.
 
 ## Screenshots
 
-| Lock screen | Notification shade | Profit bagged | Desk mode |
+| Lock screen | Notification shade | Bag closed | Desk mode |
 |---|---|---|---|
 | <img src="docs/screenshots/01-lock-screen.png" width="200"> | <img src="docs/screenshots/02-notification-shade.png" width="200"> | <img src="docs/screenshots/03-profit-bagged.png" width="200"> | <img src="docs/screenshots/04-desk-mode.png" width="320"> |
 
-*(Captured on the Android 16 CI emulator.)* The product-film source (HTML scenes, synthesized soundtrack, render scripts) is in `docs/demo-film/`; the rendered demo video is linked in the submission.
+*(Captured on the Android 16 CI emulator.)* The product-film source (HTML scenes, synthesized soundtrack, render scripts) is in `docs/demo-film/`; the demo video is at https://x.com/livebagsx/status/2132967750326775881.
 
 ## Secure the bag without opening the app
 
@@ -90,7 +92,7 @@ cd android
 ./gradlew :app:assembleDebug -Plivebags.proxyUrl=https://…     # point it at a deployed proxy
 ```
 
-The latest debug APK is attached to the newest [GitHub release](../../releases) — install it on any Android 8+ device (Live Updates are best on Android 16 / Seeker).
+The latest debug APK downloads directly from https://livebags-proxy.vercel.app/v1/app/apk (always the newest CI build) and is also attached to the newest [GitHub release](../../releases) — install it on any Android 8+ device (Live Updates are best on Android 16 / Seeker).
 
 ## Judge quick test (no funds needed)
 

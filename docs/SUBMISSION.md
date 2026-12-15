@@ -1,10 +1,10 @@
 # LiveBags — Long Tail submission (Seeker Mobile Apps track)
 
-Paste-ready text for the Superteam Earn submission form. Fill the three links before submitting.
+Paste-ready text for the Superteam Earn submission form.
 
 - **GitHub repo:** https://github.com/livebags-team/livebags
-- **APK:** https://github.com/livebags-team/livebags/releases (latest `dev-latest` → `livebags.apk`)
-- **Demo video (≤3 min):** <add YouTube/Loom/X link>
+- **APK / live link:** https://livebags-proxy.vercel.app/v1/app/apk (direct download of the latest CI build; also on https://github.com/livebags-team/livebags/releases)
+- **Demo video (≤3 min):** https://x.com/livebagsx/status/2132967750326775881
 
 ---
 
