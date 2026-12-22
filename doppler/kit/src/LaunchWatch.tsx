@@ -25,7 +25,7 @@ export function LaunchWatch({ data, explorer }: { data: LaunchState; explorer?: 
         </div>
       )}
       <ul className="lb-trades">
-        {data.recent.length === 0 && <li className="lb-muted">No trades in the last {data.window.minutes} minutes.</li>}
+        {data.recent.length === 0 && <li className="lb-muted lb-empty">No trades in the last {data.window.minutes} minutes.</li>}
         {data.recent.slice(0, 12).map((t) => (
           <li key={t.tx + t.side + t.amountNumeraire}>
             <span className={t.side === 'buy' ? 'lb-up' : 'lb-down'}>{t.side === 'buy' ? 'Buy' : 'Sell'}</span>

@@ -31,3 +31,4 @@
 .lb-trades { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; font-variant-numeric:tabular-nums; }
 .lb-trades li { display:grid; grid-template-columns:60px 1fr auto; gap:8px; font-size:14px; }
 .lb-trades a { color:var(--lb-muted); }
+.lb-trades li.lb-empty { display:block; }
