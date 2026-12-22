@@ -9,6 +9,8 @@ export interface ChainConfig {
   explorer: string;
   rpcEnv: string;
   defaultRpc: string;
+  /** Extra public RPCs tried in order when the first one fails (some public RPCs refuse log queries). */
+  fallbackRpcs?: string[];
   /** CoinGecko on-chain network id, used only to turn the numeraire into dollars. */
   geckoNetwork: string;
   wrappedNative: `0x${string}`;
@@ -18,7 +20,7 @@ export interface ChainConfig {
 export const CHAINS: Record<ChainKey, ChainConfig> = {
   base: {
     key: 'base', id: 8453, name: 'Base', urVersion: '2.0', explorer: 'https://basescan.org',
-    rpcEnv: 'BASE_RPC_URL', defaultRpc: 'https://mainnet.base.org', geckoNetwork: 'base',
+    rpcEnv: 'BASE_RPC_URL', defaultRpc: 'https://base-rpc.publicnode.com', fallbackRpcs: ['https://base.llamarpc.com', 'https://mainnet.base.org'], geckoNetwork: 'base',
     wrappedNative: '0x4200000000000000000000000000000000000006',
   },
   robinhood: {

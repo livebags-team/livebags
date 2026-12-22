@@ -1,6 +1,6 @@
 // Server-side Doppler reads and swap building on EVM chains. Every price and every trade goes
 // through the token's own Doppler pool (doppler-sdk + Doppler's Universal Router), never an aggregator.
-import { createPublicClient, http, erc20Abi, parseAbi, type PublicClient, type Hex } from 'viem';
+import { createPublicClient, http, fallback, erc20Abi, parseAbi, type PublicClient, type Hex } from 'viem';
 import {
   DopplerSDK, getAddresses, airlockAbi, computePoolId, normalizePoolKey, tickToPrice,
 } from '@whetstone-research/doppler-sdk/evm';
@@ -16,7 +16,8 @@ export function clientFor(chain: ChainConfig): PublicClient {
   if (hit) return hit;
   const rpc = process.env[chain.rpcEnv] || chain.defaultRpc;
   if (!rpc) throw new Error(`${chain.name} needs ${chain.rpcEnv} set on the API.`);
-  const c = createPublicClient({ transport: http(rpc, { batch: true, retryCount: 2, timeout: 12_000 }) }) as PublicClient;
+  const urls = [rpc, ...(process.env[chain.rpcEnv] ? [] : chain.fallbackRpcs ?? [])];
+  const c = createPublicClient({ transport: fallback(urls.map((u) => http(u, { batch: true, retryCount: 1, timeout: 10_000 }))) }) as PublicClient;
   clients.set(chain.key, c);
   return c;
 }
@@ -264,15 +265,15 @@ export async function recentLaunches(chainKey: string, limit = 12): Promise<Arra
   const found: Array<{ asset: Hex; block: bigint }> = [];
   let lastError: unknown = null, okWindows = 0;
   // Walk back in small windows: public RPCs cap getLogs ranges.
-  for (let i = 0; i < 6 && found.length < limit; i++) {
-    const to = latest - BigInt(i) * 2000n;
+  for (let i = 0; i < 10 && found.length < limit; i++) {
+    const to = latest - BigInt(i) * 1000n;
     try {
-      const logs = await client.getLogs({ address: airlock, event: createEvent, fromBlock: to - 1999n, toBlock: to });
+      const logs = await client.getLogs({ address: airlock, event: createEvent, fromBlock: to - 999n, toBlock: to });
       okWindows++;
       for (const l of logs.reverse()) found.push({ asset: l.args.asset as Hex, block: l.blockNumber as bigint });
     } catch (e) { lastError = e; }
   }
-  if (okWindows === 0 && lastError) throw new Error(`Could not read Doppler launches: ${(lastError as Error).message.split('\n')[0]}`);
+  if (okWindows === 0 && lastError) throw new Error(`Could not read Doppler launches: ${String((lastError as { details?: string }).details ?? (lastError as Error).message).split('\n')[0]}`);
   const top = found.slice(0, limit);
   const tokens = await Promise.all(top.map((f) => readToken(client, f.asset).then((t) => ({ ...t, block: f.block.toString() })).catch(() => null)));
   return tokens.filter((t): t is TokenInfo & { block: string } => t != null);
