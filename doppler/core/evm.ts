@@ -268,14 +268,19 @@ export async function recentLaunches(chainKey: string, limit = 12): Promise<Arra
   const latest = await client.getBlockNumber();
   const found: Array<{ asset: Hex; block: bigint }> = [];
   let lastError: unknown = null, okWindows = 0;
-  // Walk back in small windows: public RPCs cap getLogs ranges.
-  for (let i = 0; i < 10 && found.length < limit; i++) {
-    const to = latest - BigInt(i) * 1000n;
-    try {
-      const logs = await client.getLogs({ address: airlock, event: createEvent, fromBlock: to - 999n, toBlock: to });
-      okWindows++;
-      for (const l of logs.reverse()) found.push({ asset: l.args.asset as Hex, block: l.blockNumber as bigint });
-    } catch (e) { lastError = e; }
+  // Walk back in 5,000-block windows (about 3 hours on Base), four at a time: public RPCs cap getLogs ranges.
+  const W = 5000n;
+  for (let batch = 0; batch < 4 && found.length < limit; batch++) {
+    const windows = [0, 1, 2, 3].map((j) => BigInt(batch * 4 + j));
+    const results = await Promise.all(windows.map(async (i) => {
+      const to = latest - i * W;
+      try {
+        const logs = await client.getLogs({ address: airlock, event: createEvent, fromBlock: to - W + 1n, toBlock: to });
+        okWindows++;
+        return logs.reverse().map((l) => ({ asset: l.args.asset as Hex, block: l.blockNumber as bigint }));
+      } catch (e) { lastError = e; return []; }
+    }));
+    for (const r of results) found.push(...r);
   }
   if (okWindows === 0 && lastError) throw new Error(`Could not read Doppler launches: ${String((lastError as { details?: string }).details ?? (lastError as Error).message).split('\n')[0]}`);
   const top = found.slice(0, limit);
