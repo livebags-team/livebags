@@ -9,13 +9,16 @@ export async function numeraireUsd(chain: ChainConfig, address: `0x${string}`): 
   const k = `${chain.geckoNetwork}:${address.toLowerCase()}`;
   const hit = cache.get(k);
   if (hit && Date.now() - hit.at < TTL) return hit.usd;
-  const key = process.env.COINGECKO_API_KEY;
+  const key = (process.env.COINGECKO_API_KEY ?? '').trim();
   const pro = process.env.COINGECKO_PLAN !== 'demo';
-  const base = key ? (pro ? 'https://pro-api.coingecko.com/api/v3' : 'https://api.coingecko.com/api/v3') : 'https://api.coingecko.com/api/v3';
+  // With the LiveBags CoinGecko key: CoinGecko's on-chain API. Without one: GeckoTerminal's keyless public API.
+  const url = key
+    ? `${pro ? 'https://pro-api.coingecko.com/api/v3' : 'https://api.coingecko.com/api/v3'}/onchain/simple/networks/${chain.geckoNetwork}/token_price/${address.toLowerCase()}`
+    : `https://api.geckoterminal.com/api/v2/simple/networks/${chain.geckoNetwork}/token_price/${address.toLowerCase()}`;
   const headers: Record<string, string> = { accept: 'application/json' };
   if (key) headers[pro ? 'x-cg-pro-api-key' : 'x-cg-demo-api-key'] = key;
   try {
-    const r = await fetch(`${base}/onchain/simple/networks/${chain.geckoNetwork}/token_price/${address.toLowerCase()}`, { headers, signal: AbortSignal.timeout(5000) });
+    const r = await fetch(url, { headers, signal: AbortSignal.timeout(5000) });
     if (!r.ok) return hit?.usd ?? null;
     const j = (await r.json()) as { data?: { attributes?: { token_prices?: Record<string, string> } } };
     const v = Number(j.data?.attributes?.token_prices?.[address.toLowerCase()]);
