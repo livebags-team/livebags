@@ -13,9 +13,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const txh = q(req, 'tx');
     if (txh && /^0x[0-9a-fA-F]{64}$/.test(txh)) {
       const [tx, rc] = await Promise.all([client.getTransaction({ hash: txh as `0x${string}` }), client.getTransactionReceipt({ hash: txh as `0x${string}` })]);
-      return { to: tx.to, from: tx.from, selector: tx.input.slice(0, 10), logs: rc.logs.map((l) => ({ address: l.address, topic0: l.topics[0], topics: l.topics })) };
+      return { to: tx.to, from: tx.from, selector: tx.input.slice(0, 10), input: q(req, 'input') ? tx.input : undefined, logs: rc.logs.map((l) => ({ address: l.address, topic0: l.topics[0], topics: l.topics })) };
     }
     const latest = await client.getBlockNumber();
+    const pool = q(req, 'pool');
+    if (pool && /^0x[0-9a-fA-F]{64}$/.test(pool)) {
+      const latestB = await client.getBlockNumber();
+      const pm = getAddresses(chain.id).poolManager as `0x${string}`;
+      const swaps = await client.request({ method: 'eth_getLogs', params: [{ address: pm, topics: ['0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f', pool], fromBlock: `0x${(latestB - 20000n).toString(16)}`, toBlock: `0x${latestB.toString(16)}` }] } as never) as Array<{ transactionHash: string; topics: string[] }>;
+      return { count: swaps.length, senders: [...new Set(swaps.map((l) => l.topics[2]))], txs: swaps.slice(-8).map((l) => ({ tx: l.transactionHash, sender: l.topics[2] })) };
+    }
     const blocks = BigInt(Math.min(5000, Number(q(req, 'blocks') ?? 500) || 500));
     const which = q(req, 'contract') ?? 'airlock';
     const airlock = ((getAddresses(chain.id) as unknown as Record<string, string>)[which] ?? getAddresses(chain.id).airlock) as `0x${string}`;

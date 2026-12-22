@@ -94,7 +94,11 @@ export async function resolvePool(chain: ChainConfig, asset: Hex): Promise<Resol
     .filter(Boolean).map((a) => String(a).toLowerCase());
   if (multicurveInits.includes(poolInitializer.toLowerCase())) {
     const state = await (await sdk.getMulticurvePool(asset)).getState();
-    const stage = Number(state.status) === 3 ? 'migrated' : migrated ? 'graduated' : 'live';
+    // Pool status from the initializer. DopplerHookInitializer: 1 Initialized, 2 Locked, 3 Graduated, 4 Exited.
+    // Other multicurve initializers: 1 Initialized, 2 Locked, 3 Exited.
+    const st = Number(state.status);
+    const hookInit = [addrs.dopplerHookInitializer, addrs.rehypeDopplerHookInitializer].filter(Boolean).map((a) => String(a).toLowerCase()).includes(poolInitializer.toLowerCase());
+    const stage: TokenState['stage'] = st <= 2 ? 'live' : hookInit ? (st === 3 ? 'graduated' : 'migrated') : 'migrated';
     return { kind: 'multicurve', stage, poolKey: state.poolKey as PoolKey, numeraire, farTick: state.farTick, integrator, totalSupply };
   }
   if (addrs.v4Initializer && poolInitializer.toLowerCase() === String(addrs.v4Initializer).toLowerCase()) {
