@@ -1,0 +1,254 @@
+// Server-side Doppler reads and swap building on EVM chains. Every price and every trade goes
+// through the token's own Doppler pool (doppler-sdk + Doppler's Universal Router), never an aggregator.
+import { createPublicClient, http, erc20Abi, parseAbi, type PublicClient, type Hex } from 'viem';
+import {
+  DopplerSDK, getAddresses, airlockAbi, computePoolId, normalizePoolKey, tickToPrice,
+} from '@whetstone-research/doppler-sdk/evm';
+import { CHAINS, NATIVE, chainByKey, type ChainConfig } from './chains.js';
+import { applySlippage } from './bag.js';
+import { encodeV4ExactInSingle, permit2Abi, MAX_UINT160, MAX_UINT256 } from './router.js';
+import { numeraireUsd } from './prices.js';
+import type { ChainKey, LaunchState, PoolKey, Quote, TokenInfo, TokenState, TxStep } from './types.js';
+
+const clients = new Map<ChainKey, PublicClient>();
+export function clientFor(chain: ChainConfig): PublicClient {
+  const hit = clients.get(chain.key);
+  if (hit) return hit;
+  const rpc = process.env[chain.rpcEnv] || chain.defaultRpc;
+  if (!rpc) throw new Error(`${chain.name} needs ${chain.rpcEnv} set on the API.`);
+  const c = createPublicClient({ transport: http(rpc, { batch: true, retryCount: 2, timeout: 12_000 }) }) as PublicClient;
+  clients.set(chain.key, c);
+  return c;
+}
+
+function sdkFor(chain: ChainConfig) {
+  return new DopplerSDK({ publicClient: clientFor(chain) as never, chainId: chain.id });
+}
+
+const nameAbi = parseAbi(['function name() view returns (string)', 'function symbol() view returns (string)', 'function decimals() view returns (uint8)', 'function tokenURI() view returns (string)']);
+
+async function readToken(client: PublicClient, address: Hex): Promise<TokenInfo> {
+  const [name, symbol, decimals] = await Promise.all([
+    client.readContract({ address, abi: nameAbi, functionName: 'name' }).catch(() => 'Unknown'),
+    client.readContract({ address, abi: nameAbi, functionName: 'symbol' }).catch(() => '???'),
+    client.readContract({ address, abi: nameAbi, functionName: 'decimals' }).catch(() => 18),
+  ]);
+  const image = await client
+    .readContract({ address, abi: nameAbi, functionName: 'tokenURI' })
+    .then((u) => resolveImage(String(u)))
+    .catch(() => undefined);
+  return { address, name: String(name), symbol: String(symbol), decimals: Number(decimals), image };
+}
+
+/** Doppler tokens carry a tokenURI with JSON metadata (name, image). Keep only an https or ipfs image. */
+async function resolveImage(uri: string): Promise<string | undefined> {
+  const toHttp = (u: string) => (u.startsWith('ipfs://') ? `https://ipfs.io/ipfs/${u.slice(7)}` : u);
+  try {
+    let meta: { image?: string } | undefined;
+    if (uri.startsWith('data:application/json')) {
+      const body = uri.includes('base64,') ? Buffer.from(uri.split('base64,')[1], 'base64').toString() : decodeURIComponent(uri.split(',')[1]);
+      meta = JSON.parse(body);
+    } else if (/^(https|ipfs):\/\//.test(uri)) {
+      const r = await fetch(toHttp(uri), { signal: AbortSignal.timeout(4000) });
+      if (r.ok) meta = await r.json();
+    }
+    const img = meta?.image ? toHttp(meta.image) : undefined;
+    return img && img.startsWith('https://') ? img : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function readNumeraire(chain: ChainConfig, client: PublicClient, address: Hex) {
+  if (address.toLowerCase() === NATIVE) return { address, symbol: 'ETH', decimals: 18, usd: await numeraireUsd(chain, chain.wrappedNative) };
+  const [symbol, decimals] = await Promise.all([
+    client.readContract({ address, abi: erc20Abi, functionName: 'symbol' }).catch(() => '???'),
+    client.readContract({ address, abi: erc20Abi, functionName: 'decimals' }).catch(() => 18),
+  ]);
+  return { address, symbol: String(symbol), decimals: Number(decimals), usd: await numeraireUsd(chain, address) };
+}
+
+interface ResolvedPool {
+  kind: TokenState['kind'];
+  stage: TokenState['stage'];
+  poolKey: PoolKey;
+  numeraire: Hex;
+  farTick?: number;
+  integrator: Hex;
+  totalSupply: bigint;
+}
+
+/** Finds the Doppler v4 pool for an asset through the Airlock: multicurve pools first, then dynamic auctions. */
+export async function resolvePool(chain: ChainConfig, asset: Hex): Promise<ResolvedPool> {
+  const client = clientFor(chain);
+  const addrs = getAddresses(chain.id);
+  const data = (await client.readContract({ address: addrs.airlock, abi: airlockAbi, functionName: 'getAssetData', args: [asset] })) as unknown as readonly unknown[];
+  // getAssetData: numeraire, timelock, governance, liquidityMigrator, poolInitializer, pool, migrationPool, numTokensToSell, totalSupply, integrator
+  const [numeraire, , , , poolInitializer, poolOrHook, migrationPool, , totalSupply, integrator] = data as [Hex, Hex, Hex, Hex, Hex, Hex, Hex, bigint, bigint, Hex];
+  if (!poolInitializer || /^0x0+$/.test(poolInitializer)) throw new Error('This token was not launched through Doppler on this chain.');
+  const migrated = migrationPool && !/^0x0+$/.test(migrationPool);
+  const sdk = sdkFor(chain);
+
+  const multicurveInits = [addrs.v4MulticurveInitializer, addrs.v4ScheduledMulticurveInitializer, addrs.v4DecayMulticurveInitializer, addrs.dopplerHookInitializer, addrs.rehypeDopplerHookInitializer]
+    .filter(Boolean).map((a) => String(a).toLowerCase());
+  if (multicurveInits.includes(poolInitializer.toLowerCase())) {
+    const state = await (await sdk.getMulticurvePool(asset)).getState();
+    const stage = Number(state.status) === 3 ? 'migrated' : migrated ? 'graduated' : 'live';
+    return { kind: 'multicurve', stage, poolKey: state.poolKey as PoolKey, numeraire, farTick: state.farTick, integrator, totalSupply };
+  }
+  if (addrs.v4Initializer && poolInitializer.toLowerCase() === String(addrs.v4Initializer).toLowerCase()) {
+    const auction = await sdk.getDynamicAuction(poolOrHook);
+    const info = (await auction.getHookInfo()) as unknown as { poolKey?: unknown };
+    const poolKey = normalizePoolKey(info.poolKey as never) as PoolKey;
+    const graduated = await auction.hasGraduated().catch(() => false);
+    return { kind: 'dynamic-auction', stage: migrated ? 'migrated' : graduated ? 'graduated' : 'live', poolKey, numeraire, integrator, totalSupply };
+  }
+  throw new Error('This Doppler pool type is not supported yet (older v3 pools).');
+}
+
+function direction(poolKey: PoolKey, asset: Hex, side: 'buy' | 'sell') {
+  const assetIs0 = poolKey.currency0.toLowerCase() === asset.toLowerCase();
+  if (!assetIs0 && poolKey.currency1.toLowerCase() !== asset.toLowerCase()) throw new Error('Pool does not hold this token.');
+  // Selling the asset: input is the asset. Buying: input is the numeraire.
+  return side === 'sell' ? assetIs0 : !assetIs0;
+}
+
+export async function getTokenState(chainKey: string, asset: Hex): Promise<TokenState> {
+  const chain = chainByKey(chainKey);
+  const client = clientFor(chain);
+  const pool = await resolvePool(chain, asset);
+  const [token, numeraire] = await Promise.all([readToken(client, asset), readNumeraire(chain, client, pool.numeraire)]);
+  const sdk = sdkFor(chain);
+  const one = 10n ** BigInt(token.decimals);
+  let priceNumeraire = 0;
+  try {
+    const q = await sdk.quoter.quoteExactInputV4({ poolKey: pool.poolKey, zeroForOne: direction(pool.poolKey, asset, 'sell'), exactAmount: one, hookData: '0x' });
+    priceNumeraire = Number(q.amountOut) / 10 ** numeraire.decimals;
+  } catch {
+    priceNumeraire = 0;
+  }
+  const priceUsd = numeraire.usd != null ? priceNumeraire * numeraire.usd : null;
+  const supply = Number(pool.totalSupply) / 10 ** token.decimals;
+  return {
+    chain: chain.key, token, numeraire, kind: pool.kind, stage: pool.stage, poolKey: pool.poolKey,
+    poolId: computePoolId(pool.poolKey as never) as Hex, priceNumeraire, priceUsd,
+    totalSupply: pool.totalSupply.toString(), marketCapUsd: priceUsd != null ? priceUsd * supply : null,
+    integrator: pool.integrator, updatedAt: Date.now(), source: 'doppler',
+  };
+}
+
+export async function quote(chainKey: string, asset: Hex, side: 'buy' | 'sell', amountIn: bigint, slippageBps = 300): Promise<Quote> {
+  const chain = chainByKey(chainKey);
+  const pool = await resolvePool(chain, asset);
+  const q = await sdkFor(chain).quoter.quoteExactInputV4({ poolKey: pool.poolKey, zeroForOne: direction(pool.poolKey, asset, side), exactAmount: amountIn, hookData: '0x' });
+  return { side, amountIn: amountIn.toString(), amountOut: q.amountOut.toString(), minAmountOut: applySlippage(q.amountOut, slippageBps).toString(), slippageBps };
+}
+
+/**
+ * Wallet transactions for a buy or sell through the token's Doppler pool, in order:
+ * ERC-20 approval to Permit2 and a Permit2 allowance to Doppler's Universal Router when needed, then the swap.
+ * Native ETH input needs no approvals.
+ */
+export async function buildSwap(chainKey: string, asset: Hex, side: 'buy' | 'sell', amountIn: bigint, wallet: Hex, slippageBps = 300): Promise<{ quote: Quote; steps: TxStep[] }> {
+  const chain = chainByKey(chainKey);
+  const client = clientFor(chain);
+  const addrs = getAddresses(chain.id);
+  const router = addrs.universalRouter as Hex;
+  const permit2 = addrs.permit2 as Hex;
+  const pool = await resolvePool(chain, asset);
+  const zeroForOne = direction(pool.poolKey, asset, side);
+  const currencyIn = zeroForOne ? pool.poolKey.currency0 : pool.poolKey.currency1;
+  const q = await quote(chainKey, asset, side, amountIn, slippageBps);
+  const steps: TxStep[] = [];
+  const nativeIn = currencyIn.toLowerCase() === NATIVE;
+
+  if (!nativeIn) {
+    const erc20Allowance = await client.readContract({ address: currencyIn, abi: erc20Abi, functionName: 'allowance', args: [wallet, permit2] });
+    if (erc20Allowance < amountIn) {
+      steps.push({ kind: 'approve-permit2', label: 'Allow Permit2 to move this token', to: currencyIn, value: '0',
+        data: encodeApprove(permit2, MAX_UINT256) });
+    }
+    const [p2Amount, p2Exp] = (await client.readContract({ address: permit2, abi: permit2Abi, functionName: 'allowance', args: [wallet, currencyIn, router] })) as readonly [bigint, number, number];
+    const now = Math.floor(Date.now() / 1000);
+    if (p2Amount < amountIn || Number(p2Exp) < now + 300) {
+      const { encodeFunctionData } = await import('viem');
+      steps.push({ kind: 'permit2-allow', label: "Allow Doppler's router to swap it", to: permit2, value: '0',
+        data: encodeFunctionData({ abi: permit2Abi, functionName: 'approve', args: [currencyIn, router, MAX_UINT160, now + 30 * 24 * 3600] }) });
+    }
+  }
+  const deadline = BigInt(Math.floor(Date.now() / 1000) + 20 * 60);
+  steps.push({
+    kind: 'swap', label: side === 'sell' ? 'Zip the bag (sell)' : 'Open the bag (buy)', to: router,
+    value: nativeIn ? amountIn.toString() : '0',
+    data: encodeV4ExactInSingle({ poolKey: pool.poolKey, zeroForOne, amountIn, minAmountOut: BigInt(q.minAmountOut), deadline, urVersion: chain.urVersion }),
+  });
+  return { quote: q, steps };
+}
+
+function encodeApprove(spender: Hex, amount: bigint): Hex {
+  // approve(address,uint256)
+  return ('0x095ea7b3' + spender.slice(2).toLowerCase().padStart(64, '0') + amount.toString(16).padStart(64, '0')) as Hex;
+}
+
+export async function balanceOf(chainKey: string, token: Hex, wallet: Hex): Promise<bigint> {
+  const chain = chainByKey(chainKey);
+  const client = clientFor(chain);
+  if (token.toLowerCase() === NATIVE) return client.getBalance({ address: wallet });
+  return client.readContract({ address: token, abi: erc20Abi, functionName: 'balanceOf', args: [wallet] });
+}
+
+// Uniswap v4 PoolManager Swap event (id is the indexed pool id).
+const swapEvent = parseAbi([
+  'event Swap(bytes32 indexed id, address indexed sender, int128 amount0, int128 amount1, uint160 sqrtPriceX96, uint128 liquidity, int24 tick, uint24 fee)',
+])[0];
+
+/** Launch watch for creators: where the launch stands and the last window of trading in its Doppler pool. */
+export async function getLaunch(chainKey: string, asset: Hex, minutes = 60): Promise<LaunchState> {
+  const chain = chainByKey(chainKey);
+  const client = clientFor(chain);
+  const state = await getTokenState(chainKey, asset);
+  const pool = await resolvePool(chain, asset);
+  const addrs = getAddresses(chain.id);
+  const assetIs0 = state.poolKey.currency0.toLowerCase() === asset.toLowerCase();
+
+  let graduationMarketCapUsd: number | null = null;
+  if (pool.farTick != null && state.numeraire.usd != null) {
+    const d0 = assetIs0 ? state.token.decimals : state.numeraire.decimals;
+    const d1 = assetIs0 ? state.numeraire.decimals : state.token.decimals;
+    // tickToPrice gives token1 per token0. We want numeraire per asset.
+    const p = tickToPrice(pool.farTick, d0, d1);
+    const numPerAsset = assetIs0 ? p : 1 / p;
+    if (Number.isFinite(numPerAsset) && numPerAsset > 0) {
+      graduationMarketCapUsd = numPerAsset * state.numeraire.usd * (Number(state.totalSupply) / 10 ** state.token.decimals);
+    }
+  }
+  const progress = graduationMarketCapUsd && state.marketCapUsd != null ? Math.max(0, Math.min(1, state.marketCapUsd / graduationMarketCapUsd)) : null;
+
+  const latest = await client.getBlockNumber();
+  const blockTime = chain.key === 'ethereum' ? 12 : chain.key === 'arbitrum' ? 0.25 : 2;
+  const span = BigInt(Math.min(Math.ceil((minutes * 60) / blockTime), 9_000));
+  const logs = await client
+    .getLogs({ address: addrs.poolManager as Hex, event: swapEvent, args: { id: state.poolId }, fromBlock: latest - span, toBlock: latest })
+    .catch(() => []);
+  const recent: LaunchState['recent'] = [];
+  let buys = 0, sells = 0, vol = 0;
+  for (const l of logs) {
+    const a0 = l.args.amount0 as bigint, a1 = l.args.amount1 as bigint;
+    // v4 deltas are from the swapper's view: negative = paid in, positive = received.
+    const assetDelta = assetIs0 ? a0 : a1;
+    const numDelta = assetIs0 ? a1 : a0;
+    const side: 'buy' | 'sell' = assetDelta > 0n ? 'buy' : 'sell';
+    const amt = Math.abs(Number(numDelta)) / 10 ** state.numeraire.decimals;
+    vol += amt;
+    if (side === 'buy') buys++; else sells++;
+    recent.push({ side, amountNumeraire: amt, tx: l.transactionHash as Hex, block: String(l.blockNumber) });
+  }
+  return {
+    chain: chain.key, token: state.token, kind: state.kind, stage: state.stage, priceUsd: state.priceUsd,
+    marketCapUsd: state.marketCapUsd, graduationMarketCapUsd, progress,
+    window: { minutes, buys, sells, volumeNumeraire: vol, volumeUsd: state.numeraire.usd != null ? vol * state.numeraire.usd : null },
+    recent: recent.slice(-25).reverse(), updatedAt: Date.now(),
+  };
+}
+
+export { CHAINS };

@@ -1,0 +1,33 @@
+:root { --lb-bg:#0B0F14; --lb-surface:#131A22; --lb-hi:#1B2430; --lb-line:#263241; --lb-text:#E6EDF3; --lb-muted:#8B98A9; --lb-green:#22C55E; --lb-red:#EF4444; --lb-gold:#FFC53D; --lb-ongold:#1A1206; }
+.lb-card { position:relative; display:flex; gap:14px; align-items:center; background:var(--lb-surface); border:1px solid var(--lb-line); border-radius:20px; padding:14px 16px 22px; color:var(--lb-text); font-family:inherit; cursor:default; }
+.lb-card[role=button] { cursor:pointer; }
+.lb-card[role=button]:hover { border-color:#3a4a5d; }
+.lb-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; }
+.lb-row { display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+.lb-row > strong { margin-right:auto; }
+.lb-big { font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }
+.lb-small { font-size:12px; }
+.lb-muted { color:var(--lb-muted); }
+.lb-up { color:var(--lb-green); } .lb-down { color:var(--lb-red); }
+.lb-gold-text { color:var(--lb-gold); font-weight:700; }
+.lb-chip { font-size:11px; padding:2px 8px; border-radius:99px; background:var(--lb-hi); color:var(--lb-muted); }
+.lb-chip.lb-gold { background:rgba(255,197,61,.18); color:var(--lb-gold); }
+.lb-logo { width:22px; height:22px; border-radius:50%; object-fit:cover; }
+.lb-bar { position:relative; height:6px; border-radius:6px; background:linear-gradient(90deg, rgba(239,68,68,.55), var(--lb-hi) 50%, rgba(34,197,94,.55)); }
+.lb-bar-entry { position:absolute; left:50%; top:-3px; width:2px; height:12px; background:var(--lb-muted); }
+.lb-bar-dot { position:absolute; top:50%; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:var(--lb-gold); box-shadow:0 0 0 3px rgba(255,197,61,.25); transition:left .6s cubic-bezier(.2,.8,.2,1); }
+.lb-credit { position:absolute; right:14px; bottom:5px; font-size:10px; color:var(--lb-muted); opacity:.8; }
+.lb-compact { padding:10px 12px 18px; }
+.lb-hold { position:relative; overflow:hidden; width:100%; height:56px; border:0; border-radius:99px; background:var(--lb-hi); color:var(--lb-gold); font-weight:700; font-size:16px; touch-action:none; user-select:none; -webkit-user-select:none; }
+.lb-hold:disabled { opacity:.5; }
+.lb-hold-fill { position:absolute; inset:0; transform-origin:left; transform:scaleX(var(--p)); background:var(--lb-gold); }
+.lb-hold-label { position:relative; mix-blend-mode:difference; color:#fff; }
+.lb-pin { border:0; border-radius:99px; padding:8px 14px; background:var(--lb-gold); color:var(--lb-ongold); font-weight:700; cursor:pointer; }
+.lb-pin-wrap { display:inline-flex; gap:8px; align-items:center; }
+.lb-launch { display:flex; flex-direction:column; gap:14px; background:var(--lb-surface); border:1px solid var(--lb-line); border-radius:20px; padding:16px; color:var(--lb-text); }
+.lb-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.lb-progress { height:10px; border-radius:10px; background:var(--lb-hi); overflow:hidden; margin:6px 0; }
+.lb-progress > span { display:block; height:100%; background:var(--lb-gold); transition:width .6s ease; }
+.lb-trades { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; font-variant-numeric:tabular-nums; }
+.lb-trades li { display:grid; grid-template-columns:60px 1fr auto; gap:8px; font-size:14px; }
+.lb-trades a { color:var(--lb-muted); }
