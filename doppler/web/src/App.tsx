@@ -95,14 +95,16 @@ function BagRow({ bag, onOpen }: { bag: Bag; onOpen: () => void }) {
 function AddToken() {
   const [chain, setChain] = useState('base');
   const [addr, setAddr] = useState('');
+  const [fresh, setFresh] = useState<Array<{ address: string; name: string; symbol: string; image?: string }>>([]);
+  useEffect(() => { setFresh([]); api.recent(chain, 8).then(setFresh).catch(() => setFresh([])); }, [chain]);
   const [token, setToken] = useState<TokenState | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const look = async () => {
+  const look = async (a = addr) => {
     setErr(null); setToken(null);
-    if (!isAddr(addr)) { setErr('Paste a 0x token address.'); return; }
+    if (!isAddr(a)) { setErr('Paste a 0x token address.'); return; }
     setBusy(true);
-    try { setToken(await api.token(chain, addr.trim())); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+    try { setToken(await api.token(chain, a.trim())); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   return (
     <section className="panel">
@@ -111,8 +113,18 @@ function AddToken() {
           {ENABLED.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}
         </select>
         <input value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="Doppler token address (0x…)" onKeyDown={(e) => e.key === 'Enter' && look()} />
-        <button onClick={look} disabled={busy}>{busy ? 'Finding…' : 'Find'}</button>
+        <button onClick={() => look()} disabled={busy}>{busy ? 'Finding…' : 'Find'}</button>
       </div>
+      {fresh.length > 0 && !token && (
+        <div className="fresh">
+          <span className="lb-small lb-muted">New on Doppler</span>
+          <div className="chips">{fresh.map((f) => (
+            <button key={f.address} className="pill" onClick={() => { setAddr(f.address); look(f.address); }}>
+              {f.image && <img className="lb-logo" src={f.image} alt="" />}{f.symbol}
+            </button>
+          ))}</div>
+        </div>
+      )}
       {err && <div className="err">{err}</div>}
       {token && <OpenBag token={token} onDone={() => { setToken(null); setAddr(''); }} />}
     </section>

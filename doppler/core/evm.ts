@@ -252,3 +252,23 @@ export async function getLaunch(chainKey: string, asset: Hex, minutes = 60): Pro
 }
 
 export { CHAINS };
+
+const createEvent = parseAbi(['event Create(address asset, address indexed numeraire, address initializer, address poolOrHook)'])[0];
+
+/** Newest launches through Doppler's Airlock on a chain, newest first. */
+export async function recentLaunches(chainKey: string, limit = 12): Promise<Array<TokenInfo & { block: string }>> {
+  const chain = chainByKey(chainKey);
+  const client = clientFor(chain);
+  const airlock = getAddresses(chain.id).airlock as Hex;
+  const latest = await client.getBlockNumber();
+  const found: Array<{ asset: Hex; block: bigint }> = [];
+  // Walk back in small windows: public RPCs cap getLogs ranges.
+  for (let i = 0; i < 6 && found.length < limit; i++) {
+    const to = latest - BigInt(i) * 2000n;
+    const logs = await client.getLogs({ address: airlock, event: createEvent, fromBlock: to - 1999n, toBlock: to }).catch(() => []);
+    for (const l of logs.reverse()) found.push({ asset: l.args.asset as Hex, block: l.blockNumber as bigint });
+  }
+  const top = found.slice(0, limit);
+  const tokens = await Promise.all(top.map((f) => readToken(client, f.asset).then((t) => ({ ...t, block: f.block.toString() })).catch(() => null)));
+  return tokens.filter((t): t is TokenInfo & { block: string } => t != null);
+}

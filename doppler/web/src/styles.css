@@ -38,3 +38,7 @@ h2 { font-size:14px; color:#8B98A9; font-weight:600; margin:18px 4px 8px; text-t
 .result h3 { margin:6px 0 0; color:#FFC53D; font-size:24px; }
 .foot { margin-top:28px; text-align:center; }
 .embed { padding:8px; display:flex; flex-direction:column; gap:8px; }
+.fresh { display:flex; flex-direction:column; gap:6px; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; }
+.chips .pill { display:inline-flex; align-items:center; gap:6px; }
+.chips .lb-logo { width:16px; height:16px; }

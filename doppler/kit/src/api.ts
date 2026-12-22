@@ -17,6 +17,7 @@ export const api = {
   quote: (chain: string, address: string, side: 'buy' | 'sell', amount: string, slippageBps = 300) =>
     get<Quote>(`/api/quote?chain=${chain}&address=${address}&side=${side}&amount=${amount}&slippageBps=${slippageBps}`),
   launch: (chain: string, address: string, minutes = 60) => get<LaunchState>(`/api/launch?chain=${chain}&address=${address}&minutes=${minutes}`),
+  recent: (chain: string, limit = 12) => get<Array<{ address: string; name: string; symbol: string; decimals: number; image?: string; block: string }>>(`/api/recent?chain=${chain}&limit=${limit}`),
   balance: (chain: string, token: string, wallet: string) => get<{ balance: string }>(`/api/balance?chain=${chain}&token=${token}&wallet=${wallet}`),
   swap: async (body: { chain: string; address: string; side: 'buy' | 'sell'; amount: string; wallet: string; slippageBps?: number }) => {
     const r = await fetch(`${BASE}/api/swap`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
