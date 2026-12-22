@@ -262,12 +262,17 @@ export async function recentLaunches(chainKey: string, limit = 12): Promise<Arra
   const airlock = getAddresses(chain.id).airlock as Hex;
   const latest = await client.getBlockNumber();
   const found: Array<{ asset: Hex; block: bigint }> = [];
+  let lastError: unknown = null, okWindows = 0;
   // Walk back in small windows: public RPCs cap getLogs ranges.
   for (let i = 0; i < 6 && found.length < limit; i++) {
     const to = latest - BigInt(i) * 2000n;
-    const logs = await client.getLogs({ address: airlock, event: createEvent, fromBlock: to - 1999n, toBlock: to }).catch(() => []);
-    for (const l of logs.reverse()) found.push({ asset: l.args.asset as Hex, block: l.blockNumber as bigint });
+    try {
+      const logs = await client.getLogs({ address: airlock, event: createEvent, fromBlock: to - 1999n, toBlock: to });
+      okWindows++;
+      for (const l of logs.reverse()) found.push({ asset: l.args.asset as Hex, block: l.blockNumber as bigint });
+    } catch (e) { lastError = e; }
   }
+  if (okWindows === 0 && lastError) throw new Error(`Could not read Doppler launches: ${(lastError as Error).message.split('\n')[0]}`);
   const top = found.slice(0, limit);
   const tokens = await Promise.all(top.map((f) => readToken(client, f.asset).then((t) => ({ ...t, block: f.block.toString() })).catch(() => null)));
   return tokens.filter((t): t is TokenInfo & { block: string } => t != null);
