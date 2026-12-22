@@ -12,8 +12,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const client = clientFor(chain);
     const latest = await client.getBlockNumber();
     const blocks = BigInt(Math.min(5000, Number(q(req, 'blocks') ?? 500) || 500));
-    const airlock = getAddresses(chain.id).airlock as `0x${string}`;
+    const which = q(req, 'contract') ?? 'airlock';
+    const airlock = ((getAddresses(chain.id) as unknown as Record<string, string>)[which] ?? getAddresses(chain.id).airlock) as `0x${string}`;
     const logs = await client.request({ method: 'eth_getLogs', params: [{ address: airlock, fromBlock: `0x${(latest - blocks).toString(16)}`, toBlock: `0x${latest.toString(16)}` }] } as never) as Array<{ topics: string[]; transactionHash: string; data: string }>;
-    return { latest: latest.toString(), blocks: blocks.toString(), count: logs.length, sample: logs.slice(0, 3).map((l) => ({ topic0: l.topics[0], topics: l.topics.length, dataLen: l.data.length, tx: l.transactionHash })) };
+    return { contract: which, address: airlock, latest: latest.toString(), blocks: blocks.toString(), count: logs.length, sample: logs.slice(0, 3).map((l) => ({ topic0: l.topics[0], topics: l.topics.length, dataLen: l.data.length, tx: l.transactionHash })) };
   });
 }
