@@ -16,7 +16,7 @@ import { askForAlerts } from './alerts';
 import { useWallet } from './wallet';
 import { Watcher } from './Watcher';
 
-const ENABLED = CHAIN_LIST.filter((c) => c.defaultRpc || c.key === 'robinhood');
+const ENABLED = CHAIN_LIST.filter((c) => c.defaultRpc);
 const isAddr = (v: string) => /^0x[0-9a-fA-F]{40}$/.test(v.trim());
 
 export function App() {
@@ -38,7 +38,7 @@ function Header() {
   const here = location.pathname;
   return (
     <header className="top">
-      <a href="/" className="brand"><img src="/wordmark.svg" alt="LiveBags" height={26} /><span className="for">for Doppler</span></a>
+      <a href="/" className="brand"><img src="/bagsy.svg" alt="" height={28} /><span className="word">LiveBags</span><span className="for">for Doppler</span></a>
       <nav>
         <a className={!here.startsWith('/launch') ? 'on' : ''} href="/">Bags</a>
         <a className={here.startsWith('/launch') ? 'on' : ''} href="/launch">Launch watch</a>

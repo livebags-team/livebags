@@ -4,6 +4,7 @@ a { color:#FFC53D; }
 .app { max-width:720px; margin:0 auto; padding:max(16px, env(safe-area-inset-top)) 16px 40px; }
 .top { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:16px; }
 .brand { display:flex; align-items:center; gap:8px; text-decoration:none; margin-right:auto; }
+.brand .word { color:#E6EDF3; font-weight:800; font-size:20px; letter-spacing:-.01em; }
 .brand .for { color:#8B98A9; font-size:13px; }
 nav { display:flex; gap:4px; }
 nav a { color:#8B98A9; text-decoration:none; padding:6px 10px; border-radius:99px; }

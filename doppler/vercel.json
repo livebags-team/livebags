@@ -4,7 +4,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": { "api/**/*.ts": { "maxDuration": 20 } },
-  "rewrites": [{ "source": "/((?!api/|assets/|sw.js|manifest.webmanifest|bagsy|wordmark).*)", "destination": "/index.html" }],
+  "rewrites": [{ "source": "/((?!api/|assets/|sw.js|manifest.webmanifest|bagsy).*)", "destination": "/index.html" }],
   "headers": [
     { "source": "/sw.js", "headers": [{ "key": "cache-control", "value": "no-cache" }] },
     { "source": "/embed(.*)", "headers": [{ "key": "content-security-policy", "value": "frame-ancestors *" }] }

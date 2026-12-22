@@ -1,6 +1,6 @@
 // Server-side Doppler reads and swap building on EVM chains. Every price and every trade goes
 // through the token's own Doppler pool (doppler-sdk + Doppler's Universal Router), never an aggregator.
-import { createPublicClient, http, fallback, erc20Abi, parseAbi, type PublicClient, type Hex } from 'viem';
+import { createPublicClient, http, fallback, erc20Abi, parseAbi, encodeAbiParameters, keccak256, parseAbiParameters, type PublicClient, type Hex } from 'viem';
 import {
   DopplerSDK, getAddresses, airlockAbi, computePoolId, normalizePoolKey, tickToPrice,
 } from '@whetstone-research/doppler-sdk/evm';
@@ -111,6 +111,23 @@ export async function resolvePool(chain: ChainConfig, asset: Hex): Promise<Resol
   throw new Error('This Doppler pool type is not supported yet (older v3 pools).');
 }
 
+const extsloadAbi = parseAbi(['function extsload(bytes32 slot) view returns (bytes32)']);
+const POOLS_SLOT = 6n; // StateLibrary.POOLS_SLOT in Uniswap v4
+
+/** Numeraire per whole asset token at the pool's current sqrtPrice. */
+export async function spotPrice(chain: ChainConfig, poolId: Hex, poolKey: PoolKey, asset: Hex, assetDecimals: number, numDecimals: number): Promise<number> {
+  const slot = keccak256(encodeAbiParameters(parseAbiParameters('bytes32, uint256'), [poolId, POOLS_SLOT]));
+  const word = await clientFor(chain).readContract({ address: getAddresses(chain.id).poolManager as Hex, abi: extsloadAbi, functionName: 'extsload', args: [slot] });
+  const sqrtPriceX96 = BigInt(word) & ((1n << 160n) - 1n);
+  if (sqrtPriceX96 === 0n) return 0;
+  const assetIs0 = poolKey.currency0.toLowerCase() === asset.toLowerCase();
+  const d0 = assetIs0 ? assetDecimals : numDecimals;
+  const d1 = assetIs0 ? numDecimals : assetDecimals;
+  const s = Number(sqrtPriceX96) / 2 ** 96;
+  const p1per0 = s * s * 10 ** (d0 - d1); // whole token1 per whole token0
+  return assetIs0 ? p1per0 : 1 / p1per0;
+}
+
 function direction(poolKey: PoolKey, asset: Hex, side: 'buy' | 'sell') {
   const assetIs0 = poolKey.currency0.toLowerCase() === asset.toLowerCase();
   if (!assetIs0 && poolKey.currency1.toLowerCase() !== asset.toLowerCase()) throw new Error('Pool does not hold this token.');
@@ -123,20 +140,21 @@ export async function getTokenState(chainKey: string, asset: Hex): Promise<Token
   const client = clientFor(chain);
   const pool = await resolvePool(chain, asset);
   const [token, numeraire] = await Promise.all([readToken(client, asset), readNumeraire(chain, client, pool.numeraire)]);
-  const sdk = sdkFor(chain);
-  const one = 10n ** BigInt(token.decimals);
-  let priceNumeraire = 0;
-  try {
-    const q = await sdk.quoter.quoteExactInputV4({ poolKey: pool.poolKey, zeroForOne: direction(pool.poolKey, asset, 'sell'), exactAmount: one, hookData: '0x' });
-    priceNumeraire = Number(q.amountOut) / 10 ** numeraire.decimals;
-  } catch {
-    priceNumeraire = 0;
+  const poolId = computePoolId(pool.poolKey as never) as Hex;
+  // Mid price straight from the pool's slot0 in Uniswap v4's PoolManager. A fresh Doppler curve may have no
+  // numeraire to sell into yet, so a sell quote can fail while the pool still has a price.
+  let priceNumeraire = await spotPrice(chain, poolId, pool.poolKey, asset, token.decimals, numeraire.decimals).catch(() => 0);
+  if (!(priceNumeraire > 0)) {
+    try {
+      const q = await sdkFor(chain).quoter.quoteExactInputV4({ poolKey: pool.poolKey, zeroForOne: direction(pool.poolKey, asset, 'sell'), exactAmount: 10n ** BigInt(token.decimals), hookData: '0x' });
+      priceNumeraire = Number(q.amountOut) / 10 ** numeraire.decimals;
+    } catch { priceNumeraire = 0; }
   }
   const priceUsd = numeraire.usd != null ? priceNumeraire * numeraire.usd : null;
   const supply = Number(pool.totalSupply) / 10 ** token.decimals;
   return {
     chain: chain.key, token, numeraire, kind: pool.kind, stage: pool.stage, poolKey: pool.poolKey,
-    poolId: computePoolId(pool.poolKey as never) as Hex, priceNumeraire, priceUsd,
+    poolId, priceNumeraire, priceUsd,
     totalSupply: pool.totalSupply.toString(), marketCapUsd: priceUsd != null ? priceUsd * supply : null,
     integrator: pool.integrator, updatedAt: Date.now(), source: 'doppler',
   };
