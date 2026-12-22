@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { getAddresses } from '@whetstone-research/doppler-sdk/evm';
-import { clientFor } from '../core/evm.js';
+import { clientFor, buildSwap } from '../core/evm.js';
+import { encodeAbiParameters, keccak256, parseAbiParameters, pad, toHex } from 'viem';
 import { chainByKey } from '../core/chains.js';
 import { cors, q, run } from './_lib.js';
 
@@ -16,6 +17,32 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return { to: tx.to, from: tx.from, selector: tx.input.slice(0, 10), input: q(req, 'input') ? tx.input : undefined, logs: rc.logs.map((l) => ({ address: l.address, topic0: l.topics[0], topics: l.topics })) };
     }
     const latest = await client.getBlockNumber();
+    const sim = q(req, 'simulateBuy');
+    if (sim && /^0x[0-9a-fA-F]{40}$/.test(sim)) {
+      // Dry-run a buy through our own swap builder with eth_call and state overrides that give a throwaway
+      // wallet 0.01 WETH plus Permit2 allowances. Nothing is signed or sent.
+      const addrs = getAddresses(chain.id);
+      const W = '0x000000000000000000000000000000000000bEEF' as `0x${string}`;
+      const weth = chain.wrappedNative, permit2 = addrs.permit2 as `0x${string}`, ur = addrs.universalRouter as `0x${string}`;
+      const slot = (key: `0x${string}`, s: `0x${string}`) => keccak256(encodeAbiParameters(parseAbiParameters('address, bytes32'), [key, s]));
+      const slotU = (key: `0x${string}`, n: bigint) => keccak256(encodeAbiParameters(parseAbiParameters('address, uint256'), [key, n]));
+      const amount = 10n ** 16n;
+      const balSlot = slotU(W, 3n);
+      const allowSlot = slot(permit2, slotU(W, 4n));
+      const p2Slot = slot(ur, slot(weth, slotU(W, 1n)));
+      const packed = ((1n << 160n) - 1n) | (BigInt(Math.floor(Date.now() / 1000) + 86400) << 160n);
+      const { steps, quote } = await buildSwap(chain.key, sim as `0x${string}`, 'buy', amount, W, 500);
+      const swap = steps.find((x) => x.kind === 'swap')!;
+      const out = await client.call({
+        account: W, to: swap.to, data: swap.data, value: BigInt(swap.value),
+        stateOverride: [
+          { address: weth, stateDiff: [{ slot: balSlot, value: pad(toHex(amount * 10n)) }, { slot: allowSlot, value: pad(toHex((1n << 256n) - 1n)) }] },
+          { address: permit2, stateDiff: [{ slot: p2Slot, value: pad(toHex(packed)) }] },
+          { address: W, balance: 10n ** 18n },
+        ],
+      }).then(() => ({ ok: true })).catch((e: Error & { details?: string; shortMessage?: string }) => ({ ok: false, error: e.shortMessage ?? e.details ?? e.message.split('\n')[0] }));
+      return { simulated: 'buy 0.01 WETH', steps: steps.map((x) => x.kind), quote, result: out };
+    }
     const pool = q(req, 'pool');
     if (pool && /^0x[0-9a-fA-F]{64}$/.test(pool)) {
       const latestB = await client.getBlockNumber();
