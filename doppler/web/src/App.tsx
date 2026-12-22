@@ -140,14 +140,13 @@ function OpenBag({ token, onDone }: { token: TokenState; onDone: () => void }) {
   const p = token.priceUsd ?? token.priceNumeraire;
   const base = (mode: Bag['mode'], amount: string, entry: number): Bag => ({ id: newBagId(), chain: token.chain, token: token.token.address, symbol: token.token.symbol, mode, amount, decimals: token.token.decimals, entryPrice: entry, stepPct: 10, openedAt: Date.now() });
 
-  const paper = async () => { await askForAlerts(); upsertBag(base('paper', fromUnits(Number(paperAmt) || 0, token.token.decimals), p)); onDone(); };
+  const paper = async () => { upsertBag(base('paper', fromUnits(Number(paperAmt) || 0, token.token.decimals), p)); onDone(); void askForAlerts(); };
   const trackWallet = async () => {
     setErr(null);
     if (!w.address) { await w.connect(); return; }
     const { balance } = await api.balance(token.chain, token.token.address, w.address);
     if (BigInt(balance) === 0n) { setErr(`This wallet holds no ${token.token.symbol} on ${chainByKey(token.chain).name}.`); return; }
-    await askForAlerts();
-    upsertBag(base('wallet', balance, p)); onDone();
+    upsertBag(base('wallet', balance, p)); onDone(); void askForAlerts();
   };
   const buy = async () => {
     setErr(null);
@@ -165,8 +164,7 @@ function OpenBag({ token, onDone }: { token: TokenState; onDone: () => void }) {
       if (got <= 0n) throw new Error('The buy confirmed but no tokens arrived yet. Pin it from your wallet in a moment.');
       const spentUsd = Number(buyAmt) * (token.numeraire.usd ?? 1);
       const entry = spentUsd / toUnits(got.toString(), token.token.decimals);
-      await askForAlerts();
-      upsertBag(base('wallet', got.toString(), entry)); onDone();
+      upsertBag(base('wallet', got.toString(), entry)); onDone(); void askForAlerts();
     } catch (e) { setErr((e as Error).message); setStatus(null); }
   };
   return (
