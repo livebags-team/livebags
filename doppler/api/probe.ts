@@ -10,6 +10,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   await run(res, async () => {
     const chain = chainByKey(q(req, 'chain') ?? 'base');
     const client = clientFor(chain);
+    const txh = q(req, 'tx');
+    if (txh && /^0x[0-9a-fA-F]{64}$/.test(txh)) {
+      const [tx, rc] = await Promise.all([client.getTransaction({ hash: txh as `0x${string}` }), client.getTransactionReceipt({ hash: txh as `0x${string}` })]);
+      return { to: tx.to, from: tx.from, selector: tx.input.slice(0, 10), logs: rc.logs.map((l) => ({ address: l.address, topic0: l.topics[0], topics: l.topics })) };
+    }
     const latest = await client.getBlockNumber();
     const blocks = BigInt(Math.min(5000, Number(q(req, 'blocks') ?? 500) || 500));
     const which = q(req, 'contract') ?? 'airlock';
