@@ -98,3 +98,81 @@ export function encodeV4ExactInSingle(i: SwapEncodeInput): Hex {
 
 export const MAX_UINT160 = (1n << 160n) - 1n;
 export const MAX_UINT256 = (1n << 256n) - 1n;
+
+// ---- Phone-wallet routes (LiveBags app) ----
+// Universal Router commands and v4 actions used to buy with plain ETH and to sell straight back to ETH,
+// paid to a chosen address (the user's main wallet). Constants match Uniswap's Commands.sol / Actions.sol.
+export const COMMAND_WRAP_ETH = 0x0b;
+export const COMMAND_UNWRAP_WETH = 0x0c;
+export const ACTION_SETTLE = 0x0b;
+export const ACTION_TAKE = 0x0e;
+/** ActionConstants.ADDRESS_THIS: the router itself. */
+export const ADDRESS_THIS = '0x0000000000000000000000000000000000000002' as Hex;
+/** ActionConstants.OPEN_DELTA: settle or take the whole open amount. */
+export const OPEN_DELTA = 0n;
+const SETTLE_PARAMS = parseAbiParameters('address currency, uint256 amount, bool payerIsUser');
+const TAKE_PARAMS = parseAbiParameters('address currency, address recipient, uint256 amount');
+const RECIPIENT_AMOUNT = parseAbiParameters('address recipient, uint256 amount');
+
+export interface RouteInput extends SwapEncodeInput {
+  /** Pay the input with native ETH that the router wraps (the pool's input currency must be WETH). */
+  wrapEthIn?: boolean;
+  /** Turn WETH output back into ETH before paying it out (the pool's output currency must be WETH). */
+  unwrapOut?: boolean;
+  /** Where the output goes. Omitted: the sender. */
+  recipient?: Hex;
+}
+
+function swapParamFor(i: SwapEncodeInput): Hex {
+  const key = { currency0: i.poolKey.currency0, currency1: i.poolKey.currency1, fee: i.poolKey.fee, tickSpacing: i.poolKey.tickSpacing, hooks: i.poolKey.hooks };
+  return i.urVersion === '2.1.1'
+    ? encodeAbiParameters(EXACT_IN_SINGLE_V2_1_1, [{ poolKey: key, zeroForOne: i.zeroForOne, amountIn: i.amountIn, amountOutMinimum: i.minAmountOut, minHopPriceX36: 0n, hookData: '0x' }])
+    : encodeAbiParameters(EXACT_IN_SINGLE_V2_0, [{ poolKey: key, zeroForOne: i.zeroForOne, amountIn: i.amountIn, amountOutMinimum: i.minAmountOut, hookData: '0x' }]);
+}
+
+/**
+ * A single Doppler pool swap with optional ETH wrap on the way in, ETH unwrap on the way out and a
+ * payout address. Without any of the three it is byte-for-byte the plain encodeV4ExactInSingle route.
+ */
+export function encodeV4Route(i: RouteInput): Hex {
+  if (!i.wrapEthIn && !i.unwrapOut && !i.recipient) return encodeV4ExactInSingle(i);
+  const currencyIn = i.zeroForOne ? i.poolKey.currency0 : i.poolKey.currency1;
+  const currencyOut = i.zeroForOne ? i.poolKey.currency1 : i.poolKey.currency0;
+  const commands: number[] = [];
+  const inputs: Hex[] = [];
+  if (i.wrapEthIn) {
+    commands.push(COMMAND_WRAP_ETH);
+    inputs.push(encodeAbiParameters(RECIPIENT_AMOUNT, [ADDRESS_THIS, i.amountIn]));
+  }
+  const actions: number[] = [ACTION_SWAP_EXACT_IN_SINGLE];
+  const params: Hex[] = [swapParamFor(i)];
+  if (i.wrapEthIn) {
+    actions.push(ACTION_SETTLE);
+    params.push(encodeAbiParameters(SETTLE_PARAMS, [currencyIn, OPEN_DELTA, false]));
+  } else {
+    actions.push(ACTION_SETTLE_ALL);
+    params.push(encodeAbiParameters(CURRENCY_AMOUNT, [currencyIn, i.amountIn]));
+  }
+  if (i.unwrapOut) {
+    actions.push(ACTION_TAKE);
+    params.push(encodeAbiParameters(TAKE_PARAMS, [currencyOut, ADDRESS_THIS, OPEN_DELTA]));
+  } else if (i.recipient) {
+    actions.push(ACTION_TAKE);
+    params.push(encodeAbiParameters(TAKE_PARAMS, [currencyOut, i.recipient, OPEN_DELTA]));
+  } else {
+    actions.push(ACTION_TAKE_ALL);
+    params.push(encodeAbiParameters(CURRENCY_AMOUNT, [currencyOut, i.minAmountOut]));
+  }
+  commands.push(COMMAND_V4_SWAP);
+  inputs.push(encodeAbiParameters(ACTIONS_AND_PARAMS, [(`0x${actions.map(hex2).join('')}`) as Hex, params]));
+  if (i.unwrapOut) {
+    commands.push(COMMAND_UNWRAP_WETH);
+    // UNWRAP_WETH(recipient, amountMin): the router turns all its WETH into ETH and pays it out.
+    inputs.push(encodeAbiParameters(RECIPIENT_AMOUNT, [i.recipient ?? ('0x0000000000000000000000000000000000000001' as Hex), i.minAmountOut]));
+  }
+  return encodeFunctionData({
+    abi: universalRouterAbi,
+    functionName: 'execute',
+    args: [(`0x${commands.map(hex2).join('')}`) as Hex, inputs, i.deadline],
+  });
+}

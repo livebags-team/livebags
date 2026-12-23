@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">LiveBags</string>
+    <string name="channel_live_name">Live bags</string>
+    <string name="channel_live_desc">Live Updates for the positions you pinned</string>
+    <string name="channel_alerts_name">Target alerts</string>
+    <string name="channel_alerts_desc">Take-profit and stop-loss hits</string>
+</resources>

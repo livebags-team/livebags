@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Zip the bag" call to action, soft phase: gold outline on a faint gold wash. The flipper
+     cross-fades between this and the solid pill, so the prompt breathes without a redraw. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="999dp" />
+    <solid android:color="#33FFC53D" />
+    <stroke android:width="1.5dp" android:color="#FFFFC53D" />
+</shape>

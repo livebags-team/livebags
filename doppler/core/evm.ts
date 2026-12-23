@@ -6,7 +6,7 @@ import {
 } from '@whetstone-research/doppler-sdk/evm';
 import { CHAINS, NATIVE, chainByKey, type ChainConfig } from './chains.js';
 import { applySlippage } from './bag.js';
-import { encodeV4ExactInSingle, permit2Abi, MAX_UINT160, MAX_UINT256 } from './router.js';
+import { encodeV4ExactInSingle, encodeV4Route, permit2Abi, MAX_UINT160, MAX_UINT256 } from './router.js';
 import { numeraireUsd } from './prices.js';
 import type { ChainKey, LaunchState, PoolKey, Quote, TokenInfo, TokenState, TxStep } from './types.js';
 
@@ -232,6 +232,58 @@ export async function buildSwap(chainKey: string, asset: Hex, side: 'buy' | 'sel
     data: encodeV4ExactInSingle({ poolKey: pool.poolKey, zeroForOne, amountIn, minAmountOut: BigInt(q.minAmountOut), deadline, urVersion: chain.urVersion }),
   });
   return { quote: q, steps };
+}
+
+/** Options for trades signed by the LiveBags phone wallet. */
+export interface TradeOptions {
+  /** Pay buys in plain ETH when the pool's numeraire is WETH (the router wraps it), and pay sells out in ETH. */
+  eth?: boolean;
+  /** Where the sale's proceeds (or the bought tokens) go. Omitted: the wallet itself. */
+  recipient?: Hex;
+  slippageBps?: number;
+}
+
+/**
+ * Like buildSwap, for the phone wallet: buys can be paid in plain ETH (no approvals), sells can pay out
+ * in ETH straight to the user's main wallet. Steps are unsigned; the phone signs them.
+ */
+export async function buildTrade(chainKey: string, asset: Hex, side: 'buy' | 'sell', amountIn: bigint, wallet: Hex, o: TradeOptions = {}): Promise<{ quote: Quote; steps: TxStep[]; currencyIn: Hex; currencyOut: Hex; ethIn: boolean; ethOut: boolean }> {
+  const chain = chainByKey(chainKey);
+  const client = clientFor(chain);
+  const addrs = getAddresses(chain.id);
+  const router = addrs.universalRouter as Hex;
+  const permit2 = addrs.permit2 as Hex;
+  const pool = await resolvePool(chain, asset);
+  const zeroForOne = direction(pool.poolKey, asset, side);
+  const currencyIn = zeroForOne ? pool.poolKey.currency0 : pool.poolKey.currency1;
+  const currencyOut = zeroForOne ? pool.poolKey.currency1 : pool.poolKey.currency0;
+  const weth = chain.wrappedNative.toLowerCase();
+  const nativeIn = currencyIn.toLowerCase() === NATIVE;
+  const wrapEthIn = Boolean(o.eth) && side === 'buy' && currencyIn.toLowerCase() === weth;
+  const unwrapOut = Boolean(o.eth) && side === 'sell' && currencyOut.toLowerCase() === weth;
+  const q = await quote(chainKey, asset, side, amountIn, o.slippageBps ?? 300);
+  const steps: TxStep[] = [];
+  if (!nativeIn && !wrapEthIn) {
+    const erc20Allowance = await client.readContract({ address: currencyIn, abi: erc20Abi, functionName: 'allowance', args: [wallet, permit2] });
+    if (erc20Allowance < amountIn) {
+      steps.push({ kind: 'approve-permit2', label: 'Allow Permit2 to move this token', to: currencyIn, value: '0', data: encodeApprove(permit2, MAX_UINT256) });
+    }
+    const [p2Amount, p2Exp] = (await client.readContract({ address: permit2, abi: permit2Abi, functionName: 'allowance', args: [wallet, currencyIn, router] })) as readonly [bigint, number, number];
+    const now = Math.floor(Date.now() / 1000);
+    if (p2Amount < amountIn || Number(p2Exp) < now + 300) {
+      const { encodeFunctionData } = await import('viem');
+      steps.push({ kind: 'permit2-allow', label: "Allow Doppler's router to swap it", to: permit2, value: '0',
+        data: encodeFunctionData({ abi: permit2Abi, functionName: 'approve', args: [currencyIn, router, MAX_UINT160, now + 30 * 24 * 3600] }) });
+    }
+  }
+  const deadline = BigInt(Math.floor(Date.now() / 1000) + 20 * 60);
+  const recipient = o.recipient && o.recipient.toLowerCase() !== wallet.toLowerCase() ? o.recipient : undefined;
+  steps.push({
+    kind: 'swap', label: side === 'sell' ? 'Zip the bag (sell)' : 'Open the bag (buy)', to: router,
+    value: nativeIn || wrapEthIn ? amountIn.toString() : '0',
+    data: encodeV4Route({ poolKey: pool.poolKey, zeroForOne, amountIn, minAmountOut: BigInt(q.minAmountOut), deadline, urVersion: chain.urVersion, wrapEthIn, unwrapOut, recipient }),
+  });
+  return { quote: q, steps, currencyIn, currencyOut, ethIn: nativeIn || wrapEthIn, ethOut: unwrapOut || currencyOut.toLowerCase() === NATIVE };
 }
 
 function encodeApprove(spender: Hex, amount: bigint): Hex {

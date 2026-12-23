@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug-only deep link used by CI and demos to open a paper bag without tapping through the UI:
+     adb shell am start -a android.intent.action.VIEW -d "livebags://debug/open?mint=...&size=100&tp=5&sl=5" -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="livebags" android:host="debug" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

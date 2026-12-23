@@ -1,0 +1,133 @@
+name: Doppler lock-screen app
+
+# LiveBags for Doppler on Android: build, unit tests, then a locked emulator that sells a bag from the
+# lock screen. Runs on the doppler-lockscreen branch (and by hand); main's CI is untouched.
+on:
+  push:
+    branches: [doppler-lockscreen]
+    paths: ['doppler-android/**', 'doppler/**', 'ci/doppler-lockscreen.sh', '.github/workflows/doppler-android.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: doppler-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API typecheck + tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: doppler
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: doppler/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  android:
+    name: Build APK + unit tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: doppler-android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unit tests (includes phone signing checked against viem)
+        run: ./gradlew --no-configuration-cache :app:testDebugUnitTest --stacktrace
+      - name: Build APK for phones
+        run: |
+          ./gradlew --no-configuration-cache :app:assembleDebug -Plivebags.gitSha=${{ github.sha }} --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk ../livebags-doppler.apk
+      - name: Build APK for the CI emulator (local API)
+        run: ./gradlew --no-configuration-cache :app:assembleDebug -Plivebags.proxyUrl=http://10.0.2.2:8788 --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: doppler-emulator-apk
+          path: doppler-android/app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: livebags-doppler-apk
+          path: livebags-doppler.apk
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: doppler-unit-test-reports
+          path: doppler-android/app/build/reports/
+
+  lockscreen:
+    name: Lock-screen sale (API ${{ matrix.api }})
+    needs: [android, api]
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ["36.1", "34"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: doppler-emulator-apk
+          path: apk
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Start the LiveBags API locally (same handlers as Vercel)
+        working-directory: doppler
+        run: |
+          npm ci
+          nohup npx tsx scripts/local-api.ts > ../api.log 2>&1 &
+          for i in $(seq 1 40); do curl -sf http://127.0.0.1:8788/api/health >/dev/null && break; sleep 1; done
+          curl -s "http://127.0.0.1:8788/api/recent?limit=3" | head -c 600; echo
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Sell a bag from the locked screen
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: OUT=artifacts APK=apk/app-debug.apk bash ci/doppler-lockscreen.sh
+      - name: Evidence
+        if: always()
+        run: |
+          cp api.log artifacts/ 2>/dev/null || true
+          for f in summary.txt route-simulation.json keyguard.txt; do echo "== $f"; cat artifacts/$f 2>/dev/null | head -60; done
+      - name: Publish to the doppler-lockscreen-shots branch
+        if: always()
+        run: |
+          set -e
+          rm -rf /tmp/pub && mkdir -p /tmp/pub/api-${{ matrix.api }}
+          cp -r artifacts/. /tmp/pub/api-${{ matrix.api }}/ || true
+          rm -f /tmp/pub/api-${{ matrix.api }}/logcat-full.txt
+          cd /tmp/pub
+          echo "run ${{ github.run_id }} commit ${{ github.sha }}" > api-${{ matrix.api }}/RUN.txt
+          git init -q -b doppler-shots-${{ matrix.api }}
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Doppler lock-screen run for ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" doppler-shots-${{ matrix.api }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: doppler-lockscreen-${{ matrix.api }}
+          path: artifacts/
