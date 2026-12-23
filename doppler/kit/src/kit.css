@@ -1,34 +1,54 @@
-:root { --lb-bg:#0B0F14; --lb-surface:#131A22; --lb-hi:#1B2430; --lb-line:#263241; --lb-text:#E6EDF3; --lb-muted:#8B98A9; --lb-green:#22C55E; --lb-red:#EF4444; --lb-gold:#FFC53D; --lb-ongold:#1A1206; }
-.lb-card { position:relative; display:flex; gap:14px; align-items:center; background:var(--lb-surface); border:1px solid var(--lb-line); border-radius:20px; padding:14px 16px 22px; color:var(--lb-text); font-family:inherit; cursor:default; }
+/* LiveBags kit, styled to sit inside Doppler's light interface: white cards on light grey,
+   indigo actions, monospace numbers, rounded-square token logos. Bagsy stays LiveBags purple. */
+:root {
+  --lb-bg:#EEEEEE; --lb-surface:#FFFFFF; --lb-soft:#F7F7F7; --lb-hi:#EDEDED; --lb-line:#E6E6E6;
+  --lb-text:#262626; --lb-muted:#8C8C8C; --lb-faint:#B3B3B3;
+  --lb-green:#29AF72; --lb-green-soft:#E1F5EA; --lb-red:#E5484D; --lb-red-soft:#FDE8E8;
+  --lb-primary:#5C5BE5; --lb-primary-soft:#EBEBFC; --lb-ink:#0F0F0F; --lb-purple:#9945FF; --lb-purple-soft:#F1E8FF;
+  --lb-mono: "JetBrains Mono", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.lb-num { font-family:var(--lb-mono); font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+
+.lb-card { position:relative; display:flex; gap:14px; align-items:center; background:var(--lb-surface); border:1px solid var(--lb-line); border-radius:20px; padding:16px 16px 26px; color:var(--lb-text); font-family:inherit; cursor:default; box-shadow:0 1px 2px rgba(0,0,0,.03); transition:box-shadow .2s ease, border-color .2s ease; }
 .lb-card[role=button] { cursor:pointer; }
-.lb-card[role=button]:hover { border-color:#3a4a5d; }
-.lb-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; }
+.lb-card[role=button]:hover { border-color:#D9D9D9; box-shadow:0 6px 18px rgba(0,0,0,.06); }
+.lb-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; }
 .lb-row { display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
-.lb-row > strong { margin-right:auto; }
-.lb-big { font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }
+.lb-row > strong { margin-right:auto; font-weight:600; }
+.lb-big { font-size:22px; font-weight:700; font-family:var(--lb-mono); font-variant-numeric:tabular-nums; letter-spacing:-.03em; color:#4A4A4A; }
 .lb-small { font-size:12px; }
 .lb-muted { color:var(--lb-muted); }
 .lb-up { color:var(--lb-green); } .lb-down { color:var(--lb-red); }
-.lb-gold-text { color:var(--lb-gold); font-weight:700; }
-.lb-chip { font-size:11px; padding:2px 8px; border-radius:99px; background:var(--lb-hi); color:var(--lb-muted); }
-.lb-chip.lb-gold { background:rgba(255,197,61,.18); color:var(--lb-gold); }
-.lb-logo { width:22px; height:22px; border-radius:50%; object-fit:cover; }
-.lb-bar { position:relative; height:6px; border-radius:6px; background:linear-gradient(90deg, rgba(239,68,68,.55), var(--lb-hi) 50%, rgba(34,197,94,.55)); }
-.lb-bar-entry { position:absolute; left:50%; top:-3px; width:2px; height:12px; background:var(--lb-muted); }
-.lb-bar-dot { position:absolute; top:50%; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:var(--lb-gold); box-shadow:0 0 0 3px rgba(255,197,61,.25); transition:left .6s cubic-bezier(.2,.8,.2,1); }
-.lb-credit { position:absolute; right:14px; bottom:5px; font-size:10px; color:var(--lb-muted); opacity:.8; }
-.lb-compact { padding:10px 12px 18px; }
-.lb-hold { position:relative; overflow:hidden; width:100%; height:56px; border:0; border-radius:99px; background:var(--lb-hi); color:var(--lb-gold); font-weight:700; font-size:16px; touch-action:none; user-select:none; -webkit-user-select:none; }
+.lb-pct { font-family:var(--lb-mono); font-weight:700; font-size:14px; padding:3px 8px; border-radius:6px; }
+.lb-pct.lb-up { background:var(--lb-green-soft); } .lb-pct.lb-down { background:var(--lb-red-soft); }
+.lb-strong-text { color:var(--lb-primary); font-weight:700; font-family:var(--lb-mono); }
+.lb-chip { font-size:11px; font-weight:500; padding:3px 8px; border-radius:6px; background:var(--lb-hi); color:var(--lb-muted); }
+.lb-chip.lb-closed { background:var(--lb-purple-soft); color:var(--lb-purple); }
+.lb-chip.lb-doppler { background:#7C3AED; color:#fff; }
+.lb-logo { display:inline-block; width:22px; height:22px; border-radius:6px; object-fit:cover; flex:none; background:var(--lb-hi); }
+.lb-logo-letter { display:inline-flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-family:var(--lb-mono); }
+.lb-bar { position:relative; height:6px; border-radius:6px; background:linear-gradient(90deg, rgba(229,72,77,.35), var(--lb-hi) 50%, rgba(41,175,114,.45)); }
+.lb-bar-entry { position:absolute; left:50%; top:-3px; width:2px; height:12px; border-radius:1px; background:var(--lb-faint); }
+.lb-bar-dot { position:absolute; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; background:var(--lb-surface); border:3px solid var(--lb-primary); box-shadow:0 2px 6px rgba(92,91,229,.35); transition:left .6s cubic-bezier(.2,.8,.2,1); }
+.lb-credit { position:absolute; right:14px; bottom:7px; font-size:10px; color:var(--lb-faint); font-family:var(--lb-mono); }
+.lb-compact { padding:12px 12px 22px; }
+
+.lb-hold { position:relative; overflow:hidden; width:100%; height:56px; border:0; border-radius:14px; background:var(--lb-primary-soft); color:var(--lb-primary); font:inherit; font-weight:600; font-size:16px; cursor:pointer; touch-action:none; user-select:none; -webkit-user-select:none; }
 .lb-hold:disabled { opacity:.5; }
-.lb-hold-fill { position:absolute; inset:0; transform-origin:left; transform:scaleX(var(--p)); background:var(--lb-gold); }
-.lb-hold-label { position:relative; mix-blend-mode:difference; color:#fff; }
-.lb-pin { border:0; border-radius:99px; padding:8px 14px; background:var(--lb-gold); color:var(--lb-ongold); font-weight:700; cursor:pointer; }
+.lb-hold-fill { position:absolute; inset:0; transform-origin:left; transform:scaleX(var(--p)); background:var(--lb-primary); }
+.lb-hold-label { position:relative; color:var(--lb-primary); transition:color .15s ease; }
+.lb-hold.lb-holding .lb-hold-label { color:#fff; }
+
+.lb-pin { border:0; border-radius:12px; padding:9px 14px; background:var(--lb-primary); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+.lb-pin:hover { filter:brightness(1.06); }
 .lb-pin-wrap { display:inline-flex; gap:8px; align-items:center; }
-.lb-launch { display:flex; flex-direction:column; gap:14px; background:var(--lb-surface); border:1px solid var(--lb-line); border-radius:20px; padding:16px; color:var(--lb-text); }
-.lb-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+.lb-launch { display:flex; flex-direction:column; gap:14px; background:var(--lb-surface); border:1px solid var(--lb-line); border-radius:20px; padding:18px; color:var(--lb-text); }
+.lb-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.lb-stat { border:1px solid var(--lb-line); border-radius:16px; padding:12px 14px; display:flex; flex-direction:column; gap:6px; }
 .lb-progress { height:10px; border-radius:10px; background:var(--lb-hi); overflow:hidden; margin:6px 0; }
-.lb-progress > span { display:block; height:100%; background:var(--lb-gold); transition:width .6s ease; }
-.lb-trades { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; font-variant-numeric:tabular-nums; }
-.lb-trades li { display:grid; grid-template-columns:60px 1fr auto; gap:8px; font-size:14px; }
+.lb-progress > span { display:block; height:100%; border-radius:10px; background:var(--lb-primary); transition:width .6s ease; }
+.lb-trades { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; font-family:var(--lb-mono); font-variant-numeric:tabular-nums; }
+.lb-trades li { display:grid; grid-template-columns:60px 1fr auto; gap:8px; font-size:13px; padding:8px 10px; border-radius:10px; background:var(--lb-soft); }
 .lb-trades a { color:var(--lb-muted); }
-.lb-trades li.lb-empty { display:block; }
+.lb-trades li.lb-empty { display:block; text-align:center; font-family:inherit; color:var(--lb-muted); background:none; border:1px solid var(--lb-line); padding:14px; }

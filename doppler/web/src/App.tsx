@@ -5,6 +5,7 @@ import { HoldToZip } from '../../kit/src/HoldToZip';
 import { PinBagButton } from '../../kit/src/PinBagButton';
 import { LaunchWatch } from '../../kit/src/LaunchWatch';
 import { Bagsy } from '../../kit/src/Bagsy';
+import { TokenLogo } from '../../kit/src/TokenLogo';
 import { useBags, useDopplerToken, useLaunch } from '../../kit/src/hooks';
 import { newBagId, removeBag, upsertBag } from '../../kit/src/store';
 import { ensureChain, sendSteps } from '../../kit/src/wallet';
@@ -36,16 +37,26 @@ export function App() {
 function Header() {
   const w = useWallet();
   const here = location.pathname;
+  const onLaunch = here.startsWith('/launch');
   return (
-    <header className="top">
-      <a href="/" className="brand"><img src="/bagsy.svg" alt="" height={28} /><span className="word">LiveBags</span><span className="for">for Doppler</span></a>
-      <nav>
-        <a className={!here.startsWith('/launch') ? 'on' : ''} href="/">Bags</a>
-        <a className={here.startsWith('/launch') ? 'on' : ''} href="/launch">Launch watch</a>
+    <>
+      <header className="top">
+        <a href="/" className="brand"><Bagsy pnl={12} size={28} /><span className="word"><span className="live">Live</span>Bags</span><span className="for">for Doppler</span></a>
+        <nav className="seg">
+          <a className={!onLaunch ? 'on' : ''} href="/">Bags</a>
+          <a className={onLaunch ? 'on' : ''} href="/launch">Launch watch</a>
+        </nav>
+        <button className="ink" onClick={w.connect}>{w.address ? short(w.address) : 'Connect'}</button>
+        {w.error && <div className="err wide">{w.error}</div>}
+      </header>
+      <nav className="bottomnav" aria-label="Pages">
+        <a className={!onLaunch ? 'on' : ''} href="/"><Bagsy pnl={12} size={22} />Bags</a>
+        <a className={onLaunch ? 'on' : ''} href="/launch">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 17l5-5 4 4 8-8" /><path d="M15 8h5v5" /></svg>
+          Launch watch
+        </a>
       </nav>
-      <button className="ghost" onClick={w.connect}>{w.address ? short(w.address) : 'Connect wallet'}</button>
-      {w.error && <div className="err wide">{w.error}</div>}
-    </header>
+    </>
   );
 }
 
@@ -75,7 +86,7 @@ function Home() {
       {bags.length === 0 && (
         <div className="empty">
           <Bagsy pnl={12} size={96} />
-          <p>Paste a Doppler token to pin your first bag. It goes live here and buzzes you as it moves.</p>
+          <p>Paste a Doppler token address, or tap one under New on Doppler, to pin your first bag. It goes live here and buzzes you as it moves.</p>
         </div>
       )}
       {open.length > 0 && <h2>Live bags</h2>}
@@ -113,14 +124,14 @@ function AddToken() {
           {ENABLED.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}
         </select>
         <input value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="Doppler token address (0x…)" onKeyDown={(e) => e.key === 'Enter' && look()} />
-        <button onClick={() => look()} disabled={busy}>{busy ? 'Finding…' : 'Find'}</button>
+        <button className="primary" onClick={() => look()} disabled={busy}>{busy ? 'Finding…' : 'Find'}</button>
       </div>
       {fresh.length > 0 && !token && (
         <div className="fresh">
           <span className="lb-small lb-muted">New on Doppler</span>
           <div className="chips">{fresh.map((f) => (
             <button key={f.address} className="pill" onClick={() => { setAddr(f.address); look(f.address); }}>
-              {f.image && <img className="lb-logo" src={f.image} alt="" />}{f.symbol}
+              <TokenLogo image={f.image} symbol={f.symbol} size={24} />{f.symbol}
             </button>
           ))}</div>
         </div>
@@ -140,7 +151,7 @@ function OpenBag({ token, onDone }: { token: TokenState; onDone: () => void }) {
   const p = token.priceUsd ?? token.priceNumeraire;
   const base = (mode: Bag['mode'], amount: string, entry: number): Bag => ({ id: newBagId(), chain: token.chain, token: token.token.address, symbol: token.token.symbol, mode, amount, decimals: token.token.decimals, entryPrice: entry, stepPct: 10, openedAt: Date.now() });
 
-  const paper = async () => { upsertBag(base('paper', fromUnits(Number(paperAmt) || 0, token.token.decimals), p)); onDone(); void askForAlerts(); };
+  const paper = async () => { upsertBag(base('paper', fromUnits(p > 0 ? (Number(paperAmt) || 0) / p : 0, token.token.decimals), p)); onDone(); void askForAlerts(); };
   const trackWallet = async () => {
     setErr(null);
     if (!w.address) { await w.connect(); return; }
@@ -167,29 +178,44 @@ function OpenBag({ token, onDone }: { token: TokenState; onDone: () => void }) {
       upsertBag(base('wallet', got.toString(), entry)); onDone(); void askForAlerts();
     } catch (e) { setErr((e as Error).message); setStatus(null); }
   };
+  const isEth = /ETH$/.test(token.numeraire.symbol);
+  const usdPer = token.numeraire.usd ?? 0;
+  const quick = isEth ? ['0.001', '0.005', '0.01', '0.05']
+    : usdPer > 0 ? [5, 10, 25, 50].map((d) => { const n = d / usdPer; return String(Number(n.toPrecision(2))); }) : ['1', '5', '10', '50'];
   return (
     <div className="open">
-      <div className="lb-row">
-        {token.token.image && <img className="lb-logo" src={token.token.image} alt="" />}
-        <strong>{token.token.name}</strong><span className="lb-muted">${token.token.symbol}</span>
-        <span className="lb-chip">{token.kind === 'multicurve' ? 'Doppler multicurve' : 'Doppler auction'}</span>
-      </div>
-      <div className="lb-row"><span>Price {price(token.priceUsd)}</span><span>Market cap {usd(token.marketCapUsd)}</span></div>
-      <div className="actions">
-        <div className="act">
-          <label>Buy with {token.numeraire.symbol}</label>
-          <div className="addrow"><input inputMode="decimal" value={buyAmt} onChange={(e) => setBuyAmt(e.target.value)} /><button className="gold" onClick={buy}>Buy & pin</button></div>
+      <div className="tokenhead">
+        <TokenLogo image={token.token.image} symbol={token.token.symbol} size={64} />
+        <div style={{ marginRight: 'auto' }}>
+          <div className="sym">${token.token.symbol}</div>
+          <div className="name">{token.token.name}</div>
         </div>
+        <span className="lb-chip lb-doppler">{token.kind === 'multicurve' ? 'Doppler multicurve' : 'Doppler auction'}</span>
+      </div>
+      <div className="stats">
+        <div className="stat"><div className="k">Market cap</div><div className="v">{usd(token.marketCapUsd)}</div></div>
+        <div className="stat"><div className="k">Price</div><div className="v">{price(token.priceUsd)}</div></div>
+      </div>
+      <div className="trade">
+        <div className="lbl"><span>Buy with {token.numeraire.symbol}</span><span>Through the Doppler pool</span></div>
+        <div className="amtbox">
+          <input inputMode="decimal" value={buyAmt} onChange={(e) => setBuyAmt(e.target.value)} aria-label={`Amount of ${token.numeraire.symbol}`} />
+          <span className="unit">{token.numeraire.symbol}</span>
+        </div>
+        <div className="amts">{quick.map((q) => <button key={q} className={`amt ${q === buyAmt ? 'on' : ''}`} onClick={() => setBuyAmt(q)}>{q}</button>)}</div>
+        <button className="primary big" onClick={buy}>{w.address ? 'Buy & pin' : 'Connect wallet to buy'}</button>
+        {status && <div className="lb-muted lb-small">{status}</div>}
+      </div>
+      <div className="alt">
         <div className="act">
           <label>Already holding it?</label>
           <button onClick={trackWallet}>{w.address ? 'Pin my wallet bag' : 'Connect wallet'}</button>
         </div>
         <div className="act">
-          <label>Practice with a paper bag</label>
-          <div className="addrow"><input inputMode="decimal" value={paperAmt} onChange={(e) => setPaperAmt(e.target.value)} /><button onClick={paper}>Pin paper bag</button></div>
+          <label>Practice with a paper bag ($)</label>
+          <div className="addrow"><input inputMode="decimal" value={paperAmt} onChange={(e) => setPaperAmt(e.target.value)} aria-label="Paper bag size in dollars" /><button onClick={paper}>Pin paper bag</button></div>
         </div>
       </div>
-      {status && <div className="lb-muted lb-small">{status}</div>}
       {err && <div className="err">{err}</div>}
     </div>
   );

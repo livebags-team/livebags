@@ -22,7 +22,7 @@ export function HoldToZip({ onZip, label = 'Hold to zip & sell', holdMs = 1200, 
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
   return (
     <button
-      className="lb-hold" disabled={disabled}
+      className={`lb-hold ${p > 0 ? 'lb-holding' : ''}`} disabled={disabled}
       onPointerDown={begin} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
       onKeyDown={(e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) begin(); }} onKeyUp={stop}
       style={{ ['--p' as string]: p }}

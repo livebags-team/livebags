@@ -4,7 +4,9 @@
   "private": true,
   "description": "LiveBags for Doppler: live bags for Doppler tokens on every platform, with every trade through Doppler pools.",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -p tsconfig.json --noEmit && vite build",
@@ -15,6 +17,7 @@
     "@whetstone-research/doppler-sdk": "^1.0.44",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "sharp": "^0.33.5",
     "viem": "^2.21.0"
   },
   "devDependencies": {

@@ -11,3 +11,4 @@ export { injected, connect, ensureChain, sendSteps } from './wallet.js';
 export * from './format.js';
 export * from '../../core/bag.js';
 export type * from '../../core/types.js';
+export { TokenLogo, logoUrl } from './TokenLogo.js';
