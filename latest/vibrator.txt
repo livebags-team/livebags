@@ -1,0 +1,100 @@
+VibratorManagerService:
+  VibrationSettings:
+    vibrateOn = true
+    vibrateInputDevices = false
+    batterySaverMode = false
+    ringerMode = normal
+    onWirelessCharger = false
+    processStateCache size = 54
+    VibrationIntensities:
+      UNKNOWN = MEDIUM, default: MEDIUM
+      ALARM = MEDIUM, default: MEDIUM
+      TOUCH = MEDIUM, default: MEDIUM
+      MEDIA = MEDIUM, default: MEDIUM
+      RINGTONE = MEDIUM, default: MEDIUM
+      PHYSICAL_EMULATION = MEDIUM, default: MEDIUM
+      NOTIFICATION = MEDIUM, default: MEDIUM
+      HARDWARE_FEEDBACK = MEDIUM, default: MEDIUM
+      COMMUNICATION_REQUEST = MEDIUM, default: MEDIUM
+      ACCESSIBILITY = MEDIUM, default: MEDIUM
+      IME = MEDIUM, default: MEDIUM
+      GESTURE_INPUT = MEDIUM, default: MEDIUM
+    VibrationConfig:
+      ignoreVibrationsOnWirelessCharger = false
+      defaultVibrationAmplitude = 255
+      hapticChannelMaxAmplitude = 0.0
+      vibrationScaleFactors = null
+      externalVibrationScaleFactors = null
+      rampStepDurationMs = 5
+      rampDownDurationMs = 0
+      requestVibrationParamsForUsages = [ALARM, RINGTONE, NOTIFICATION, COMMUNICATION_REQUEST]
+      requestVibrationParamsTimeoutMs = 50
+  
+  VibrationScaler:
+    ScaleLevels:
+      VERY_LOW = 0.5102041
+      LOW = 0.71428573
+      NONE = 1.0
+      HIGH = 1.4
+      VERY_HIGH = 1.9599999
+    AdaptiveHapticsScales = null
+    DeviceConfigVibrationScales = null
+    DeviceConfigExternalVibrationScales = null
+  
+  Native HAL VibratorManager:
+    capabilitiesFlags = 111111111
+    vibratorIds = [1]
+    Vibrators:
+      Vibrator (id=1):
+        currentState = IDLE
+        currentAmplitude = 0.0
+        vibratorInfoLoadSuccessful = true
+        vibratorStateListener size = 0
+        VibratorInfo:
+          id = 1
+          capabilities = [ON_CALLBACK, PERFORM_CALLBACK, COMPOSE_EFFECTS, COMPOSE_PWLE_EFFECTS, ALWAYS_ON_CONTROL, AMPLITUDE_CONTROL, FREQUENCY_CONTROL, EXTERNAL_CONTROL, EXTERNAL_AMPLITUDE_CONTROL, CAP_COMPOSE_PWLE_EFFECTS_V2]
+          capabilitiesFlags = 1111111111111
+          supportedEffects = [CLICK, TICK]
+          supportedPrimitives = [NOOP(0ms), CLICK(100ms), THUD(100ms), SPIN(100ms), QUICK_RISE(100ms), SLOW_RISE(100ms), QUICK_FALL(100ms), TICK(100ms), LOW_TICK(100ms)]
+          supportedBraking = [NONE, CLAB]
+          primitiveDelayMax = 1000
+          compositionSizeMax = 256
+          pwlePrimitiveDurationMax = 16383
+          pwleSizeMax = 126
+          q-factor = 11.0
+          frequencyProfileLegacy = FrequencyProfileLegacy{mFrequencyRange=[140.0, 160.0], mMinFrequency=140.0, mResonantFrequency=150.0, mFrequencyResolution=1.0, mMaxAmplitudes count=21}
+          frequencyProfile = FrequencyProfile{mResonantFrequency=150.0, mFrequenciesHz=[30.0, 46.0, 50.0, 55.0, 62.0, 65.0, 83.0, 85.0, 92.0, 107.0, 115.0, 123.0, 135.0, 144.0, 145.0, 150.0, 175.0, 181.0, 190.0, 200.0, 204.0, 205.0, 224.0, 235.0, 242.0, 253.0, 263.0, 278.0, 294.0, 300.0], mOutputAccelerationsGs=[0.01, 0.09, 0.1, 0.12, 0.66, 1.38, 0.82, 0.85, 1.05, 1.63, 1.72, 1.81, 2.23, 2.47, 2.5, 3.0, 2.51, 2.41, 2.28, 2.08, 1.96, 1.9, 1.7, 1.5, 1.46, 1.41, 1.39, 1.37, 1.35, 1.34], mMinFrequencyHz=30.0, mMaxFrequencyHz=300.0, mMaxOutputAccelerationGs=3.0}
+          mMaxEnvelopeEffectSize = 16
+          mMinEnvelopeEffectControlPointDurationMillis = 20
+          mMaxEnvelopeEffectControlPointDurationMillis = 1000
+  
+  
+  CurrentVibration:
+    null
+  
+  NextVibration:
+    null
+  
+  
+  Recent vibrations:
+    NOTIFICATION:
+      12-23 01:03:40.043 |   effect |             finished | duration:   278ms | start: 01:03:40.051 | end: 01:03:40.320 | scale:      NONE (1.00) | adaptiveScale=1.00 | flags:    0 | usage: NOTIFICATION | com.castlemints.livebags (uid=10226, deviceId=0) | reason: null | played: [Primitive=QUICK_FALL(scale=0.70, pause=0ms),Primitive=THUD(scale=0.80, pause=40ms)] | original: null
+      12-23 01:03:55.726 |   effect |             finished | duration:   297ms | start: 01:03:55.752 | end: 01:03:56.022 | scale:      NONE (1.00) | adaptiveScale=1.00 | flags:    0 | usage: NOTIFICATION | com.castlemints.livebags (uid=10226, deviceId=0) | reason: null | played: [Primitive=QUICK_RISE(scale=0.70, pause=0ms),Primitive=CLICK(scale=0.80, pause=40ms)] | original: null
+      12-23 01:05:43.552 |   effect |             finished | duration:   256ms | start: 01:05:43.553 | end: 01:05:43.808 | scale:      NONE (1.00) | adaptiveScale=1.00 | flags:    0 | usage: NOTIFICATION | com.castlemints.livebags (uid=10226, deviceId=0) | reason: null | played: [Primitive=QUICK_FALL(scale=0.70, pause=0ms),Primitive=THUD(scale=0.80, pause=40ms)] | original: null
+      12-23 01:05:58.591 |   effect |             finished | duration:   242ms | start: 01:05:58.591 | end: 01:05:58.832 | scale:      NONE (1.00) | adaptiveScale=1.00 | flags:    0 | usage: NOTIFICATION | com.castlemints.livebags (uid=10226, deviceId=0) | reason: null | played: [Primitive=QUICK_RISE(scale=0.70, pause=0ms),Primitive=CLICK(scale=0.80, pause=40ms)] | original: null
+      12-23 01:06:59.650 |   effect |             finished | duration:   244ms | start: 01:06:59.651 | end: 01:06:59.894 | scale:      NONE (1.00) | adaptiveScale=1.00 | flags:    0 | usage: NOTIFICATION | com.castlemints.livebags (uid=10226, deviceId=0) | reason: null | played: [Primitive=QUICK_FALL(scale=0.70, pause=0ms),Primitive=THUD(scale=0.80, pause=40ms)] | original: null
+      12-23 01:07:41.713 |   effect |             finished | duration:   475ms | start: 01:07:41.714 | end: 01:07:42.188 | scale:      NONE (1.00) | adaptiveScale=1.00 | flags:    0 | usage: NOTIFICATION | com.castlemints.livebags (uid=10226, deviceId=0) | reason: null | played: [Step=0ms(amplitude=0.00),Step=28ms(amplitude=0.70),Step=32ms(amplitude=0.00),Step=28ms(amplitude=0.73),Step=32ms(amplitude=0.00),Step=28ms(amplitude=0.76),Step=32ms(amplitude=0.00),Step=28ms(amplitude=0.79),Step=32ms(amplitude=0.00),Step=28ms(amplitude=0.82),Step=32ms(amplitude=0.00),Step=28ms(amplitude=0.85),Step=50ms(amplitude=0.00),Step=90ms(amplitude=1.00)] | original: null
+      12-23 01:07:44.012 |   effect |             finished | duration:  1273ms | start: 01:07:44.013 | end: 01:07:45.286 | scale:      NONE (1.00) | adaptiveScale=1.00 | flags:    0 | usage: NOTIFICATION | com.castlemints.livebags (uid=10226, deviceId=0) | reason: null | played: [Step=0ms(amplitude=0.00),Step=28ms(amplitude=0.80),Step=84ms(amplitude=0.00),Step=28ms(amplitude=0.82),Step=84ms(amplitude=0.00),Step=28ms(amplitude=0.85),Step=84ms(amplitude=0.00),Step=28ms(amplitude=0.87),Step=84ms(amplitude=0.00),Step=28ms(amplitude=0.90),Step=84ms(amplitude=0.00),Step=28ms(amplitude=0.92),Step=84ms(amplitude=0.00),Step=28ms(amplitude=0.95),Step=84ms(amplitude=0.00),Step=28ms(amplitude=0.97),Step=84ms(amplitude=0.00),Step=28ms(amplitude=1.00),Step=50ms(amplitude=0.00),Step=140ms(amplitude=1.00),Step=60ms(amplitude=0.00),Step=70ms(amplitude=1.00)] | original: null
+      12-23 01:08:41.244 |   effect |             finished | duration:   242ms | start: 01:08:41.245 | end: 01:08:41.486 | scale:      NONE (1.00) | adaptiveScale=1.00 | flags:    0 | usage: NOTIFICATION | com.castlemints.livebags (uid=10226, deviceId=0) | reason: null | played: [Primitive=QUICK_FALL(scale=0.70, pause=0ms),Primitive=THUD(scale=0.80, pause=40ms)] | original: null
+      12-23 01:08:49.929 |   effect |             finished | duration:  1665ms | start: 01:08:49.930 | end: 01:08:51.595 | scale:      NONE (1.00) | adaptiveScale=1.00 | flags:    0 | usage: NOTIFICATION | com.castlemints.livebags (uid=10226, deviceId=0) | reason: null | played: [Step=0ms(amplitude=0.00),Step=28ms(amplitude=0.70),Step=90ms(amplitude=0.00),Step=28ms(amplitude=0.73),Step=90ms(amplitude=0.00),Step=28ms(amplitude=0.75),Step=90ms(amplitude=0.00),Step=28ms(amplitude=0.78),Step=90ms(amplitude=0.00),Step=28ms(amplitude=0.81),Step=90ms(amplitude=0.00),Step=28ms(amplitude=0.84),Step=90ms(amplitude=0.00),Step=28ms(amplitude=0.86),Step=90ms(amplitude=0.00),Step=28ms(amplitude=0.89),Step=90ms(amplitude=0.00),Step=28ms(amplitude=0.92),Step=90ms(amplitude=0.00),Step=28ms(amplitude=0.95),Step=90ms(amplitude=0.00),Step=28ms(amplitude=0.97),Step=90ms(amplitude=0.00),Step=28ms(amplitude=1.00),Step=50ms(amplitude=0.00),Step=140ms(amplitude=1.00),Step=60ms(amplitude=0.00),Step=70ms(amplitude=1.00)] | original: null
+    
+  
+  
+  Aggregated vibration history:
+  
+  
+  VibratorControlService:
+    isVibratorControllerRegistered = false
+    hasPendingVibrationParamsRequest = false
+    
+    Vibration parameters update history:

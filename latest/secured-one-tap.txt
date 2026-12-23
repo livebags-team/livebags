@@ -1,0 +1,3 @@
+                android.title=String (Bag closed · BONK −0.25% · −$0.2514)
+                android.text=String (BONK bag closed at $0.000001931. Tap to see it.)
+                android.title=String (Bag closed · BONK −0.05% · −$0.05028)

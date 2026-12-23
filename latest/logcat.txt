@@ -1,0 +1,2 @@
+--------- beginning of main
+12-23 01:09:40.608  6059  6059 W BagTracker: price poll failed: Job was cancelled
