@@ -1,0 +1,358 @@
+--------- beginning of main
+12-23 01:07:57.163 D/TaplEvents( 3921): TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=880.0, y[0]=960.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=327953, downTime=327953, deviceId=-1, source=0x1002, displayId=0, eventId=-463897191 }
+12-23 01:07:57.170 D/TaplEvents( 3921): TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=880.0, y[0]=960.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=327953, downTime=327953, deviceId=-1, source=0x1002, displayId=0, eventId=-551739095 }
+12-23 01:07:57.193 W/AudioFlinger(  397): createTrack_l(): mismatch between requested flags (00000004) and output flags (00000002)
+12-23 01:07:57.193 D/AF::TrackHandle(  397): OpPlayAudio: track:58 usage:13 not muted
+12-23 01:07:57.196 D/audioserver(  397): FGS Logger Transaction failed
+12-23 01:07:57.196 D/audioserver(  397): -129
+12-23 01:07:57.209 D/AudioFlinger(  397): mixer(0x774d5ff27930) throttle end: throttle time(24)
+12-23 01:07:57.254 D/AudioFlinger(  397): mixer(0x774d5ff27930) throttle end: throttle time(33)
+12-23 01:07:57.368 D/audioserver(  397): FGS Logger Transaction failed
+12-23 01:07:57.368 D/audioserver(  397): -129
+12-23 01:07:57.397 W/AiAiEcho( 1652): LyftNotificationParser Ridesharing ETA not enabled
+12-23 01:07:57.397 W/AiAiEcho( 1652): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-23 01:07:57.422 W/AiAiEcho( 1652): LyftNotificationParser Ridesharing ETA not enabled
+12-23 01:07:57.422 W/AiAiEcho( 1652): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-23 01:07:57.438 W/AiAiEcho( 1652): LyftNotificationParser Ridesharing ETA not enabled
+12-23 01:07:57.438 W/AiAiEcho( 1652): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-23 01:07:57.478 D/LocalImageResolver(  829): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-23 01:07:57.486 D/LocalImageResolver(  829): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-23 01:07:57.502 D/EGL_emulation(  829): app_time_stats: avg=169.03ms min=15.93ms max=452.92ms count=6
+12-23 01:07:57.602 W/AiAiEcho( 1652): LyftNotificationParser Ridesharing ETA not enabled
+12-23 01:07:57.602 W/AiAiEcho( 1652): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-23 01:07:57.677 D/LocalImageResolver(  829): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-23 01:07:57.706 D/LocalImageResolver(  829): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+--------- beginning of system
+12-23 01:07:57.823 D/ActivityManager(  520): sync unfroze 5481 com.google.android.gms for 6
+12-23 01:07:57.951 W/AiAiEcho( 1652): LyftNotificationParser Ridesharing ETA not enabled
+12-23 01:07:57.952 W/AiAiEcho( 1652): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-23 01:07:57.982 D/LocalImageResolver(  829): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-23 01:07:57.988 D/LocalImageResolver(  829): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-23 01:07:58.078 W/BpBinder( 7089): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-23 01:07:58.079 W/ProcessState( 7089): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-23 01:07:58.095 I/hwservicemanager(  138): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-23 01:07:58.095 I/Gralloc4( 7089): mapper 4.x is not supported
+--------- beginning of kernel
+12-23 01:07:58.350 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-23 01:07:58.334 W/BpBinder( 7091): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-23 01:07:58.334 W/ProcessState( 7091): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-23 01:07:58.349 I/hwservicemanager(  138): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-23 01:07:58.349 I/Gralloc4( 7091): mapper 4.x is not supported
+12-23 01:07:58.603 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-23 01:07:58.583 D/TaplEvents( 3921): TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=857.0, y[0]=977.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=329372, downTime=329372, deviceId=-1, source=0x1002, displayId=0, eventId=-167002767 }
+12-23 01:07:58.584 D/TaplEvents( 3921): TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=857.0, y[0]=977.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=329372, downTime=329372, deviceId=-1, source=0x1002, displayId=0, eventId=-996383871 }
+12-23 01:07:58.585 D/audioserver(  397): FGS Logger Transaction failed
+12-23 01:07:58.585 D/audioserver(  397): -129
+12-23 01:07:58.771 D/ConnectivityService(  520): releasing NetworkRequest [ REQUEST id=151, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED Uid: 10132 RequestorUid: 10132 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ] (release request)
+12-23 01:07:58.772 I/ConnectivityService(  520): Update capabilities for net 101 : -FOREGROUND
+12-23 01:07:58.773 I/netd    (  335): networkSetPermissionForNetwork(101, 1) <1.66ms>
+12-23 01:07:58.802 W/AiAiEcho( 1652): LyftNotificationParser Ridesharing ETA not enabled
+12-23 01:07:58.802 W/AiAiEcho( 1652): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-23 01:07:58.815 W/AiAiEcho( 1652): LyftNotificationParser Ridesharing ETA not enabled
+12-23 01:07:58.815 W/AiAiEcho( 1652): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-23 01:07:58.818 D/audioserver(  397): FGS Logger Transaction failed
+12-23 01:07:58.818 D/audioserver(  397): -129
+12-23 01:07:58.840 D/EGL_emulation(  829): app_time_stats: avg=130.74ms min=16.45ms max=759.68ms count=10
+12-23 01:07:58.901 D/LocalImageResolver(  829): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-23 01:07:58.906 D/LocalImageResolver(  829): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-23 01:07:58.963 W/AiAiEcho( 1652): LyftNotificationParser Ridesharing ETA not enabled
+12-23 01:07:58.963 W/AiAiEcho( 1652): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-23 01:07:58.999 W/BpBinder( 7104): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-23 01:07:59.000 W/ProcessState( 7104): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-23 01:07:59.368 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-23 01:07:59.155 I/hwservicemanager(  138): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-23 01:07:59.156 I/Gralloc4( 7104): mapper 4.x is not supported
+12-23 01:07:59.244 D/LocalImageResolver(  829): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-23 01:07:59.250 D/LocalImageResolver(  829): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-23 01:07:59.373 W/AiAiEcho( 1652): LyftNotificationParser Ridesharing ETA not enabled
+12-23 01:07:59.373 W/AiAiEcho( 1652): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-23 01:07:59.400 D/LocalImageResolver(  829): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-23 01:07:59.426 D/LocalImageResolver(  829): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-23 01:07:59.749 W/AiAiEcho( 1652): LyftNotificationParser Ridesharing ETA not enabled
+12-23 01:07:59.749 W/AiAiEcho( 1652): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-23 01:07:59.785 D/LocalImageResolver(  829): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-23 01:07:59.791 D/LocalImageResolver(  829): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-23 01:07:59.852 D/EGL_emulation(  829): app_time_stats: avg=77.30ms min=14.05ms max=296.61ms count=13
+12-23 01:08:00.041 I/AiAiEcho( 1652): Predicting[0]: 
+12-23 01:08:00.041 I/AiAiEcho( 1652): EchoTargets: 
+12-23 01:08:00.041 I/AiAiEcho( 1652): Filtered by AiAi flag check: 
+12-23 01:08:00.041 I/AiAiEcho( 1652): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-23 01:08:00.045 I/AiAiEcho( 1652): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-23 01:08:00.046 W/PageIndicator(  829): Total number of pages invalid: 0. Assuming 1 page.
+12-23 01:08:00.104 D/StatusBarIconController(  829): ignoring old pipeline callback because the new wifi icon is enabled
+12-23 01:08:00.212 D/TrafficStats( 3487): tagSocket(149) with statsTag=0xffffffff, statsUid=-1
+12-23 01:08:00.423 W/AiAiEcho( 1652): LyftNotificationParser Ridesharing ETA not enabled
+12-23 01:08:00.424 W/AiAiEcho( 1652): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-23 01:08:00.449 D/LocalImageResolver(  829): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-23 01:08:00.454 D/LocalImageResolver(  829): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-23 01:08:00.718 D/OomAdjuster(  520): Not killing cached processes
+12-23 01:08:00.720 D/CompatibilityChangeReporter(  520): Compat change id reported: 175319604; UID 1000; state: ENABLED
+12-23 01:08:00.721 D/CompatibilityChangeReporter(  520): Compat change id reported: 195579280; UID 1000; state: ENABLED
+12-23 01:08:00.721 W/BatteryExternalStatsWorker(  520): error reading Bluetooth stats: 11
+12-23 01:08:00.725 D/TelephonyManager(  520): requestModemActivityInfo: Sending result to app: ModemActivityInfo{ mTimestamp=331514 mSleepTimeMs=0 mIdleTimeMs=331512 mActivityStatsTechSpecificInfo=[{mRat=UNKNOWN,mFrequencyRange=UNKNOWN,mTxTimeMs[]=[0, 0, 0, 0, 0],mRxTimeMs=0}]}
+12-23 01:08:00.746 D/CompatibilityChangeReporter(  520): Compat change id reported: 265195908; UID 10192; state: ENABLED
+12-23 01:08:00.768 I/netd    (  335): tetherGetStats() -> {[]} <0.36ms>
+12-23 01:08:00.820 D/EGL_emulation(  829): app_time_stats: avg=8670.70ms min=51.59ms max=42472.88ms count=5
+12-23 01:08:00.907 D/EGL_emulation(  829): app_time_stats: avg=127.73ms min=11.65ms max=369.22ms count=8
+12-23 01:08:00.937 D/FlashNotifController(  520): requestStartFlashNotification
+12-23 01:08:00.938 I/FlashNotifController(  520): startFlashNotification: type=1, tag=android
+12-23 01:08:00.938 D/FlashNotifController(  520): Flash notification is disabled
+12-23 01:08:00.940 W/NotificationHistory(  520): Attempted to add notif for locked/gone/disabled user 0
+12-23 01:08:00.941 W/AiAiEcho( 1652): LyftNotificationParser Ridesharing ETA not enabled
+12-23 01:08:00.942 W/AiAiEcho( 1652): SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
+12-23 01:08:00.968 D/NuPlayerDriver(  472): NuPlayerDriver(0x79d93a540f10) created, clientPid(829)
+12-23 01:08:00.968 I/hwservicemanager(  138): getTransport: Cannot find entry android.hardware.media.omx@1.0::IOmx/default in either framework or device VINTF manifest.
+12-23 01:08:00.968 D/MediaPlayerService(  472): OMX service is not available
+12-23 01:08:00.970 D/GenericSource(  472): FileSource remote
+12-23 01:08:00.983 I/MediaFocusControl(  520): requestAudioFocus() from uid/pid 10163/829 AA=USAGE_NOTIFICATION/CONTENT_TYPE_SONIFICATION clientId=android.media.AudioManager@7ce0154 callingPack=com.android.systemui req=3 flags=0x0 sdk=34
+12-23 01:08:00.983 I/AudioService.FadeOutManager(  520): unfadeOutUid() uid:10163
+12-23 01:08:00.987 D/LocalImageResolver(  829): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-23 01:08:00.990 D/LocalImageResolver(  829): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-23 01:08:00.993 D/LocalImageResolver(  829): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-23 01:08:01.001 E/StackScroll(  829): Heads up view disappearing 0|com.castlemints.livebags|38043|null|10192 for ANIMATION_TYPE_ADD
+12-23 01:08:01.484 I/GenericSource(  472): start
+12-23 01:08:01.485 D/MediaRouter(  829): onRestoreRoute() : route=RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-23 01:08:01.485 V/MediaRouter(  829): Selecting route: RouteInfo{ name=Phone, description=null, status=null, category=RouteCategory{ name=System types=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO  groupable=false }, supportedTypes=ROUTE_TYPE_LIVE_AUDIO ROUTE_TYPE_LIVE_VIDEO , presentationDisplay=null }
+12-23 01:08:01.486 D/CCodec  (  472): allocate(c2.android.vorbis.decoder)
+12-23 01:08:01.487 I/CCodec  (  472): setting up 'default' as default (vendor) store
+12-23 01:08:01.488 I/CCodec  (  472): Created component [c2.android.vorbis.decoder]
+12-23 01:08:01.488 D/CCodecConfig(  472): read media type: audio/vorbis
+12-23 01:08:01.489 D/ReflectedParamUpdater(  472): extent() != 1 for single value type: algo.buffers.max-count.values
+12-23 01:08:01.489 D/ReflectedParamUpdater(  472): extent() != 1 for single value type: output.subscribed-indices.values
+12-23 01:08:01.489 D/ReflectedParamUpdater(  472): extent() != 1 for single value type: input.buffers.allocator-ids.values
+12-23 01:08:01.489 D/ReflectedParamUpdater(  472): extent() != 1 for single value type: output.buffers.allocator-ids.values
+12-23 01:08:01.489 D/ReflectedParamUpdater(  472): extent() != 1 for single value type: algo.buffers.allocator-ids.values
+12-23 01:08:01.489 D/ReflectedParamUpdater(  472): extent() != 1 for single value type: output.buffers.pool-ids.values
+12-23 01:08:01.489 D/ReflectedParamUpdater(  472): extent() != 1 for single value type: algo.buffers.pool-ids.values
+12-23 01:08:01.490 I/CCodecConfig(  472): query failed after returning 7 values (BAD_INDEX)
+12-23 01:08:01.490 D/CCodecConfig(  472): c2 config diff is Dict {
+12-23 01:08:01.490 D/CCodecConfig(  472):   c2::u32 coded.bitrate.value = 64000
+12-23 01:08:01.490 D/CCodecConfig(  472):   c2::u32 input.buffers.max-size.value = 32768
+12-23 01:08:01.490 D/CCodecConfig(  472):   c2::u32 input.delay.value = 0
+12-23 01:08:01.490 D/CCodecConfig(  472):   string input.media-type.value = "audio/vorbis"
+12-23 01:08:01.490 D/CCodecConfig(  472):   string output.media-type.value = "audio/raw"
+12-23 01:08:01.490 D/CCodecConfig(  472):   c2::u32 raw.channel-count.value = 1
+12-23 01:08:01.490 D/CCodecConfig(  472):   c2::u32 raw.sample-rate.value = 48000
+12-23 01:08:01.490 D/CCodecConfig(  472): }
+12-23 01:08:01.491 D/MediaCodec(  472): flushMediametrics
+12-23 01:08:01.491 D/CCodec  (  472): [c2.android.vorbis.decoder] buffers are bound to CCodec for this session
+12-23 01:08:01.491 D/CCodecConfig(  472): no c2 equivalents for durationUs
+12-23 01:08:01.491 D/CCodecConfig(  472): no c2 equivalents for csd-1
+12-23 01:08:01.491 D/CCodecConfig(  472): no c2 equivalents for flags
+12-23 01:08:01.491 D/CCodecConfig(  472): c2 config diff is   c2::u32 coded.bitrate.value = 70000
+12-23 01:08:01.491 W/Codec2Client(  472): query -- param skipped: index = 1107298332.
+12-23 01:08:01.491 D/CCodec  (  472): encoding statistics level = 0
+12-23 01:08:01.491 D/CCodec  (  472): setup formats input: AMessage(what = 0x00000000) = {
+12-23 01:08:01.491 D/CCodec  (  472):   int32_t bitrate = 70000
+12-23 01:08:01.491 D/CCodec  (  472):   int32_t channel-count = 1
+12-23 01:08:01.491 D/CCodec  (  472):   int32_t max-input-size = 32768
+12-23 01:08:01.491 D/CCodec  (  472):   string mime = "audio/vorbis"
+12-23 01:08:01.491 D/CCodec  (  472):   int32_t sample-rate = 48000
+12-23 01:08:01.491 D/CCodec  (  472): }
+12-23 01:08:01.491 D/CCodec  (  472): setup formats output: AMessage(what = 0x00000000) = {
+12-23 01:08:01.491 D/CCodec  (  472):   int32_t channel-count = 1
+12-23 01:08:01.491 D/CCodec  (  472):   string mime = "audio/raw"
+12-23 01:08:01.491 D/CCodec  (  472):   int32_t sample-rate = 48000
+12-23 01:08:01.491 D/CCodec  (  472):   int32_t channel-mask = 1
+12-23 01:08:01.491 D/CCodec  (  472):   int32_t android._config-pcm-encoding = 2
+12-23 01:08:01.491 D/CCodec  (  472): }
+12-23 01:08:01.492 I/CCodecConfig(  472): query failed after returning 7 values (BAD_INDEX)
+12-23 01:08:01.492 I/MediaCodec(  472): MediaCodec will operate in async mode
+12-23 01:08:01.492 D/MediaCodec(  472): keep callback message for reclaim
+12-23 01:08:01.493 W/Codec2Client(  472): query -- param skipped: index = 1342179345.
+12-23 01:08:01.493 W/Codec2Client(  472): query -- param skipped: index = 2415921170.
+12-23 01:08:01.493 D/CCodecBufferChannel(  472): [c2.android.vorbis.decoder#695] Created input block pool with allocatorID 16 => poolID 18 - OK (0)
+12-23 01:08:01.493 D/BufferPoolAccessor2.0(  479): bufferpool2 0x7d222aaec758 : 0(0 size) total buffers - 0(0 size) used buffers - 42/46 (recycle/alloc) - 4/45 (fetch/transfer)
+12-23 01:08:01.493 D/BufferPoolAccessor2.0(  479): Destruction - bufferpool2 0x7d222aaec758 cached: 0/0M, 0/0% in use; allocs: 46, 91% recycled; transfers: 45, 91% unfetched
+12-23 01:08:01.493 D/BufferPoolAccessor2.0(  472): bufferpool2 0x79d8ca5419a8 : 0(0 size) total buffers - 0(0 size) used buffers - 41/49 (recycle/alloc) - 8/96 (fetch/transfer)
+12-23 01:08:01.493 D/BufferPoolAccessor2.0(  472): Destruction - bufferpool2 0x79d8ca5419a8 cached: 0/0M, 0/0% in use; allocs: 49, 84% recycled; transfers: 96, 92% unfetched
+12-23 01:08:01.494 I/CCodecBufferChannel(  472): [c2.android.vorbis.decoder#695] Created output block pool with allocatorID 16 => poolID 27 - OK
+12-23 01:08:01.494 D/CCodecBufferChannel(  472): [c2.android.vorbis.decoder#695] Configured output block pool ids 27 => OK
+12-23 01:08:01.494 D/SimpleC2Component(  479): Using output block pool with poolID 27 => got 27 - 0
+12-23 01:08:01.498 D/AudioFlinger(  397): Client defaulted notificationFrames to 12512 for frameCount 25024
+12-23 01:08:01.498 D/AF::TrackHandle(  397): OpPlayAudio: track:59 usage:5 not muted
+12-23 01:08:01.500 D/audioserver(  397): FGS Logger Transaction failed
+12-23 01:08:01.500 D/audioserver(  397): -129
+12-23 01:08:02.536 D/AndroidRuntime( 7124): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 01:08:02.540 I/AndroidRuntime( 7124): Using default boot image
+12-23 01:08:02.540 I/AndroidRuntime( 7124): Leaving lock profiling enabled
+12-23 01:08:02.542 I/app_process( 7124): Core platform API reporting enabled, enforcing=false
+12-23 01:08:02.542 I/app_process( 7124): Using CollectorTypeCC GC.
+12-23 01:08:02.570 I/resolv  (  335): GetAddrInfoHandler::run: {100 786532 100 983140 10131 0}
+12-23 01:08:02.571 I/resolv  (  335): res_nmkquery: (QUERY, IN, AAAA)
+12-23 01:08:02.571 I/resolv  (  335): res_nmkquery: (QUERY, IN, A)
+12-23 01:08:02.573 I/resolv  (  335): res_nsend: used send_dg 269 terrno: 0
+12-23 01:08:02.573 I/resolv  (  335): doQuery: rcode=0, ancount=8, return value=269
+12-23 01:08:02.576 I/resolv  (  335): res_nsend: used send_dg 173 terrno: 0
+12-23 01:08:02.576 I/resolv  (  335): doQuery: rcode=0, ancount=8, return value=173
+12-23 01:08:02.599 D/nativeloader( 7124): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 01:08:02.607 D/app_process( 7124): Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 01:08:02.607 D/app_process( 7124): I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+12-23 01:08:02.612 W/app_process( 7124): Unexpected CPU variant for x86: x86_64.
+12-23 01:08:02.612 W/app_process( 7124): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-23 01:08:02.613 W/app_process( 7124): ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-23 01:08:02.613 W/app_process( 7124): ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-23 01:08:02.623 W/libc    ( 7124): Access denied finding property "ro.product.name_for_attestation"
+12-23 01:08:02.624 W/libc    ( 7124): Access denied finding property "ro.product.brand_for_attestation"
+12-23 01:08:02.624 W/libc    ( 7124): Access denied finding property "ro.product.model_for_attestation"
+12-23 01:08:02.625 D/AndroidRuntime( 7124): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 01:08:02.627 D/UiAutomationConnection( 7124): Created on user UserHandle{0}
+12-23 01:08:02.627 I/UiAutomation( 7124): Initialized for user 0 on display 0
+12-23 01:08:02.627 W/UiAutomation( 7124): Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-23 01:08:02.628 D/AccessibilityManagerService(  520): changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-23 01:08:02.628 I/UiAutomationManager(  520): Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
+12-23 01:08:02.623 W/main    ( 7124): type=1400 audit(0.0:112): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-23 01:08:02.630 W/WindowMagnificationMgr(  520): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-23 01:08:02.631 I/AiAiEcho( 1652): Settings changed for uri: content://settings/secure/accessibility_enabled
+12-23 01:08:02.633 I/AiAiEcho( 1652): Predicting[0]: 
+12-23 01:08:02.633 I/AiAiEcho( 1652): EchoTargets: 
+12-23 01:08:02.633 I/AiAiEcho( 1652): Filtered by AiAi flag check: 
+12-23 01:08:02.633 I/AiAiEcho( 1652): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-23 01:08:02.634 I/AiAiEcho( 1652): Predicting[0]: 
+12-23 01:08:02.635 D/ActivityManager(  520): sync unfroze 1656 com.google.process.gservices for 7
+12-23 01:08:02.638 I/AiAiEcho( 1652): EchoTargets: 
+12-23 01:08:02.638 I/AiAiEcho( 1652): Filtered by AiAi flag check: 
+12-23 01:08:02.639 I/AiAiEcho( 1652): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-23 01:08:02.639 D/BatterySaverPolicy(  520): accessibility changed to true, updating policy.
+12-23 01:08:02.640 I/AiAiEcho( 1652): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-23 01:08:02.641 I/AiAiEcho( 1652): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-23 01:08:02.623 W/main    ( 7124): type=1400 audit(0.0:113): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-23 01:08:02.650 I/A       ( 1804): NGA disabled since it's running Panthera and at least one a11y feature is on.
+12-23 01:08:02.650 I/A       ( 1804): Nga state changed to NgaStateDetails{state=DISABLED, isSpecialExperience=false}
+12-23 01:08:02.652 I/A       ( 1701): APA or Classic session decision: SessionDecision(sessionVariance=CLASSIC, platformVariance=CLASSIC, justification=CURRENT_PLATFORM_VARIANCE).
+12-23 01:08:02.652 I/A       ( 1701): [Memory] eligibility: StashEligibility{4}
+12-23 01:08:02.656 W/PageIndicator(  829): Total number of pages invalid: 0. Assuming 1 page.
+12-23 01:08:02.623 W/main    ( 7124): type=1400 audit(0.0:114): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-23 01:08:02.657 I/A       ( 1701): Unsubscribed to apa or classic variant change.
+12-23 01:08:02.664 V/UiAutomation( 7124): Init UiAutomation@482c659[id=20, displayId=0, flags=0]
+12-23 01:08:02.671 W/WindowMagnificationMgr(  520): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-23 01:08:02.672 I/AiAiEcho( 1652): Settings changed for uri: content://settings/secure/accessibility_enabled
+12-23 01:08:02.676 I/AiAiEcho( 1652): Predicting[0]: 
+12-23 01:08:02.676 I/AiAiEcho( 1652): EchoTargets: 
+12-23 01:08:02.676 I/AiAiEcho( 1652): Filtered by AiAi flag check: 
+12-23 01:08:02.676 I/AiAiEcho( 1652): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-23 01:08:02.676 I/AiAiEcho( 1652): Predicting[0]: 
+12-23 01:08:02.676 I/AiAiEcho( 1652): EchoTargets: 
+12-23 01:08:02.676 I/AiAiEcho( 1652): Filtered by AiAi flag check: 
+12-23 01:08:02.676 I/AiAiEcho( 1652): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-23 01:08:02.677 I/AiAiEcho( 1652): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-23 01:08:02.677 I/AiAiEcho( 1652): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-23 01:08:02.679 W/PageIndicator(  829): Total number of pages invalid: 0. Assuming 1 page.
+12-23 01:08:02.825 D/CCodecBufferChannel(  472): [c2.android.vorbis.decoder#695] buffers after EOS ignored (0 us)
+12-23 01:08:02.826 D/AudioTrack(  472): stop(19): called with 82980 frames delivered
+12-23 01:08:02.932 I/GnssLocationProvider(  520): WakeLock acquired by handleDownloadPsdsData()
+12-23 01:08:02.933 E/GnssPsdsDownloader(  520): No Long-Term PSDS servers were specified in the GnssConfiguration
+12-23 01:08:02.967 I/NearbyDiscovery( 5479): FastPair: isDestroyable: Scanner is alive. [CONTEXT service_id=265 ]
+12-23 01:08:02.967 I/NearbyDiscovery( 5479): DiscoveryService: Skip stopSelf(), fast pair controller is not destroyable. [CONTEXT service_id=265 ]
+12-23 01:08:03.107 D/StatusBarIconController(  829): ignoring old pipeline callback because the new wifi icon is enabled
+12-23 01:08:03.315 I/MediaFocusControl(  520): abandonAudioFocus() from uid/pid 10163/829 clientId=android.media.AudioManager@7ce0154
+12-23 01:08:03.315 V/MediaPlayer(  829): resetDrmState:  mDrmInfo=null mDrmProvisioningThread=null mPrepareDrmInProgress=false mActiveDrmScheme=false
+12-23 01:08:03.315 V/MediaPlayer(  829): cleanDrmObj: mDrmObj=null mDrmSessionId=null
+12-23 01:08:03.315 D/NuPlayerDriver(  472): reset(0x79d93a540f10) at state 6
+12-23 01:08:03.316 I/hw-BpHwBinder(  472): onLastStrongRef automatically unlinking death recipients
+12-23 01:08:03.317 I/hw-BpHwBinder(  479): onLastStrongRef automatically unlinking death recipients
+12-23 01:08:03.317 I/hw-BpHwBinder(  479): onLastStrongRef automatically unlinking death recipients
+12-23 01:08:03.317 D/MediaCodec(  472): flushMediametrics
+12-23 01:08:03.318 D/NuPlayerDriver(  472): notifyResetComplete(0x79d93a540f10)
+12-23 01:08:03.318 W/AMessage(  472): failed to post message as target looper for handler 0 is gone.
+12-23 01:08:03.376 D/audioserver(  397): FGS Logger Transaction failed
+12-23 01:08:03.376 D/audioserver(  397): -129
+12-23 01:08:03.389 D/audioserver(  397): FGS Logger Transaction failed
+12-23 01:08:03.389 D/audioserver(  397): -129
+12-23 01:08:03.662 I/AccessibilityNodeInfoDumper( 7124): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@12a7bc; boundsInParent: Rect(0, 0 - 16, 53); boundsInScreen: Rect(187, 178 - 137, 231); boundsInWindow: Rect(187, 178 - 137, 231); packageName: com.android.systemui; className: android.widget.ImageView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-23 01:08:03.662 I/AccessibilityNodeInfoDumper( 7124): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@12ab7d; boundsInParent: Rect(0, 0 - 16, 53); boundsInScreen: Rect(187, 178 - 137, 231); boundsInWindow: Rect(187, 178 - 137, 231); packageName: com.android.systemui; className: android.widget.ImageView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-23 01:08:03.666 I/AccessibilityNodeInfoDumper( 7124): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@12b6c0; boundsInParent: Rect(0, 0 - 255, 51); boundsInScreen: Rect(163, 230 - 418, 230); boundsInWindow: Rect(163, 230 - 418, 230); packageName: com.android.systemui; className: android.widget.TextView; text: AndroidWifi; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.android.systemui:id/app_label; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-23 01:08:03.669 I/AccessibilityNodeInfoDumper( 7124): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@12d889; boundsInParent: Rect(0, 0 - 308, 51); boundsInScreen: Rect(671, 230 - 979, 230); boundsInWindow: Rect(671, 230 - 979, 230); packageName: com.android.systemui; className: android.widget.TextView; text: On; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.android.systemui:id/app_label; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-23 01:08:03.669 I/AccessibilityNodeInfoDumper( 7124): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@12dc4a; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(1005, 205 - 1005, 205); boundsInWindow: Rect(1005, 205 - 1005, 205); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-23 01:08:03.671 I/AccessibilityNodeInfoDumper( 7124): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@12fa52; boundsInParent: Rect(0, 0 - 308, 51); boundsInScreen: Rect(163, 409 - 471, 409); boundsInWindow: Rect(163, 409 - 471, 409); packageName: com.android.systemui; className: android.widget.TextView; text: Camera in use; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.android.systemui:id/app_label; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-23 01:08:03.672 I/AccessibilityNodeInfoDumper( 7124): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@12fe13; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(497, 384 - 497, 384); boundsInWindow: Rect(497, 384 - 497, 384); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-23 01:08:03.673 I/AccessibilityNodeInfoDumper( 7124): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@131c1b; boundsInParent: Rect(0, 0 - 308, 51); boundsInScreen: Rect(671, 409 - 979, 409); boundsInWindow: Rect(671, 409 - 979, 409); packageName: com.android.systemui; className: android.widget.TextView; text: Off; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.android.systemui:id/app_label; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-23 01:08:03.674 I/AccessibilityNodeInfoDumper( 7124): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@131fdc; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(1005, 384 - 1005, 384); boundsInWindow: Rect(1005, 384 - 1005, 384); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-23 01:08:03.677 I/AccessibilityNodeInfoDumper( 7124): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@30e96fd; boundsInParent: Rect(0, 0 - 126, 0); boundsInScreen: Rect(42, 568 - 168, 568); boundsInWindow: Rect(42, 568 - 168, 568); packageName: com.android.systemui; className: android.widget.Button; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.android.systemui:id/veto; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-23 01:08:03.684 I/AccessibilityNodeInfoDumper( 7124): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@187287; boundsInParent: Rect(0, 0 - 126, 0); boundsInScreen: Rect(42, 1130 - 168, 1130); boundsInWindow: Rect(42, 1130 - 168, 1130); packageName: com.android.systemui; className: android.widget.Button; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.android.systemui:id/veto; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-23 01:08:03.688 I/AccessibilityNodeInfoDumper( 7124): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@199755; boundsInParent: Rect(0, 0 - 126, 0); boundsInScreen: Rect(42, 1256 - 168, 1256); boundsInWindow: Rect(42, 1256 - 168, 1256); packageName: com.android.systemui; className: android.widget.Button; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.android.systemui:id/veto; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-23 01:08:03.689 I/AccessibilityNodeInfoDumper( 7124): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1b163b; boundsInParent: Rect(0, 0 - 126, 0); boundsInScreen: Rect(42, 1328 - 168, 1328); boundsInWindow: Rect(42, 1328 - 168, 1328); packageName: com.android.systemui; className: android.widget.Button; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.android.systemui:id/veto; uniqueId: null; checkable: false; checked: false; focusable: true; focused: false; selected: false; clickable: true; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_FOCUS - null, AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_CLICK - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-23 01:08:03.695 I/AccessibilityNodeInfoDumper( 7124): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1bf7b; boundsInParent: Rect(0, 0 - 380, 126); boundsInScreen: Rect(658, 0 - 1038, 126); boundsInWindow: Rect(658, 0 - 1038, 126); packageName: com.android.systemui; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.android.systemui:id/carrier_group; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-23 01:08:03.699 I/AccessibilityNodeInfoDumper( 7124): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@291b3; boundsInParent: Rect(0, 0 - 0, 126); boundsInScreen: Rect(1027, 0 - 1027, 126); boundsInWindow: Rect(1027, 0 - 1027, 126); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: com.android.systemui:id/privacy_container; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-23 01:08:03.699 W/AccessibilityNodeInfoDumper( 7124): Fetch time: 41ms
+12-23 01:08:03.705 W/WindowMagnificationMgr(  520): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-23 01:08:03.705 I/AiAiEcho( 1652): Settings changed for uri: content://settings/secure/accessibility_enabled
+12-23 01:08:03.705 D/AccessibilityManagerService(  520): restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-23 01:08:03.705 I/AiAiEcho( 1652): Predicting[0]: 
+12-23 01:08:03.705 I/AiAiEcho( 1652): EchoTargets: 
+12-23 01:08:03.705 I/AiAiEcho( 1652): Filtered by AiAi flag check: 
+12-23 01:08:03.705 I/AiAiEcho( 1652): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-23 01:08:03.706 I/AiAiEcho( 1652): Predicting[0]: 
+12-23 01:08:03.706 I/AiAiEcho( 1652): EchoTargets: 
+12-23 01:08:03.706 I/AiAiEcho( 1652): Filtered by AiAi flag check: 
+12-23 01:08:03.706 I/AiAiEcho( 1652): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-23 01:08:03.706 I/AiAiEcho( 1652): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-23 01:08:03.706 I/AiAiEcho( 1652): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-23 01:08:03.707 D/BatterySaverPolicy(  520): accessibility changed to false, updating policy.
+12-23 01:08:03.708 I/A       ( 1804): NGA enabled in interactor.
+12-23 01:08:03.708 I/A       ( 1804): Nga state changed to NgaStateDetails{state=ENABLED, isSpecialExperience=false}
+12-23 01:08:03.709 I/A       ( 1701): Initializing all components
+12-23 01:08:03.709 I/A       ( 1701): APA or Classic session decision: SessionDecision(sessionVariance=CLASSIC, platformVariance=CLASSIC, justification=CURRENT_PLATFORM_VARIANCE).
+12-23 01:08:03.709 I/A       ( 1701): [Memory] eligibility: StashEligibility{6}
+12-23 01:08:03.709 I/A       ( 1701): onIsEnabledChanged, isEnabled: false
+12-23 01:08:03.709 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.709 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.710 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.710 D/AndroidRuntime( 7124): Shutting down VM
+12-23 01:08:03.710 W/PageIndicator(  829): Total number of pages invalid: 0. Assuming 1 page.
+12-23 01:08:03.711 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.711 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.711 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.711 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.711 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.711 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.711 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.712 I/A       ( 1701): onOpaVisibilityChanged: false
+12-23 01:08:03.712 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.712 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.712 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.712 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.712 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.712 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.712 I/A       ( 1701): Setting session to type: NO_SESSION
+12-23 01:08:03.712 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.712 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.712 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.712 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.712 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.712 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.712 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.713 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.713 I/A       ( 1701): setNavBarVisible: GestureNavBarVisible{navbarVisible=true}
+12-23 01:08:03.713 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.713 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.713 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.713 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.713 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.713 W/A       ( 1701): Disposing empty manager. Did you forgot to subscribe observables?
+12-23 01:08:03.713 I/A       ( 1701): onDisabled. Registered: false
+12-23 01:08:03.714 I/A       ( 1701): State changed: IDLE => IDLE by NGA_STATE_CHANGED and N/A with Optional.empty
+12-23 01:08:03.715 I/A       ( 1701): Recognizer choice: (recognizer_type: 1, recognizer_mode: 1, choice_reason: 4)
+12-23 01:08:03.715 I/A       ( 1701): onActiveStateChangeEvent: IDLE => IDLE
+12-23 01:08:03.715 I/A       ( 1701): #onActiveStateChangeEvent, newState: IDLE, previousState: IDLE.
+12-23 01:08:03.715 I/A       ( 1701): Initialize
+12-23 01:08:03.716 I/A       ( 1701): stopListening(NGA_PAUSED_UNKNOWN_REASON, NGA_CREATE), idleOverride=NOT_LISTENING
+12-23 01:08:03.718 I/NgaEntryPointEventSendr( 1701): setupConnection
+12-23 01:08:03.720 I/NgaEntryPointEventSendr( 1701): State changed: Disconnected => Connecting
+12-23 01:08:03.723 I/A       ( 1701): on opa visibility changed false
+12-23 01:08:03.729 I/A       ( 1804): Creating pss binder().
+12-23 01:08:03.734 I/NgaEntryPointEventSendr( 1701): onServiceConnected
+12-23 01:08:03.735 I/A       ( 1804): Calling beginBinderSession().
+12-23 01:08:03.735 I/A       ( 1804): beginBinderSession(): calling binder
+12-23 01:08:03.736 I/A       ( 1701): Successfully initialized all components
+12-23 01:08:03.738 I/NgaEntryPointEventSendr( 1701): State changed: Connecting => Ready
+12-23 01:08:03.738 I/A       ( 1701): on opa visibility changed false
+12-23 01:08:03.741 W/ActivityManager(  520): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-23 01:08:03.753 W/SearchServiceCore( 1804): Abort, client detached.
+12-23 01:08:03.754 I/PBSessionCacheImpl( 1804): Deleted sessionId[7935873893815814] from persistence.
+12-23 01:08:03.757 I/NgaEntryPointEventSendr( 1701): State changed: Ready => Disconnected (onOpaDisconnected)
+12-23 01:08:04.635 W/BpBinder( 7151): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-23 01:08:04.635 W/ProcessState( 7151): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-23 01:08:04.650 I/hwservicemanager(  138): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-23 01:08:04.650 I/Gralloc4( 7151): mapper 4.x is not supported
+12-23 01:08:04.905 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.

@@ -1,0 +1,2 @@
+--------- beginning of main
+12-23 01:03:27.685  3487  3487 I LiveBags: debugOpen: token Bonk ok, opening paper bag
