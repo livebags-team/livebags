@@ -1,0 +1,7 @@
+    NotificationRecord(0x0b3702e7: pkg=com.castlemints.livebags.doppler user=UserHandle{0} id=41408 tag=null importance=4 key=0|com.castlemints.livebags.doppler|41408|null|10226: Notification(channel=target_alerts shortcut=null contentView=com.castlemints.livebags.doppler/0x7f070006 vibrate=null sound=null defaults=0 flags=AUTO_CANCEL color=0xff22c55e groupKey=result-7227f789-b041-4722-9a05-cce7a09e93f2 vis=PRIVATE))
+      uid=10226 userId=0
+      opPkg=com.castlemints.livebags.doppler
+      icon=Icon(typ=RESOURCE pkg=com.castlemints.livebags.doppler id=0x7f040010)
+      flags=AUTO_CANCEL
+      originalFlags=AUTO_CANCEL
+      pri=0

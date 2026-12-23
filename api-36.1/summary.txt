@@ -1,0 +1,26 @@
+installed
+card token 0x275f63BA4c85c70d494134a273976618e2e1FEe1 (USDC) price $0.000010026869652670588
+route check 0x971dBF9DeA629b7E7f111EEd75da0C40354AFEe1: buy={"ok":true} sell={"ok":true,"soldTokens":"149628396841116865919","ethOutQuoted":"969957534965"} layout=solady
+route check 0xfD20130189b92e44e96655BfC232AF41C6c96F60: buy={"ok":true} sell={"ok":false,"error":"quote: The contract function \"quoteExactInputSingle\" reverted with the following signature:"} layout=solady
+route check 0xdf611493c30DBb16032Cb3E6434C4C944AcFFee1: buy={"ok":true} sell={"ok":false,"error":"quote: The contract function \"quoteExactInputSingle\" reverted with the following signature:"} layout=solady
+shot a1-app-wallet-bag
+PIN lock set
+shot a2-locked-live-card
+A locked before taps: yes
+bagsy on lock screen at: 823 629
+shot a3-first-tap-half-zipped
+shot a4-second-tap-signing
+shot a5-confirming-on-base
+shot a6-zipped-shut
+shot a7-result-on-lock-screen
+A locked after sale: yes
+shot b1-locked-live-card
+B bagsy at: 823 629
+shot b2-first-tap-armed
+B locked after first tap: yes
+shot b3-asks-for-unlock
+shot b4-selling-after-unlock
+shot b5-result
+shot b6-shade-result
+B locked after sale (expected no: this mode unlocks): no
+done
