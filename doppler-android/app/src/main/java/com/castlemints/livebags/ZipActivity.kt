@@ -50,15 +50,13 @@ class ZipActivity : Activity() {
         // shade of an unlocked phone, ask for the fingerprint here.
         ZipState.hold(bagId)
         BagTrackerService.sync(this)
-        // The unlock broadcast can land a moment after this screen starts, so look once it has had time to.
-        window.decorView.postDelayed({
-            if (System.currentTimeMillis() - lastUnlockAt < 20_000) {
-                PhoneSale.start(applicationContext, bagId)
-                finish()
-            } else {
-                askThenSell(bagId)
-            }
-        }, 1_200)
+        if (ZipState.armedWhileLocked(bagId)) {
+            // Armed on the locked screen, so Android made the user unlock (fingerprint, face or PIN) to get here.
+            PhoneSale.start(applicationContext, bagId)
+            finish()
+        } else {
+            askThenSell(bagId)
+        }
     }
 
     private fun askThenSell(bagId: String) {
@@ -118,9 +116,6 @@ class ZipActivity : Activity() {
 
     companion object {
         const val EXTRA_BAG_ID = "bag_id"
-
-        /** When the phone was last unlocked (LiveBagsApp listens for it). */
-        @Volatile var lastUnlockAt = 0L
         private const val REQ_CONFIRM = 7
 
         fun intent(context: Context, bagId: String): Intent = Intent(context, ZipActivity::class.java)

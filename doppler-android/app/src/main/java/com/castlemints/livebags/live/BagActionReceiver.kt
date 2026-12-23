@@ -39,7 +39,12 @@ class BagActionReceiver : BroadcastReceiver() {
         // With "Fingerprint to sell" on, a wallet bag always takes two taps: the second goes to ZipActivity.
         val taps = if (wallet && Vault.fingerprintToSell(context)) ZipState.Taps.TWO else ZipState.taps(context)
         when (ZipState.tap(bagId, taps)) {
-            ZipState.Tap.ARMED -> Haptics.zip(context, Haptics.ZipRun.HALF)
+            ZipState.Tap.ARMED -> {
+                Haptics.zip(context, Haptics.ZipRun.HALF)
+                if (wallet && Vault.fingerprintToSell(context) && context.getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked) {
+                    ZipState.markLockedArm(bagId)
+                }
+            }
             ZipState.Tap.CLOSING -> {
                 if (wallet) {
                     // With "Fingerprint to sell" on the card sends taps to ZipActivity instead; a stale card

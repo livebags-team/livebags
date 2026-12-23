@@ -56,6 +56,13 @@ object ZipState {
 
     private val stages = ConcurrentHashMap<String, Stage>()
 
+    /** "Fingerprint to sell": when a bag was armed with the phone locked (its second tap then needs the unlock). */
+    private val lockedArms = ConcurrentHashMap<String, Long>()
+    fun markLockedArm(bagId: String, now: Long = System.currentTimeMillis()) { lockedArms[bagId] = now }
+    /** True when the bag was armed on the locked screen in the last minute: reaching the sale meant unlocking. */
+    fun armedWhileLocked(bagId: String, now: Long = System.currentTimeMillis()): Boolean =
+        lockedArms.remove(bagId)?.let { now - it < 60_000 } ?: false
+
     /** Moves a wallet bag's zip-to-sell to [stage] and redraws its card. */
     fun stage(bagId: String, stage: Stage) {
         stages[bagId] = stage

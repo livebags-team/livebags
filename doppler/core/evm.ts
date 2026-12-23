@@ -277,7 +277,8 @@ export async function buildTrade(chainKey: string, asset: Hex, side: 'buy' | 'se
     }
   }
   const deadline = BigInt(Math.floor(Date.now() / 1000) + 20 * 60);
-  const recipient = o.recipient && o.recipient.toLowerCase() !== wallet.toLowerCase() ? o.recipient : undefined;
+  // Lower-case so viem accepts any spelling the user typed (checksum or not).
+  const recipient = o.recipient && o.recipient.toLowerCase() !== wallet.toLowerCase() ? (o.recipient.toLowerCase() as Hex) : undefined;
   steps.push({
     kind: 'swap', label: side === 'sell' ? 'Zip the bag (sell)' : 'Open the bag (buy)', to: router,
     value: nativeIn || wrapEthIn ? amountIn.toString() : '0',
