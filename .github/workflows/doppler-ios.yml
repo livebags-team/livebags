@@ -1,0 +1,39 @@
+name: Doppler iPhone app
+
+# LiveBags for Doppler on iPhone: the signing core's tests (against viem's vectors) and a simulator
+# build of the app with its lock-screen Live Activity. Runs on the doppler-lockscreen branch only.
+on:
+  push:
+    branches: [doppler-lockscreen]
+    paths: ['doppler-ios/**', '.github/workflows/doppler-ios.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: doppler-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: Core tests + simulator build
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)" || true
+          xcodebuild -version
+      - name: Core tests (signing matches viem)
+        working-directory: doppler-ios/Core
+        run: swift test 2>&1 | tail -40
+      - name: Generate project
+        working-directory: doppler-ios
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build for the iOS simulator (no signing)
+        working-directory: doppler-ios
+        run: |
+          set -o pipefail
+          xcodebuild -project LiveBags.xcodeproj -scheme LiveBags -sdk iphonesimulator -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build 2>&1 | tail -60

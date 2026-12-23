@@ -1,0 +1,47 @@
+# XcodeGen project for LiveBags for Doppler on iPhone: `xcodegen generate` makes LiveBags.xcodeproj.
+name: LiveBags
+options:
+  bundleIdPrefix: com.castlemints
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  LiveBagsCore:
+    path: Core
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  LiveBags:
+    type: application
+    platform: iOS
+    sources: [App, Shared]
+    dependencies:
+      - package: LiveBagsCore
+      - target: LiveBagsWidget
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: LiveBags
+        NSSupportsLiveActivities: true
+        NSSupportsLiveActivitiesFrequentUpdates: true
+        UILaunchScreen: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.castlemints.livebags.doppler
+  LiveBagsWidget:
+    type: app-extension
+    platform: iOS
+    sources: [Widget, Shared]
+    dependencies:
+      - package: LiveBagsCore
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: LiveBags
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.castlemints.livebags.doppler.widget
