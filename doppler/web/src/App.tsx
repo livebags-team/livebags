@@ -145,7 +145,11 @@ function AddToken() {
 function OpenBag({ token, onDone }: { token: TokenState; onDone: () => void }) {
   const w = useWallet();
   const [paperAmt, setPaperAmt] = useState('100');
-  const [buyAmt, setBuyAmt] = useState('0.001');
+  const isEth = /ETH$/.test(token.numeraire.symbol);
+  const usdPer = token.numeraire.usd ?? 0;
+  const quick = isEth ? ['0.001', '0.005', '0.01', '0.05']
+    : usdPer > 0 ? [5, 10, 25, 50].map((d) => { const n = d / usdPer; return String(Number(n.toPrecision(2))); }) : ['1', '5', '10', '50'];
+  const [buyAmt, setBuyAmt] = useState(quick[0]);
   const [status, setStatus] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const p = token.priceUsd ?? token.priceNumeraire;
@@ -178,10 +182,6 @@ function OpenBag({ token, onDone }: { token: TokenState; onDone: () => void }) {
       upsertBag(base('wallet', got.toString(), entry)); onDone(); void askForAlerts();
     } catch (e) { setErr((e as Error).message); setStatus(null); }
   };
-  const isEth = /ETH$/.test(token.numeraire.symbol);
-  const usdPer = token.numeraire.usd ?? 0;
-  const quick = isEth ? ['0.001', '0.005', '0.01', '0.05']
-    : usdPer > 0 ? [5, 10, 25, 50].map((d) => { const n = d / usdPer; return String(Number(n.toPrecision(2))); }) : ['1', '5', '10', '50'];
   return (
     <div className="open">
       <div className="tokenhead">
@@ -289,14 +289,14 @@ function LaunchPage() {
   return (
     <main>
       <section className="panel">
-        <p className="lb-muted">Launched a token on Doppler? Watch it live: market cap, how far along its curve it is, and every buy and sell in its pool.</p>
+        <p className="lb-muted" style={{ margin: 0 }}>Launched a token on Doppler? Watch it live: market cap, how far along its curve it is, and every buy and sell in its pool.</p>
         <div className="addrow">
           <select value={chain} onChange={(e) => setChain(e.target.value)} aria-label="Chain">{ENABLED.map((c) => <option key={c.key} value={c.key}>{c.name}</option>)}</select>
           <input value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="Your Doppler token address (0x…)" />
-          <button onClick={() => { if (isAddr(addr)) { setWatching(addr.trim()); history.replaceState(null, '', `/launch?chain=${chain}&address=${addr.trim()}`); } }}>Watch</button>
+          <button className="primary" onClick={() => { if (isAddr(addr)) { setWatching(addr.trim()); history.replaceState(null, '', `/launch?chain=${chain}&address=${addr.trim()}`); } }}>Watch</button>
         </div>
         <div className="lb-row lb-small">
-          {[15, 60, 240].map((m) => <button key={m} className={`pill ${m === minutes ? 'on' : ''}`} onClick={() => setMinutes(m)}>{m < 60 ? `${m}m` : `${m / 60}h`}</button>)}
+          <div className="seg">{[15, 60, 240].map((m) => <button key={m} className={m === minutes ? 'on' : ''} onClick={() => setMinutes(m)}>{m < 60 ? `${m}m` : `${m / 60}h`}</button>)}</div>
           {watching && <PinBagButton chain={chain} address={watching} />}
         </div>
       </section>

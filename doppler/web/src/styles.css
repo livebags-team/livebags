@@ -59,7 +59,7 @@ h2 { font-size:13px; color:var(--lb-muted); font-weight:600; margin:22px 4px 10p
 .act label { font-size:13px; color:var(--lb-muted); }
 
 .sheet { position:fixed; inset:0; background:rgba(15,15,15,.35); backdrop-filter:blur(2px); display:flex; align-items:flex-end; justify-content:center; z-index:10; }
-.sheet-body { position:relative; width:100%; max-width:720px; background:var(--lb-bg); border-top-left-radius:24px; border-top-right-radius:24px; padding:26px 16px max(22px, env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:14px; max-height:92vh; overflow:auto; }
+.sheet-body { position:relative; width:100%; max-width:720px; background:var(--lb-bg); border-top-left-radius:24px; border-top-right-radius:24px; padding:56px 16px max(22px, env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:14px; max-height:92vh; overflow:auto; }
 @media (min-width:760px) { .sheet { align-items:center; } .sheet-body { border-radius:24px; } }
 .x { position:absolute; right:12px; top:10px; background:var(--lb-surface); border:1px solid var(--lb-line); width:34px; height:34px; padding:0; border-radius:10px; font-size:20px; line-height:1; color:var(--lb-muted); }
 .targets { display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:end; background:var(--lb-surface); border:1px solid var(--lb-line); border-radius:20px; padding:14px; }
