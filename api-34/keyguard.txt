@@ -1,0 +1,6 @@
+ mShowingDream=false mDreamingLockscreen=true
+ isKeyguardShowing=true
+ mShowingDream=false mDreamingLockscreen=true
+ isKeyguardShowing=true
+ mShowingDream=false mDreamingLockscreen=false
+ isKeyguardShowing=false
