@@ -182,6 +182,14 @@ class MainActivity : ComponentActivity() {
             vm.debugWalletBag(mint, data.getQueryParameter("tp")?.toDoubleOrNull() ?: 5.0, data.getQueryParameter("sl")?.toDoubleOrNull() ?: 5.0)
             return
         }
+        if (BuildConfig.DEBUG && data.scheme == "livebags" && data.host == "debug" && data.path == "/clearalerts") {
+            // CI: clears result cards so the next live bag shows on its own.
+            androidx.core.app.NotificationManagerCompat.from(this).activeNotifications
+                .filter { it.notification.channelId == LiveUpdates.CHANNEL_ALERTS }
+                .forEach { androidx.core.app.NotificationManagerCompat.from(this).cancel(it.tag, it.id) }
+            finish()
+            return
+        }
         if (BuildConfig.DEBUG && data.scheme == "livebags" && data.host == "debug" && data.path == "/fingerprint") {
             vm.setFingerprintToSell(data.getQueryParameter("on") != "0")
             finish()

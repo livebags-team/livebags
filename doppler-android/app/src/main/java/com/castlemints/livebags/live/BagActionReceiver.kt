@@ -36,7 +36,8 @@ class BagActionReceiver : BroadcastReceiver() {
         val bag = context.app.store.get(bagId) ?: return
         val wallet = bag.mode == BagMode.WALLET
         if (wallet && PhoneSale.isRunning(bagId)) return
-        val taps = ZipState.taps(context)
+        // With "Fingerprint to sell" on, a wallet bag always takes two taps: the second goes to ZipActivity.
+        val taps = if (wallet && Vault.fingerprintToSell(context)) ZipState.Taps.TWO else ZipState.taps(context)
         when (ZipState.tap(bagId, taps)) {
             ZipState.Tap.ARMED -> Haptics.zip(context, Haptics.ZipRun.HALF)
             ZipState.Tap.CLOSING -> {

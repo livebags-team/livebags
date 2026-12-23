@@ -10,7 +10,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.view.WindowManager
-import com.castlemints.livebags.haptics.Haptics
 import com.castlemints.livebags.live.BagTrackerService
 import com.castlemints.livebags.live.PhoneSale
 import com.castlemints.livebags.live.ZipState
@@ -46,19 +45,16 @@ class ZipActivity : Activity() {
     private fun handle(intent: Intent?) {
         val bagId = intent?.getStringExtra(EXTRA_BAG_ID) ?: run { finish(); return }
         if (PhoneSale.isRunning(bagId)) { finish(); return }
-        val taps = ZipState.taps(this)
-        when (ZipState.tap(bagId, taps)) {
-            ZipState.Tap.ARMED -> {
-                Haptics.zip(this, Haptics.ZipRun.HALF)
-                BagTrackerService.sync(this)
-                finish()
-            }
-            ZipState.Tap.CLOSING -> {
-                ZipState.hold(bagId)
-                BagTrackerService.sync(this)
-                askThenSell(bagId)
-            }
-            ZipState.Tap.BUSY -> finish()
+        // This is the armed card's second tap. Android asks for the phone's own unlock (fingerprint, face or
+        // PIN) before it opens this screen from the lock screen, so a fresh unlock is the check; from the
+        // shade of an unlocked phone, ask for the fingerprint here.
+        ZipState.hold(bagId)
+        BagTrackerService.sync(this)
+        if (System.currentTimeMillis() - lastUnlockAt < 20_000) {
+            PhoneSale.start(applicationContext, bagId)
+            finish()
+        } else {
+            askThenSell(bagId)
         }
     }
 
@@ -119,6 +115,9 @@ class ZipActivity : Activity() {
 
     companion object {
         const val EXTRA_BAG_ID = "bag_id"
+
+        /** When the phone was last unlocked (LiveBagsApp listens for it). */
+        @Volatile var lastUnlockAt = 0L
         private const val REQ_CONFIRM = 7
 
         fun intent(context: Context, bagId: String): Intent = Intent(context, ZipActivity::class.java)

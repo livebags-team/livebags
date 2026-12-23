@@ -68,15 +68,17 @@ if [ -n "$XY" ]; then
   adb shell input tap $XY; sleep 1.0; shot a3-first-tap-half-zipped
   adb shell input tap $XY
   sleep 0.6; shot a4-second-tap-signing
-  sleep 2.0; shot a5-confirming-on-base
-  sleep 3.5; shot a6-zipped-shut
+  sleep 1.4; shot a5-confirming-on-base
+  sleep 2.4; shot a6-zipped-shut
   sleep 2.5; shot a7-result-on-lock-screen
 fi
 note "A locked after sale: $(locked)"
 keyguard >> "$OUT/keyguard.txt"
 
-# ---- B: "Fingerprint to sell" on (emulator has no finger enrolled, so it asks for the PIN) ----
+# ---- B: "Fingerprint to sell" on. The first tap arms on the lock screen as before; the second asks for
+# the phone's own unlock (fingerprint, face or PIN; the emulator has only a PIN), then the phone sells. ----
 adb shell locksettings clear --old $PIN >/dev/null 2>&1; adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard 2>/dev/null; sleep 2
+adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/clearalerts" $PKG >/dev/null
 adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/fingerprint?on=1" $PKG >/dev/null
 adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/walletbag?mint=$MINT&tp=60&sl=60" $PKG >/dev/null
 sleep 14
@@ -87,15 +89,16 @@ shot b1-locked-live-card
 XY=$(bagsy)
 note "B bagsy at: ${XY:-not found}"
 if [ -n "$XY" ]; then
-  adb shell input tap $XY; sleep 1.0; shot b2-first-tap
+  adb shell input tap $XY; sleep 1.0; shot b2-first-tap-armed
+  note "B locked after first tap: $(locked)"
   adb shell input tap $XY
-  sleep 2.5; shot b3-asks-before-selling
-  note "B prompt visible: $(uidump | grep -oiE 'Sell [A-Z0-9]+|Use PIN|Enter your PIN|Doppler pool on Base' | sort -u | tr '\n' ' ')"
+  sleep 2.5; shot b3-asks-for-unlock
   adb shell input text $PIN; adb shell input keyevent 66
-  sleep 2.5; shot b4-signing-after-pin
-  sleep 6; shot b5-result
+  sleep 1.5; shot b4-selling-after-unlock
+  sleep 7; shot b5-result
+  adb shell cmd statusbar expand-notifications 2>/dev/null; sleep 2; shot b6-shade-result; adb shell cmd statusbar collapse 2>/dev/null
 fi
-note "B locked after sale: $(locked)"
+note "B locked after sale (expected no: this mode unlocks): $(locked)"
 keyguard >> "$OUT/keyguard.txt"
 
 adb shell dumpsys notification --noredact 2>/dev/null | grep -A3 "pkg=$PKG" | head -60 > "$OUT/notification-summary.txt"

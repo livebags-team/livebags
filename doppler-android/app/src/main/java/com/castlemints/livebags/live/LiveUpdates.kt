@@ -165,7 +165,7 @@ object LiveUpdates {
         }
         // Paper and wallet bags close the same way, from a broadcast that needs no unlock: a wallet bag's
         // second tap signs the sale on the phone (PhoneSale) while the screen stays locked.
-        val closeIntent = if (wallet && com.castlemints.livebags.wallet.Vault.fingerprintToSell(context)) openBagIntent(context, bag, sell = true, zip = true)
+        val closeIntent = if (wallet && zf.armed && com.castlemints.livebags.wallet.Vault.fingerprintToSell(context)) openBagIntent(context, bag, sell = true, zip = true)
             else actionIntent(context, bag, BagActionReceiver.ACTION_CLOSE)
         // The collapsed card is what the lock screen and shade show at rest. Android cuts it to 48dp, so it
         // gets its own compact layout (PnL %, PnL $, clock, target bar, "Tap the bag to close" and Bagsy)
@@ -205,8 +205,13 @@ object LiveUpdates {
      * opens the sell review, so it says sell.
      */
     internal fun zipPrompt(zf: ZipState.Frame, wallet: Boolean, big: Boolean): String? = when {
-        // While a wallet bag sells, the status line says where the sale is instead.
-        wallet && (zf.held || zf.stage != null) -> null
+        // While a wallet bag sells, the expanded card's status line says where the sale is; the compact
+        // card (what the lock screen shows) says it in the gold pill.
+        wallet && (zf.held || zf.stage != null) -> if (big) null else when (zf.stage) {
+            ZipState.Stage.CONFIRMING -> "Confirming on Base…"
+            ZipState.Stage.CONFIRMED -> "Sold · zipped shut ✓"
+            else -> "Signing on your phone… 🔐"
+        }
         zf.closing -> if (big) null else "Zipping… 🤐"
         !zf.armed -> null
         else -> if (big) "Tap once more to zip & close →" else "1 more tap to zip →"
@@ -315,7 +320,8 @@ object LiveUpdates {
         val wallet = bag.mode != BagMode.PAPER
         // Bagsy is the button for every bag: first tap zips him half way, the second (within 6 s) closes the
         // bag. For a wallet bag that second tap signs the sale on the phone, still on the lock screen.
-        val bagTap = if (wallet && com.castlemints.livebags.wallet.Vault.fingerprintToSell(context)) openBagIntent(context, bag, sell = true, zip = true)
+        // With "Fingerprint to sell" on, only the armed card's tap (the one that sells) goes to ZipActivity.
+        val bagTap = if (wallet && zf.armed && com.castlemints.livebags.wallet.Vault.fingerprintToSell(context)) openBagIntent(context, bag, sell = true, zip = true)
             else actionIntent(context, bag, BagActionReceiver.ACTION_ZIP)
         v.setOnClickPendingIntent(R.id.bagsy, bagTap)
         if (big) v.setOnClickPendingIntent(R.id.bagsy_xl, bagTap)
@@ -470,6 +476,9 @@ object LiveUpdates {
             .setCustomBigContentView(card(R.layout.notif_secured_big, 72))
             .setCustomHeadsUpContentView(card(R.layout.notif_secured_small, 48))
             .setColor(if (pnl >= 0) GREEN else RED)
+            .setGroup("result-${bag.id}")
+            // The result clears itself after a few minutes so it doesn't sit above the next live bag.
+            .setTimeoutAfter(5 * 60_000L)
             .setAutoCancel(true)
             .setContentIntent(openBagIntent(context, bag))
             .build()
