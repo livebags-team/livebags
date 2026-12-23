@@ -716,7 +716,7 @@ fun BagDetailScreen(
             )
             Card {
                 Column {
-                    Fact("Mode", if (bag.mode == BagMode.PAPER) "Paper (simulated)" else "Wallet (read-only)")
+                    Fact("Mode", if (bag.mode == BagMode.PAPER) "Paper (simulated)" else "LiveBags wallet")
                     Fact("Price now", Fmt.usd(p))
                     Fact("Entry" + if (bag.entryEstimated) " (estimated)" else "", Fmt.usd(bag.entryPriceUsd))
                     Fact("Size", "${Fmt.amount(bag.amountTokens)} ${bag.symbol} · ${Fmt.usd(bag.sizeUsd)}")
@@ -751,7 +751,7 @@ fun BagDetailScreen(
                     }
                 }
                 if (bag.mode != BagMode.PAPER) {
-                    TextButton(onClick = { onClose(bag) }, modifier = Modifier.fillMaxWidth()) { Text("Stop tracking (keep tokens)", color = LB.Muted) }
+                    TextButton(onClick = { onClose(bag) }, modifier = Modifier.fillMaxWidth()) { Text("Stop tracking (keep the tokens)", color = LB.Muted) }
                 }
             } else {
                 TextButton(onClick = { onDelete(bag) }, modifier = Modifier.fillMaxWidth()) { Text("Delete from history", color = LB.Muted) }

@@ -223,7 +223,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     emit(quotes)
                     val now = System.currentTimeMillis()
                     store.bags.value.filter { it.isOpen }.forEach { b ->
-                        quotes[b.mint]?.priceUsd?.let { p -> store.update(b.id) { it.copy(lastPriceUsd = p, lastPriceAt = now) } }
+                        quotes[b.mint]?.priceUsd?.let { p ->
+                            store.update(b.id) { it.copy(lastPriceUsd = p, lastPriceAt = now) }
+                            // Each poll adds a point to the bag's chart (there is no candle feed for Doppler pools).
+                            val pt = Candle(now / 1000.0, p, p, p, p)
+                            _bagCandles.update { m -> m + (b.id to ((m[b.id].orEmpty()) + pt).takeLast(360)) }
+                        }
                     }
                 }
             }

@@ -108,8 +108,8 @@ fun PriceChart(
         contentAlignment = Alignment.Center,
     ) {
         if (candles.size < 2) {
-            // A quiet placeholder line where the chart will be, instead of "Loading…".
-            SkeletonBox(Modifier.fillMaxWidth().height(156.dp), RoundedCornerShape(10.dp))
+            // Doppler pools have no candle feed here: the line draws itself from live pool prices.
+            Text("The chart fills in from live Doppler pool prices", color = LB.Muted, fontSize = 13.sp)
             return@Box
         }
         val closes = candles.map { it.c }

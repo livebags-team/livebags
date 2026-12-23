@@ -21,6 +21,8 @@ centre() {
   uidump | tr '>' '\n' | grep "resource-id=\"$PKG:id/$1\"" | head -1 | grep -o 'bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' |
     sed -E 's/bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/\1 \2 \3 \4/' | awk '{ printf "%d %d", ($1+$3)/2, ($2+$4)/2 }'
 }
+# The live card redraws too often for uiautomator's idle wait; fall back to finding Bagsy by colour.
+bagsy() { local xy; xy=$(centre bagsy); [ -n "$xy" ] || xy=$(adb exec-out screencap | python3 ci/find_bagsy.py 2>/dev/null); echo "$xy"; }
 lock() { adb shell input keyevent KEYCODE_SLEEP; sleep 2; adb shell input keyevent KEYCODE_WAKEUP; sleep 3; }
 
 adb shell getprop ro.build.version.release > "$OUT/android-version.txt"
@@ -29,17 +31,25 @@ adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null || tru
 adb shell appops set $PKG RUN_ANY_IN_BACKGROUND allow 2>/dev/null || true
 adb shell dumpsys deviceidle whitelist +$PKG >/dev/null 2>&1 || true
 
-# A recent Doppler launch with a live pool price.
-MINT=""
-for m in $(curl -s "$API/api/recent?limit=10" | jq -r '.[].address'); do
-  p=$(curl -s "$API/api/phone?op=prices&tokens=$m" | jq -r '.tokens[0].priceUsd // empty')
-  if [ -n "$p" ]; then MINT=$m; note "token $m price \$$p"; break; fi
+# Recent Doppler launches with a live pool price; one that trades against ETH for the route checks.
+MINT=""; SIM=""
+for m in $(curl -s "$API/api/recent?limit=20" | jq -r '.[].address'); do
+  j=$(curl -s "$API/api/phone?op=prices&tokens=$m")
+  p=$(echo "$j" | jq -r '.tokens[0].priceUsd // empty'); n=$(echo "$j" | jq -r '.tokens[0].numeraire // empty')
+  [ -n "$p" ] || continue
+  [ -n "$MINT" ] || { MINT=$m; note "card token $m ($n) price \$$p"; }
+  if [ -z "$SIM" ] && { [ "$n" = "ETH" ] || [ "$n" = "WETH" ]; }; then SIM=$m; note "route token $m ($n)"; fi
+  [ -n "$MINT" ] && [ -n "$SIM" ] && break
 done
 [ -n "$MINT" ] || { note "no priced Doppler token found"; exit 1; }
 
 # The real phone routes, dry-run on Base with eth_call: buy with plain ETH, sell paid out as ETH to a main wallet.
-curl -s -m 60 "$API/api/probe?simulatePhone=$MINT" > "$OUT/route-simulation.json"
-note "route simulation: buy=$(jq -c .buy.result "$OUT/route-simulation.json") sell=$(jq -c .sell.result "$OUT/route-simulation.json")"
+if [ -n "$SIM" ]; then
+  curl -s -m 90 "$API/api/probe?simulatePhone=$SIM" > "$OUT/route-simulation.json"
+  note "route simulation: buy=$(jq -c .buy.result "$OUT/route-simulation.json" 2>/dev/null) sell=$(jq -c .sell.result "$OUT/route-simulation.json" 2>/dev/null) steps=$(jq -c '[.buy.steps,.sell.steps]' "$OUT/route-simulation.json" 2>/dev/null)"
+else
+  note "no ETH-paired launch in the last 20 to simulate"
+fi
 
 # ---- A: two taps on the lock screen, no fingerprint ----
 adb shell am start -W -a android.intent.action.VIEW -d "livebags://debug/fingerprint?on=0" $PKG >/dev/null
@@ -51,11 +61,11 @@ lock; sleep 4
 shot a2-locked-live-card
 note "A locked before taps: $(locked)"
 keyguard > "$OUT/keyguard.txt"
-XY=$(centre bagsy)
+XY=$(bagsy)
 note "bagsy on lock screen at: ${XY:-not found}"
 if [ -n "$XY" ]; then
   adb shell input tap $XY; sleep 1.2; shot a3-first-tap-half-zipped
-  XY2=$(centre bagsy); adb shell input tap ${XY2:-$XY}
+  XY2=$(bagsy); adb shell input tap ${XY2:-$XY}
   sleep 0.8; shot a4-second-tap-signing
   sleep 2.0; shot a5-confirming-on-base
   sleep 3.5; shot a6-zipped-shut
@@ -73,11 +83,11 @@ adb shell input keyevent KEYCODE_HOME
 adb shell locksettings set-pin $PIN >/dev/null 2>&1
 lock; sleep 4
 shot b1-locked-live-card
-XY=$(centre bagsy)
+XY=$(bagsy)
 note "B bagsy at: ${XY:-not found}"
 if [ -n "$XY" ]; then
   adb shell input tap $XY; sleep 1.5; shot b2-first-tap
-  XY2=$(centre bagsy); adb shell input tap ${XY2:-$XY}
+  XY2=$(bagsy); adb shell input tap ${XY2:-$XY}
   sleep 2.5; shot b3-asks-before-selling
   note "B prompt visible: $(uidump | grep -oiE 'Sell [A-Z0-9]+|Use PIN|Enter your PIN|Doppler pool on Base' | sort -u | tr '\n' ' ')"
   adb shell input text $PIN; adb shell input keyevent 66
