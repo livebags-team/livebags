@@ -17,6 +17,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return { to: tx.to, from: tx.from, selector: tx.input.slice(0, 10), input: q(req, 'input') ? tx.input : undefined, logs: rc.logs.map((l) => ({ address: l.address, topic0: l.topics[0], topics: l.topics })) };
     }
     const latest = await client.getBlockNumber();
+    const meta = q(req, 'meta');
+    if (meta && /^0x[0-9a-fA-F]{40}$/.test(meta)) {
+      const uriAbi = [{ type: 'function', name: 'tokenURI', stateMutability: 'view', inputs: [], outputs: [{ type: 'string' }] }] as const;
+      const uri = await client.readContract({ address: meta as `0x${string}`, abi: uriAbi, functionName: 'tokenURI' }).catch((e: Error) => 'ERR ' + e.message.split('\n')[0]);
+      const gt = await fetch(`https://api.geckoterminal.com/api/v2/networks/${chain.geckoNetwork}/tokens/${meta.toLowerCase()}`).then(async (r) => ({ status: r.status, body: (await r.text()).slice(0, 600) })).catch((e: Error) => ({ status: 0, body: e.message }));
+      return { uri: String(uri).slice(0, 400), gt };
+    }
     const sim = q(req, 'simulateBuy');
     if (sim && /^0x[0-9a-fA-F]{40}$/.test(sim)) {
       // Dry-run a buy through our own swap builder with eth_call and state overrides that give a throwaway
