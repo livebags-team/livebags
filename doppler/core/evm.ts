@@ -57,17 +57,29 @@ async function geckoImage(client: PublicClient, address: Hex): Promise<string | 
 
 /** Doppler tokens carry a tokenURI with JSON metadata (name, image). Keep only an https or ipfs image. */
 async function resolveImage(uri: string): Promise<string | undefined> {
-  const toHttp = (u: string) => (u.startsWith('ipfs://') ? `https://ipfs.io/ipfs/${u.slice(7)}` : u);
+  const gateways = ['https://w3s.link/ipfs/', 'https://dweb.link/ipfs/', 'https://ipfs.io/ipfs/'];
+  const viaGateway = (u: string, g = gateways[0]) => (u.startsWith('ipfs://') ? g + u.slice(7).replace(/^ipfs\//, '') : u);
+  const getJson = async (u: string) => {
+    if (!u.startsWith('ipfs://')) {
+      const r = await fetch(u, { signal: AbortSignal.timeout(4000) });
+      return r.ok ? r.json() : undefined;
+    }
+    // Race the public gateways; the first good answer wins.
+    return Promise.any(gateways.map(async (g) => {
+      const r = await fetch(viaGateway(u, g), { signal: AbortSignal.timeout(5000) });
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json();
+    })).catch(() => undefined);
+  };
   try {
     let meta: { image?: string } | undefined;
     if (uri.startsWith('data:application/json')) {
       const body = uri.includes('base64,') ? Buffer.from(uri.split('base64,')[1], 'base64').toString() : decodeURIComponent(uri.split(',')[1]);
       meta = JSON.parse(body);
     } else if (/^(https|ipfs):\/\//.test(uri)) {
-      const r = await fetch(toHttp(uri), { signal: AbortSignal.timeout(4000) });
-      if (r.ok) meta = await r.json();
+      meta = await getJson(uri);
     }
-    const img = meta?.image ? toHttp(meta.image) : undefined;
+    const img = meta?.image ? viaGateway(meta.image) : undefined;
     return img && img.startsWith('https://') ? img : undefined;
   } catch {
     return undefined;
