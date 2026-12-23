@@ -22,7 +22,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const uriAbi = [{ type: 'function', name: 'tokenURI', stateMutability: 'view', inputs: [], outputs: [{ type: 'string' }] }] as const;
       const uri = await client.readContract({ address: meta as `0x${string}`, abi: uriAbi, functionName: 'tokenURI' }).catch((e: Error) => 'ERR ' + e.message.split('\n')[0]);
       const gt = await fetch(`https://api.geckoterminal.com/api/v2/networks/${chain.geckoNetwork}/tokens/${meta.toLowerCase()}`).then(async (r) => ({ status: r.status, body: (await r.text()).slice(0, 600) })).catch((e: Error) => ({ status: 0, body: e.message }));
-      const ipfs = String(uri).startsWith('ipfs://') ? await Promise.all(['https://w3s.link/ipfs/', 'https://dweb.link/ipfs/', 'https://ipfs.io/ipfs/'].map(async (g) => {
+      const ipfs = String(uri).startsWith('ipfs://') ? await Promise.all(['https://magic.decentralized-content.com/ipfs/', 'https://gateway.pinata.cloud/ipfs/', 'https://4everland.io/ipfs/', 'https://nftstorage.link/ipfs/', 'https://ipfs.filebase.io/ipfs/'].map(async (g) => {
         const t0 = Date.now();
         try { const r = await fetch(g + String(uri).slice(7), { signal: AbortSignal.timeout(8000) }); return { g, status: r.status, ms: Date.now() - t0, body: (await r.text()).slice(0, 300) }; }
         catch (e) { return { g, err: (e as Error).message, ms: Date.now() - t0 }; }
