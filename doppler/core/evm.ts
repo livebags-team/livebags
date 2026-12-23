@@ -57,7 +57,7 @@ async function geckoImage(client: PublicClient, address: Hex): Promise<string | 
 
 /** Doppler tokens carry a tokenURI with JSON metadata (name, image). Keep only an https or ipfs image. */
 async function resolveImage(uri: string): Promise<string | undefined> {
-  const gateways = ['https://w3s.link/ipfs/', 'https://dweb.link/ipfs/', 'https://ipfs.io/ipfs/'];
+  const gateways = ['https://ipfs.filebase.io/ipfs/', 'https://magic.decentralized-content.com/ipfs/', 'https://4everland.io/ipfs/'];
   const viaGateway = (u: string, g = gateways[0]) => (u.startsWith('ipfs://') ? g + u.slice(7).replace(/^ipfs\//, '') : u);
   const getJson = async (u: string) => {
     if (!u.startsWith('ipfs://')) {
