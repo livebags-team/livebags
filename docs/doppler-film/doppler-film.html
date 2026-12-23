@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: 'JBM'; src: url(assets/fonts/JetBrainsMono-Bold.ttf); font-weight: 700; }
+  @font-face { font-family: 'JBM'; src: url(assets/fonts/JetBrainsMono-Medium.ttf); font-weight: 500; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #07090D; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; color: #E6EDF3; }
+  .mono { font-family: 'JBM', monospace; letter-spacing: -0.02em; }
+  #stage { position: absolute; inset: 0; overflow: hidden; }
+  #glow { position: absolute; width: 1600px; height: 1600px; border-radius: 50%;
+          background: radial-gradient(circle, rgba(153,69,255,0.22) 0%, rgba(153,69,255,0.06) 35%, rgba(0,0,0,0) 65%); }
+  #glow2 { position: absolute; width: 1300px; height: 1300px; border-radius: 50%;
+          background: radial-gradient(circle, rgba(92,91,229,0.22) 0%, rgba(0,0,0,0) 60%); }
+  #caption { position: absolute; left: 150px; top: 0; width: 900px; }
+  .line { position: absolute; left: 0; font-weight: 700; font-size: 96px; letter-spacing: -3.5px; line-height: 1.0; white-space: nowrap; }
+  .sub { position: absolute; left: 0; font-weight: 500; font-size: 32px; color: #8B98A9; letter-spacing: -0.3px; white-space: nowrap; }
+  .accent { color: #B98AFF; } .green { color: #3BD18D; } .indigo { color: #8E8DFF; }
+  #phoneWrap { position: absolute; left: 1150px; top: 80px; width: 450px; height: 920px; perspective: 1800px; }
+  #phone { position: absolute; inset: 0; transform-style: preserve-3d; border-radius: 64px; }
+  #bezel { position: absolute; inset: 0; border-radius: 64px; background: linear-gradient(145deg, #2A2F3A, #0E1117 40%, #1B1F28);
+           box-shadow: 0 60px 120px rgba(0,0,0,0.6), inset 0 0 0 2px rgba(255,255,255,0.08); }
+  #screen { position: absolute; left: 14px; top: 14px; width: 422px; height: 892px; border-radius: 52px; overflow: hidden; background: #05060A; }
+  .layer { position: absolute; inset: 0; }
+  #wall { background: url(assets/wallpaper.jpg) center / 100% 100% no-repeat; }
+  #cam { position: absolute; left: 50%; top: 16px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: #05060A; box-shadow: inset 0 0 0 3px #1D2230; z-index: 50; }
+  #status { position: absolute; left: 0; right: 0; top: 0; height: 48px; z-index: 40; font-weight: 600; font-size: 17px; }
+  #lockTime { position: absolute; left: 0; right: 0; top: 110px; text-align: center; font-weight: 300; font-size: 100px; letter-spacing: -3px; color: #F3F0FF; }
+  #lockDate { position: absolute; left: 0; right: 0; top: 224px; text-align: center; font-weight: 500; font-size: 20px; color: #E6E0F5; }
+  /* Doppler-style light app */
+  #app { background: #EEEEEE; color: #262626; font-family: 'Inter', sans-serif; overflow: hidden; }
+  .card { background: #fff; border: 1px solid #E6E6E6; border-radius: 20px; }
+  .seg { display: flex; gap: 2px; padding: 3px; border-radius: 11px; background: #E4E4E4; }
+  .muted { color: #8C8C8C; }
+  .chipx { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px 5px 5px; border: 1px solid #E6E6E6; border-radius: 12px; background: #fff; font-weight: 600; font-size: 13px; color: #262626; }
+  .logo { border-radius: 7px; object-fit: cover; display: block; }
+  .btnP { background: #5C5BE5; color: #fff; border-radius: 14px; text-align: center; font-weight: 600; }
+  .pct { font-family: 'JBM', monospace; font-weight: 700; font-size: 15px; padding: 3px 8px; border-radius: 6px; background: #E1F5EA; color: #29AF72; }
+  .notif { position: absolute; left: 10px; right: 10px; border-radius: 22px; padding: 12px 14px; display: flex; gap: 12px; align-items: center;
+           background: rgba(30,30,36,0.92); color: #F2F2F5; box-shadow: 0 14px 40px rgba(0,0,0,0.35); z-index: 30; }
+  .wallet { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 30px 30px 0 0; background: #16171C; color: #E8E9EE; padding: 18px 22px 26px; z-index: 35; box-shadow: 0 -20px 60px rgba(0,0,0,0.45); }
+  .wallet .kv { display: flex; justify-content: space-between; align-items: center; font-size: 16px; padding: 11px 0; border-bottom: 1px solid #262830; }
+  .wallet .k { color: #8B8F9C; } .wallet .v { font-weight: 700; }
+  #touch { position: absolute; width: 34px; height: 34px; border-radius: 50%; background: rgba(40,40,60,0.18); border: 2px solid rgba(255,255,255,0.9); box-shadow: 0 6px 20px rgba(0,0,0,0.35); z-index: 45; }
+  #ripple { position: absolute; border-radius: 50%; border: 2px solid rgba(92,91,229,0.9); z-index: 44; }
+  #endWord { position: absolute; font-weight: 800; font-size: 150px; letter-spacing: -6px; }
+  #endSub { position: absolute; font-weight: 500; font-size: 30px; color: #8B98A9; white-space: nowrap; }
+  #vignette { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%); pointer-events: none; }
+  #flash { position: absolute; inset: 0; background: #fff; pointer-events: none; }
+  #side { position: absolute; left: 150px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="glow"></div><div id="glow2"></div>
+  <div id="caption"></div>
+  <div id="side"></div>
+  <div id="phoneWrap"><div id="phone">
+    <div id="bezel"></div>
+    <div id="screen">
+      <div id="wall" class="layer"></div>
+      <div id="lock" class="layer"><div id="lockTime">9:41</div><div id="lockDate">Wednesday, 23 December</div></div>
+      <div id="homeL" class="layer"></div>
+      <div id="app" class="layer"></div>
+      <div id="over" class="layer" style="pointer-events:none"></div>
+      <div id="status"></div>
+      <div id="touch"></div><div id="ripple"></div>
+      <div id="cam"></div>
+    </div>
+  </div></div>
+  <div id="confetti" style="position:absolute;inset:0;pointer-events:none"></div>
+  <div id="endWord"><span class="accent">Live</span>Bags</div>
+  <div id="endSub"></div>
+  <div id="intro" style="position:absolute;left:150px;top:0"></div>
+  <div id="flash"></div><div id="vignette"></div>
+</div>
+<script src="logos.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const eOut = (k) => 1 - Math.pow(1 - k, 3);
+const eIn = (k) => k * k * k;
+const eIO = (k) => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const eExpo = (k) => k === 1 ? 1 : 1 - Math.pow(2, -10 * k);
+const eBack = (k) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+// ---------- Bagsy (the LiveBags brand bag, same as the app's kit) ----------
+function bagsy(zip, opts = {}) {
+  const { wink = false, sparkle = 0, coinDrop = 0, mood = 'happy', sag = 0 } = opts;
+  const l = 32.5, r = 75.5, y = 44.6;
+  const zx = l + (r - l) * zip;
+  let s = `<path d="M44 40V35a10 10 0 0 1 20 0v5" fill="none" stroke="#B98AFF" stroke-width="5" stroke-linecap="round"/>`;
+  if (zip < 0.995) {
+    const sink = zip * 7 + coinDrop * 9;
+    [[0.45, 0], [0.64, 1], [0.83, 0]].forEach(([f, k]) => {
+      const cx = l + (r - l) * f;
+      if (cx < zx + 2.5) return;
+      const cy = y - 4.6 - k * 2.2 + sink;
+      s += `<g opacity="${clamp(1 - coinDrop * 1.4)}"><circle cx="${cx}" cy="${cy + 0.8}" r="5" fill="#B45309"/><circle cx="${cx}" cy="${cy}" r="4.8" fill="#FACC15"/><circle cx="${cx - 1.5}" cy="${cy - 1.6}" r="1.3" fill="#FFF6C7"/></g>`;
+    });
+  }
+  s += `<path d="M34 40h40a4 4 0 0 1 4 4l2 30a6 6 0 0 1-6 6.5H34a6 6 0 0 1-6-6.5l2-30a4 4 0 0 1 4-4z" fill="#9945FF"/>`;
+  if (zip < 0.995) s += `<rect x="${zx}" y="${y - 2.6}" width="${Math.max(0, r - zx)}" height="5.2" rx="2.6" fill="#2A1450"/>`;
+  if (zip > 0.01) {
+    s += `<rect x="${l}" y="${y - 1.8}" width="${zx - l}" height="3.6" rx="1.8" fill="#E9D5FF"/>`;
+    for (let tx = l + 1.5; tx < zx - 1; tx += 2.4) s += `<line x1="${tx}" y1="${y - 1.8}" x2="${tx}" y2="${y + 1.8}" stroke="#6D28D9" stroke-width="0.9"/>`;
+  }
+  s += `<rect x="${zx - 3.2}" y="${y - 3.2}" width="6.4" height="6.4" rx="1.3" fill="#D1D5DB"/><rect x="${zx - 1.5}" y="${y + 2.8}" width="3" height="6.2" rx="1.3" fill="#9CA3AF"/>`;
+  s += `<circle cx="45" cy="54" r="4.2" fill="#fff"/><circle cx="46.2" cy="54.8" r="1.9" fill="#0B0F14"/>`;
+  if (wink) s += `<path d="M59.4 55.2q3.6 -4 7.2 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+  else s += `<circle cx="63" cy="54" r="4.2" fill="#fff"/><circle cx="64.2" cy="54.8" r="1.9" fill="#0B0F14"/>`;
+  if (mood === 'hype') s += `<path d="M41 68q12 9 24 0" fill="none" stroke="#22C55E" stroke-width="3.6" stroke-linecap="round"/>`;
+  else s += `<path d="M41 70l6.5-4 6 3 11.5-7.5" fill="none" stroke="#22C55E" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if (sparkle > 0) {
+    const sp = (cx, cy, sz, c) => `<path d="M${cx} ${cy - sz}Q${cx} ${cy} ${cx + sz} ${cy}Q${cx} ${cy} ${cx} ${cy + sz}Q${cx} ${cy} ${cx - sz} ${cy}Q${cx} ${cy} ${cx} ${cy - sz}Z" fill="${c}"/>`;
+    const a = sparkle;
+    s += `<g opacity="${clamp(a * 2) * clamp(2 - a * 2 + 0.6)}">` + sp(84, 30, 6 * eBack(clamp(a * 1.6)), '#FACC15') + sp(24, 34, 4 * eBack(clamp(a * 1.6 - 0.2)), '#FFFFFF') + sp(86, 62, 3.4 * eBack(clamp(a * 1.6 - 0.35)), '#FDE68A') + `</g>`;
+  }
+  return `<svg viewBox="18 10 72 76" width="100%" height="100%" style="overflow:visible;display:block">${s}</svg>`;
+}
+const B = 60 / 124, BAR = 4 * B;
+const T = {
+  hit: BAR, home: 2 * BAR, buy: 3 * BAR, live: 4 * BAR, feel: 5 * BAR, grow: 6 * BAR, alert: 7 * BAR,
+  hold: 8 * BAR, sign: 9 * BAR, dropout: 10 * BAR - B, zip0: 10 * BAR, zip1: 10 * BAR + 3.1 * B, drop: 11 * BAR,
+  mont: 13 * BAR, end: 17 * BAR, fin: 19.2 * BAR,
+};
+T.tapIcon = T.home + 1 * B; T.appOpen = T.home + 1.2 * B; T.tapChip = T.home + 3.1 * B;
+T.tapBuy = T.buy + 1.4 * B; T.wbUp = T.buy + 1.6 * B; T.tapWB = T.buy + 2.9 * B; T.wbDown = T.buy + 3.15 * B;
+T.tapNotif = T.alert + 2.6 * B; T.sheetUp = T.alert + 2.8 * B;
+T.press = T.hold + 1 * B; T.full = T.press + 1.2 / B * B * 0 + 2.48 * B;
+T.wsUp = T.sign + 0.1 * B; T.tapWS = T.sign + 2.3 * B;
+const LG = (k, size, r) => `<img class="logo" src="${LOGO[k]}" style="width:${size}px;height:${size}px;border-radius:${r ?? Math.round(size * 0.28)}px">`;
+
+// ---------- numbers (real, read on Base at 00:19 UTC, Dec 23) ----------
+// UNDEEDOG: $0.0₄1012 in its Doppler pool, WETH $1,538.09. 0.065 WETH ≈ $99.98 ≈ 9,871,668 UNDEEDOG.
+const ENTRY = '$0.0₄1013', SPENT = 99.98;
+function pctAt(t) {
+  const K = [[T.live, 0.0], [T.live + 3 * B, 6.2], [T.feel, 10.0], [T.feel + 2 * B, 20.0], [T.grow, 30.0], [T.alert, 32.4]];
+  if (t < T.live) return 0;
+  if (t >= T.alert) return 32.4;
+  for (let i = 0; i < K.length - 1; i++) if (t >= K[i][0] && t < K[i + 1][0]) {
+    const v = lerp(K[i][1], K[i + 1][1], eIO(seg(t, K[i][0], K[i + 1][0])));
+    return v + (t > T.live + 0.4 ? 0.25 * Math.sin(t * 8.3) * Math.sin(t * 2.1) : 0);
+  }
+  return 32.4;
+}
+const fmtPct = (p) => (p >= 0 ? '+' : '') + p.toFixed(2) + '%';
+const usd2 = (v) => '$' + v.toFixed(2);
+const priceAt = (p) => { const v = 0.00001013 * (1 + p / 100); return '$0.0₄' + Math.round(v * 1e8); };
+
+// ---------- app pieces (match the live app's Doppler-style UI) ----------
+function appHeader(connected) {
+  return `<div style="position:absolute;left:16px;right:16px;top:54px;height:40px;display:flex;align-items:center;gap:8px">
+    <div style="width:30px;height:32px">${bagsy(0)}</div>
+    <div style="font-weight:800;font-size:21px;letter-spacing:-0.4px;color:#0F0F0F"><span style="color:#9945FF">Live</span>Bags</div>
+    <div style="margin-left:auto;background:#0F0F0F;color:#fff;font-weight:600;font-size:14px;padding:9px 14px;border-radius:10px" class="${connected ? 'mono' : ''}">${connected ? '0x7B4e…3c9F' : 'Connect'}</div></div>`;
+}
+function bottomNav(onLaunch) {
+  return `<div style="position:absolute;left:14px;right:14px;bottom:18px;height:64px;background:#fff;border:1px solid #E6E6E6;border-radius:22px;display:flex;padding:7px;gap:6px;box-shadow:0 8px 30px rgba(0,0,0,0.08)">
+    <div style="flex:1;border-radius:15px;${!onLaunch ? 'background:#EDEDED;color:#262626' : 'color:#8C8C8C'};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600"><div style="width:20px;height:21px">${bagsy(0)}</div>Bags</div>
+    <div style="flex:1;border-radius:15px;${onLaunch ? 'background:#EDEDED;color:#262626' : 'color:#8C8C8C'};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg>Launch watch</div></div>`;
+}
+function searchPanel(y, showChips, sel) {
+  const chips = [['ANTDOGROBOT'], ['ZOUUUUUMM'], ['XMAS'], ['N3310'], ['UNDEEDOG']];
+  return `<div class="card" style="position:absolute;left:16px;right:16px;top:${y}px;padding:14px">
+    <div style="display:flex;gap:7px">
+      <div style="border:1px solid #E6E6E6;border-radius:12px;padding:10px 11px;font-size:14px;width:76px">Base ▾</div>
+      <div style="flex:1;border:1px solid #E6E6E6;border-radius:12px;padding:10px 11px;font-size:14px;color:#B3B3B3;white-space:nowrap;overflow:hidden">Doppler token address</div>
+      <div class="btnP" style="padding:10px 13px;font-size:14px;border-radius:12px">Find</div></div>
+    ${showChips ? `<div class="muted" style="font-size:12px;margin:12px 0 8px">New on Doppler</div>
+    <div style="display:flex;flex-wrap:wrap;gap:7px">${chips.map(([k]) => `<div class="chipx" id="${k === 'UNDEEDOG' ? 'tgChip' : ''}" style="${sel === k ? 'border-color:#5C5BE5;box-shadow:0 0 0 1px #5C5BE5;background:#EBEBFC;color:#5C5BE5' : ''}">${LG(k, 22, 6)}${k}</div>`).join('')}</div>` : ''}
+  </div>`;
+}
+function bar(p) {
+  const pos = clamp(0.5 + 0.5 * p / 32);
+  return `<div style="position:relative;height:6px;border-radius:6px;background:linear-gradient(90deg, rgba(229,72,77,.35), #EDEDED 50%, rgba(41,175,114,.45))">
+    <span style="position:absolute;left:50%;top:-3px;width:2px;height:12px;background:#B3B3B3;border-radius:1px"></span>
+    <span style="position:absolute;top:50%;left:${pos * 100}%;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;background:#fff;border:3px solid #5C5BE5;box-shadow:0 2px 6px rgba(92,91,229,.35)"></span></div>`;
+}
+function liveCard(o) {
+  const { sym = 'UNDEEDOG', p = 0, value, zip = 0, mood = 'happy', wink = false, sparkle = 0, coinDrop = 0, closed = false, mode = 'Wallet', now, entry = ENTRY, glow = 0, bs = 1 } = o;
+  const v = value ?? SPENT * (1 + p / 100);
+  return `<div class="card" style="position:relative;display:flex;gap:12px;align-items:center;padding:16px 14px 26px 10px;box-shadow:0 0 ${glow * 34}px rgba(92,91,229,${0.35 * glow}), 0 1px 2px rgba(0,0,0,.03)">
+    <div style="width:70px;height:74px;flex:none;transform:scale(${bs});transform-origin:50% 80%">${bagsy(zip, { mood, wink, sparkle, coinDrop })}</div>
+    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:center;gap:8px">${LG(sym, 28, 8)}<strong style="font-weight:600;font-size:17px;margin-right:auto">${sym}</strong>
+        <span style="font-size:11px;font-weight:500;padding:3px 8px;border-radius:6px;background:#EDEDED;color:#8C8C8C">${mode}</span>
+        ${closed ? '<span style="font-size:11px;font-weight:500;padding:3px 8px;border-radius:6px;background:#F1E8FF;color:#9945FF">Closed</span>' : ''}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between"><span class="mono" style="font-weight:700;font-size:24px;color:#4A4A4A">${usd2(v)}</span><span class="pct">${fmtPct(p)}</span></div>
+      ${closed ? '' : bar(p)}
+      <div class="mono muted" style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:500"><span>Now ${now ?? priceAt(p)}</span><span>Entry ${entry}</span></div>
+    </div>
+    <div class="mono" style="position:absolute;right:14px;bottom:7px;font-size:10px;color:#B3B3B3;font-weight:500">Price from Doppler pool</div></div>`;
+}
+function statusBar(dark) {
+  const c = dark ? '#0F0F0F' : '#fff';
+  return `<span style="position:absolute;left:34px;top:15px;color:${c}">9:41</span>
+    <svg style="position:absolute;right:28px;top:18px" width="70" height="14" viewBox="0 0 70 14"><rect x="0" y="4" width="3" height="10" rx="1" fill="${c}"/><rect x="5" y="2" width="3" height="12" rx="1" fill="${c}"/><rect x="10" y="0" width="3" height="14" rx="1" fill="${c}"/><rect x="40" y="1" width="24" height="12" rx="3" fill="none" stroke="${c}" stroke-width="1.5"/><rect x="42.5" y="3.5" width="15" height="7" rx="1.5" fill="${c}"/><rect x="65.5" y="4.5" width="2" height="5" rx="1" fill="${c}"/></svg>`;
+}
+function notif(title, body, y, op) {
+  return `<div class="notif" style="top:${y}px;opacity:${op}"><div style="width:38px;height:38px;border-radius:10px;background:#0B0F14;display:flex;align-items:center;justify-content:center"><div style="width:30px;height:31px">${bagsy(0)}</div></div>
+    <div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;font-size:12px;color:#A9A9B3"><span>LiveBags</span><span>now</span></div>
+    <div style="font-weight:700;font-size:15px;margin-top:2px">${title}</div><div style="font-size:13.5px;color:#C9C9D2;margin-top:1px">${body}</div></div></div>`;
+}
+function walletSheet(kind, up, okK, t) {
+  const sell = kind === 'sell';
+  const rows = sell
+    ? [['Site', 'livebags-doppler.vercel.app'], ['Network', 'Base'], ['You sell', '9,871,668 UNDEEDOG'], ['You get (est.)', '≈ 0.0861 WETH'], ['Through', 'UNDEEDOG / WETH Doppler pool'], ['Network fee', '< $0.01']]
+    : [['Site', 'livebags-doppler.vercel.app'], ['Network', 'Base'], ['You pay', '0.065 WETH'], ['You get (est.)', '≈ 9,871,668 UNDEEDOG'], ['Through', 'UNDEEDOG / WETH Doppler pool'], ['Network fee', '< $0.01']];
+  return `<div class="wallet" style="transform:translateY(${(1 - up) * 520}px)">
+    <div style="width:50px;height:5px;border-radius:3px;background:#3A3D48;margin:0 auto 16px"></div>
+    <div style="display:flex;align-items:center;gap:10px"><div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#3B3F4D,#22252E);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9CCD6" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12h2"/><path d="M3 9h14a2 2 0 0 0 2-2V5"/></svg></div>
+      <div><div style="font-size:13px;color:#8B8F9C;font-weight:600">Your wallet</div><div style="font-size:22px;font-weight:800;letter-spacing:-0.3px">Confirm transaction</div></div></div>
+    <div style="margin-top:10px">${rows.map(([k, v]) => `<div class="kv"><span class="k">${k}</span><span class="v ${/\d/.test(v) && k !== 'Site' ? 'mono' : ''}" style="${k === 'You get (est.)' ? 'color:#4ADE80' : ''};font-size:${v.length > 22 ? 14 : 16}px">${v}</span></div>`).join('')}</div>
+    <div style="display:flex;gap:10px;margin-top:18px"><div style="flex:1;padding:15px;border-radius:14px;background:#262830;text-align:center;font-weight:700;font-size:16px">Reject</div>
+      <div id="tgW" style="flex:1;padding:15px;border-radius:14px;background:${okK ? '#22C55E' : '#E8E9EE'};color:${okK ? '#062012' : '#16171C'};text-align:center;font-weight:800;font-size:16px">${okK ? '✓ Confirmed' : 'Confirm'}</div></div></div>`;
+}
+
+// ---------- captions ----------
+function cap(lines, t, t0, y0, tOut) {
+  return lines.map((L, i) => {
+    const k = eExpo(seg(t, t0 + i * 0.12, t0 + i * 0.12 + 0.35));
+    const out = 1 - eIn(seg(t, tOut - 0.18, tOut));
+    const cls = L.sub ? 'sub' : 'line';
+    return `<div class="${cls}" style="top:${y0 + L.dy + (1 - k) * 30}px;opacity:${k * out};${L.size ? `font-size:${L.size}px` : ''}">${L.html}</div>`;
+  }).join('');
+}
+const CONF = Array.from({ length: 22 }, (_, i) => ({ a: rnd(i) * Math.PI * 2, d: 90 + rnd(i + 50) * 170, c: ['#FACC15', '#22C55E', '#9945FF', '#FFFFFF', '#5C5BE5', '#F472B6'][i % 6], s: 7 + rnd(i + 9) * 9, spin: rnd(i + 3) * 720 }));
+const CONF2 = Array.from({ length: 36 }, (_, i) => ({ a: rnd(i + 7) * Math.PI * 2, d: 200 + rnd(i + 70) * 440, c: ['#FACC15', '#22C55E', '#9945FF', '#FFFFFF', '#5C5BE5', '#F472B6'][i % 6], s: 10 + rnd(i + 19) * 14, spin: rnd(i + 5) * 900 }));
+
+// phone-local camera: put point P (screen coords) at D (phone coords) with scale s
+const C = [225, 460];
+function cam(P, s, D) { const p = [P[0] + 14, P[1] + 14]; return [D[0] - (C[0] + s * (p[0] - C[0])), D[1] - (C[1] + s * (p[1] - C[1]))]; }
+
+function render(t) {
+  const beatPulse = t > T.drop && t < T.end ? Math.pow(1 - ((t - T.drop) % B) / B, 3) : 0;
+  $('glow').style.left = (1375 - 800 + 70 * Math.sin(t * 0.5)) + 'px';
+  $('glow').style.top = (540 - 800 + 40 * Math.cos(t * 0.4)) + 'px';
+  $('glow').style.opacity = 0.8 + 0.5 * beatPulse;
+  $('glow2').style.left = (900 - 650) + 'px'; $('glow2').style.top = (540 - 650) + 'px';
+  $('glow2').style.opacity = t > T.drop - 0.05 && t < T.mont ? 0.9 * (1 - seg(t, T.drop + 2.5, T.mont)) : 0;
+  $('endWord').style.opacity = 0; $('endSub').style.opacity = 0;
+  let fl = 0;
+  [[T.hit, 0.18], [T.drop, 0.25]].forEach(([a, d]) => { if (t >= a && t < a + d) fl = 0.5 * (1 - (t - a) / d); });
+  $('flash').style.opacity = fl;
+
+  // ---------- which screen ----------
+  const p = pctAt(t);
+  const onLock = t < T.home + 0.45 * B;
+  const unlock = eIO(seg(t, T.home, T.home + 0.45 * B));          // lock screen slides up
+  const appK = eOut(seg(t, T.appOpen, T.appOpen + 0.45 * B));     // app zooms open from the icon
+  const inApp = t >= T.appOpen;
+  const m = t >= T.mont && t < T.end ? Math.floor((t - T.mont) / BAR) : -1;
+
+  // wallpaper + always-on display
+  const aod = 1 - eOut(seg(t, T.hit - 0.08, T.hit + 0.12));
+  $('wall').style.opacity = inApp && appK >= 1 ? 0 : 1 - aod;
+  $('screen').style.filter = aod > 0.001 ? `brightness(${1 - 0.55 * aod})` : 'none';
+  const lock = $('lock');
+  lock.style.display = onLock ? 'block' : 'none';
+  lock.style.transform = `translateY(${-unlock * 900}px)`;
+  const ph = ((t + 10) % (2 * B)) / (2 * B);
+  const breath = Math.exp(-Math.pow((ph - 0.08) / 0.06, 2)) + 0.6 * Math.exp(-Math.pow((ph - 0.24) / 0.06, 2));
+  $('lockTime').style.opacity = t < T.hit ? 0.55 + 0.25 * breath : 1;
+
+  // home screen with the LiveBags app installed
+  const hl = $('homeL');
+  const showHome = t >= T.home && !(inApp && appK >= 1);
+  hl.style.display = showHome ? 'block' : 'none';
+  if (showHome) {
+    const tint = ['#5B6CFF', '#2FB67C', '#F59E0B', '#EC4899', '#64748B', '#0EA5E9', '#8B5CF6', '#EF4444', '#14B8A6', '#F97316', '#A3A3A3', '#22C55E'];
+    let g = '';
+    for (let i = 0; i < 16; i++) {
+      const cx = 34 + (i % 4) * 92, cy = 120 + Math.floor(i / 4) * 108;
+      const isLB = i === 9;
+      const k = eBack(seg(t, T.home + 0.2 * B + i * 0.015, T.home + 0.75 * B + i * 0.015));
+      const press = isLB && t > T.tapIcon - 0.05 && t < T.tapIcon + 0.15 ? 0.88 : 1;
+      g += `<div style="position:absolute;left:${cx}px;top:${cy}px;width:64px;transform:scale(${k * press});opacity:${clamp(k)}">
+        <div style="width:64px;height:64px;border-radius:17px;${isLB ? 'background:#0B0F14;box-shadow:0 0 ' + (12 + 18 * breath) + 'px rgba(153,69,255,0.7)' : `background:linear-gradient(145deg, ${tint[i % 12]}, ${tint[(i + 5) % 12]})`};display:flex;align-items:center;justify-content:center;opacity:${isLB ? 1 : 0.82}">
+          ${isLB ? `<div style="width:46px;height:48px">${bagsy(0)}</div>` : `<div style="width:26px;height:26px;border-radius:8px;border:3px solid rgba(255,255,255,0.75)"></div>`}</div>
+        <div style="text-align:center;font-size:12px;font-weight:600;margin-top:6px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,0.6)">${isLB ? 'LiveBags' : ''}</div></div>`;
+    }
+    hl.innerHTML = g;
+    hl.style.opacity = 1 - unlock * 0 ;
+  } else hl.innerHTML = '';
+
+  // ---------- the app ----------
+  const app = $('app'), over = $('over');
+  let html = '', ov = '';
+  app.style.display = inApp ? 'block' : 'none';
+  if (inApp) {
+    // open animation from the icon (icon centre ~ (68, 552))
+    const s = lerp(0.15, 1, appK);
+    app.style.transformOrigin = '158px 368px';
+    app.style.transform = `scale(${s})`; app.style.borderRadius = `${lerp(17, 0, appK)}px`; app.style.opacity = clamp(appK * 3);
+  }
+  let statusDark = inApp;
+  const connected = t >= T.wbUp;
+  if (inApp && t < T.mont) {
+    html += appHeader(connected);
+    if (t < T.buy) {
+      // home: New on Doppler chips, tap UNDEEDOG
+      html += searchPanel(108, true, t >= T.tapChip ? 'UNDEEDOG' : null);
+      html += `<div style="position:absolute;left:0;right:0;top:330px;text-align:center"><div style="width:96px;height:100px;margin:0 auto">${bagsy(0)}</div>
+        <div class="muted" style="font-size:15px;line-height:1.5;margin:12px 36px 0">Paste a Doppler token address, or tap one under New on Doppler, to pin your first bag.</div></div>`;
+      html += bottomNav(false);
+    } else if (t < T.live) {
+      // the token, straight from its Doppler pool
+      const k = eOut(seg(t, T.buy, T.buy + 0.35));
+      const bought = t >= T.wbDown;
+      html += `<div class="card" style="position:absolute;left:16px;right:16px;top:${108 + (1 - k) * 30}px;opacity:${k};padding:16px">
+        <div style="display:flex;align-items:center;gap:13px">${LG('UNDEEDOG', 62, 16)}<div style="margin-right:auto"><div style="font-weight:700;font-size:24px;color:#4A4A4A">$UNDEEDOG</div><div class="muted" style="font-size:14px">Undeedog</div></div>
+          <span style="font-size:11px;font-weight:600;padding:4px 8px;border-radius:6px;background:#7C3AED;color:#fff">Doppler multicurve</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px">
+          <div style="border:1px solid #E6E6E6;border-radius:16px;padding:11px 13px"><div class="muted" style="font-size:12.5px">Market cap</div><div class="mono" style="font-weight:700;font-size:21px;color:#4A4A4A;margin-top:5px">$10.1K</div></div>
+          <div style="border:1px solid #E6E6E6;border-radius:16px;padding:11px 13px"><div class="muted" style="font-size:12.5px">Price</div><div class="mono" style="font-weight:700;font-size:21px;color:#4A4A4A;margin-top:5px">$0.0₄1012</div></div></div>
+        <div style="background:#F7F7F7;border:1px solid #E6E6E6;border-radius:20px;padding:13px;margin-top:12px">
+          <div class="muted" style="display:flex;justify-content:space-between;font-size:12.5px"><span>Buy with WETH</span><span>Through the Doppler pool</span></div>
+          <div style="display:flex;align-items:center;background:#fff;border-radius:15px;padding:12px 10px 12px 14px;margin-top:10px"><span style="font-size:19px;font-weight:500;flex:1">0.065</span><span style="padding:6px 10px;border-radius:9px;background:#F7F7F7;font-weight:600;font-size:13px">WETH</span></div>
+          <div style="display:flex;gap:7px;margin-top:10px">${['0.001', '0.005', '0.01', '0.05'].map((q) => `<div class="mono" style="flex:1;text-align:center;padding:8px 0;border:1px solid #E6E6E6;border-radius:11px;background:#fff;font-size:13px">${q}</div>`).join('')}</div>
+          <div class="btnP" id="tgBuy" style="margin-top:11px;padding:14px;font-size:16px;transform:scale(${t > T.tapBuy - 0.05 && t < T.tapBuy + 0.12 ? 0.97 : 1});background:${bought ? '#29AF72' : '#5C5BE5'}">${bought ? '✓ Bought · pinned' : 'Buy & pin'}</div>
+          <div class="muted" style="font-size:12px;margin-top:9px;height:15px">${t >= T.wbUp && !bought ? 'Buy on Doppler: approve in your wallet' : ''}</div>
+        </div></div>`;
+      // the wallet confirms the buy
+      const up = eOut(seg(t, T.wbUp, T.wbUp + 0.35)) * (1 - eIn(seg(t, T.wbDown, T.wbDown + 0.3)));
+      if (up > 0.001) ov += `<div class="layer" style="background:rgba(0,0,0,${0.35 * up})"></div>` + walletSheet('buy', up, t >= T.tapWB + 0.05, t);
+    } else if (t < T.sheetUp) {
+      // the live bag list
+      html += searchPanel(108, false);
+      html += `<div style="position:absolute;left:20px;top:196px;font-size:13px;font-weight:600;color:#8C8C8C">Live bags</div>`;
+      const k = eBack(seg(t, T.live, T.live + 0.4));
+      const glow = t >= T.feel ? 0.4 + 0.6 * breath : 0.3 * breath;
+      html += `<div style="position:absolute;left:16px;right:16px;top:222px;transform:scale(${lerp(0.9, 1, k)});opacity:${clamp(k * 2)}">${liveCard({ p, mood: p > 25 ? 'hype' : 'happy', glow, bs: 1 + 0.05 * breath })}</div>`;
+      html += `<div style="position:absolute;left:16px;right:16px;top:390px;opacity:${clamp(k * 2)}">${liveCard({ sym: 'XMAS', p: 0.41 + 0.2 * Math.sin(t * 1.7), mode: 'Paper', value: 100.41, now: '$0.0₃1006', entry: '$0.0₃1002' })}</div>`;
+      html += bottomNav(false);
+      // notifications: the app's own alert text
+      const N = [[T.feel, 'UNDEEDOG is up +10.00%', 'Your bag just crossed another step.'], [T.feel + 2 * B, 'UNDEEDOG is up +20.00%', 'Your bag just crossed another step.'], [T.grow, 'UNDEEDOG is up +30.00%', 'Your bag just crossed another step.'], [T.alert + 0.15 * B, 'UNDEEDOG hit your take-profit', '+32.40% now. Open the bag to zip it.']];
+      N.forEach(([t0, a, b2], i) => {
+        const end = i < 3 ? t0 + 1.7 * B : T.sheetUp;
+        if (t < t0 || t > end + 0.3) return;
+        const k2 = eBack(seg(t, t0, t0 + 0.3)) * (1 - eIn(seg(t, end, end + 0.3)));
+        ov += notif(a, b2, -90 + 140 * k2, clamp(k2 * 2));
+      });
+    } else {
+      // bag sheet: hold to zip, wallet, result
+      html += searchPanel(108, false);
+      const k = eOut(seg(t, T.sheetUp, T.sheetUp + 0.4));
+      html += `<div class="layer" style="background:rgba(15,15,15,${0.35 * k})"></div>`;
+      const result = t >= T.drop;
+      const holdP = seg(t, T.press, T.full);
+      let zip = 0, bo = { mood: 'hype' }, bs = 1;
+      if (t >= T.press && t < T.zip0) zip = 0.5 * eOut(holdP);
+      if (t >= T.zip0) { zip = lerp(0.5, 1, eIO(seg(t, T.zip0, T.zip1))); bo = { mood: 'hype', coinDrop: seg(t, T.zip0 + 0.6, T.zip1), wink: t > T.zip1, sparkle: seg(t, T.zip1, T.drop) }; bs = 1 + 0.12 * Math.sin(Math.PI * seg(t, T.zip1, T.zip1 + 0.35)); }
+      if (result) { zip = 1; bo = { mood: 'hype', wink: true, sparkle: seg(t, T.drop, T.drop + 1) }; }
+      let status = '';
+      if (t >= T.full) status = 'Getting the exit from the Doppler pool…';
+      if (t >= T.wsUp) status = 'Sell on Doppler: approve in your wallet';
+      if (t >= T.tapWS + 0.1) status = 'Sell on Doppler: confirming on Base…';
+      html += `<div style="position:absolute;left:0;right:0;bottom:0;height:${result ? 640 : 600}px;background:#EEEEEE;border-radius:26px 26px 0 0;padding:58px 16px 20px;transform:translateY(${(1 - k) * 640}px)">
+        <div style="position:absolute;right:14px;top:12px;width:34px;height:34px;border-radius:10px;background:#fff;border:1px solid #E6E6E6;color:#8C8C8C;text-align:center;line-height:32px;font-size:20px">×</div>
+        ${result ? `<div class="card" style="text-align:center;padding:16px;margin-bottom:12px;transform:scale(${lerp(0.85, 1, eBack(seg(t, T.drop, T.drop + 0.4)))})"><div style="width:96px;height:100px;margin:0 auto;transform:translateY(${-8 * beatPulse}px)">${bagsy(1, bo)}</div>
+            <div style="color:#29AF72;font-weight:800;font-size:24px;margin-top:6px">Bag secured</div><div style="font-size:14px;color:#4A4A4A;margin-top:4px">UNDEEDOG bag closed. Profit bagged. <span class="mono" style="font-weight:700">+32.40%</span></div></div>` : ''}
+        ${liveCard({ p: 32.4, zip, ...bo, closed: result, bs: t >= T.zip0 && !result ? bs * 1.0 : 1, glow: 0 })}
+        ${result ? '' : `<div class="card" style="margin-top:12px;padding:13px;display:grid;grid-template-columns:1fr 1fr;gap:9px">
+          <div><div class="muted" style="font-size:11.5px;margin-bottom:5px">Take-profit price</div><div class="mono" style="background:#F7F7F7;border-radius:11px;padding:9px 10px;font-size:13px">$0.0₄1337</div></div>
+          <div><div class="muted" style="font-size:11.5px;margin-bottom:5px">Stop-loss price</div><div class="mono" style="background:#F7F7F7;border-radius:11px;padding:9px 10px;font-size:13px">$0.0₅7598</div></div>
+          <div><div class="muted" style="font-size:11.5px;margin-bottom:5px">Buzz every (%)</div><div class="mono" style="background:#F7F7F7;border-radius:11px;padding:9px 10px;font-size:13px">10</div></div>
+          <div style="display:flex;align-items:flex-end"><div style="width:100%;border:1px solid #E6E6E6;border-radius:12px;padding:9px;text-align:center;font-size:14px;font-weight:500">Save</div></div></div>
+        <div id="tgHold" style="position:relative;overflow:hidden;margin-top:12px;height:58px;border-radius:14px;background:#EBEBFC">
+          <div style="position:absolute;inset:0;transform-origin:left;transform:scaleX(${t >= T.press ? holdP : 0});background:#5C5BE5"></div>
+          <div style="position:relative;line-height:58px;text-align:center;font-weight:600;font-size:16px;color:${t >= T.press ? '#fff' : '#5C5BE5'}">${holdP >= 1 ? 'Zipping…' : 'Hold to zip & sell on Doppler'}</div></div>
+        <div class="muted" style="font-size:12.5px;margin-top:10px;height:16px">${status}</div>`}
+        ${result ? `<div class="muted mono" style="text-align:center;font-size:12px;margin-top:12px">Received 0.0860 WETH · confirmed on Base</div>` : ''}
+      </div>`;
+      // the take-profit banner stays until it's tapped
+      if (t < T.sheetUp + 0.3) { const k2 = 1 - eIn(seg(t, T.sheetUp, T.sheetUp + 0.3)); ov += notif('UNDEEDOG hit your take-profit', '+32.40% now. Open the bag to zip it.', -90 + 140 * k2, k2); }
+      const up = eOut(seg(t, T.wsUp, T.wsUp + 0.35)) * (1 - eIn(seg(t, T.tapWS + 0.25, T.tapWS + 0.55)));
+      if (up > 0.001) ov += `<div class="layer" style="background:rgba(0,0,0,${0.35 * up})"></div>` + walletSheet('sell', up, t >= T.tapWS + 0.05, t);
+    }
+  }
+  // ---------- montage screens ----------
+  if (m >= 0 && inApp) {
+    const t0 = T.mont + m * BAR;
+    if (m === 0) {
+      // a Doppler front end using the kit (any launch app; not Doppler's own branding)
+      statusDark = true;
+      const pinned = t >= t0 + 1.6 * B;
+      html += `<div style="position:absolute;inset:0;background:#FAFAFA"></div>
+        <div style="position:absolute;left:16px;right:16px;top:54px;height:40px;display:flex;align-items:center;gap:9px"><div style="width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#111,#444)"></div><div style="font-weight:700;font-size:18px">Your launch app</div><div style="margin-left:auto;font-size:13px;color:#888">Base</div></div>
+        <div style="position:absolute;left:16px;right:16px;top:108px;border:1px solid #E6E6E6;border-radius:20px;background:#fff;padding:16px">
+          <div style="display:flex;gap:12px;align-items:center">${LG('XMAS', 58, 15)}<div><div style="font-weight:700;font-size:22px">$XMAS</div><div style="color:#888;font-size:13px">Xmas wish tree</div></div></div>
+          <svg width="356" height="110" style="margin-top:12px">${(() => { let d = ''; for (let i = 0; i < 40; i++) { const x = i * 9, y = 80 - i * 0.9 - 14 * Math.sin(i * 0.5) * Math.cos(i * 0.21); d += (i ? 'L' : 'M') + x + ' ' + y.toFixed(1); } return `<path d="${d}" fill="none" stroke="#29AF72" stroke-width="2.5"/>`; })()}</svg>
+          <div style="display:flex;gap:8px;margin-top:8px"><div style="flex:1;padding:12px;border-radius:12px;background:#111;color:#fff;text-align:center;font-weight:600">Buy</div><div style="flex:1;padding:12px;border-radius:12px;background:#F0F0F0;text-align:center;font-weight:600">Sell</div></div>
+          <div style="margin-top:12px;display:flex;align-items:center;gap:10px"><div id="tgKit" style="background:#5C5BE5;color:#fff;font-weight:600;font-size:14px;padding:10px 14px;border-radius:12px;transform:scale(${t > t0 + 1.5 * B - 0.05 && t < t0 + 1.5 * B + 0.12 ? 0.95 : 1})">Pin as a LiveBag</div>${pinned ? '<span style="font-size:12.5px;color:#8C8C8C">Pinned a paper bag</span>' : ''}</div>
+          ${pinned ? `<div style="margin-top:12px;transform:scale(${lerp(0.9, 1, eBack(seg(t, t0 + 1.6 * B, t0 + 2 * B)))});opacity:${clamp(seg(t, t0 + 1.6 * B, t0 + 1.8 * B) * 2)}">${liveCard({ sym: 'XMAS', p: 0, mode: 'Paper', value: 100.0, now: '$0.0₃1002', entry: '$0.0₃1002' })}</div>` : ''}
+        </div>`;
+    } else if (m === 1) {
+      // launch watch for creators: real XMAS numbers
+      html += appHeader(true);
+      const buys = t >= t0 + 1.5 * B ? (t >= t0 + 2.6 * B ? 2 : 1) : 0;
+      const mc = buys === 0 ? '$100.2K' : buys === 1 ? '$100.3K' : '$100.5K';
+      html += `<div class="card" style="position:absolute;left:16px;right:16px;top:108px;padding:16px">
+        <div style="display:flex;gap:12px;align-items:center">${LG('XMAS', 48, 13)}<div style="margin-right:auto"><div style="font-weight:700;font-size:20px">$XMAS</div><div class="muted" style="font-size:12px">Xmas wish tree</div></div><span style="font-size:11px;font-weight:600;padding:4px 8px;border-radius:6px;background:#7C3AED;color:#fff">Live on Doppler</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px">
+          ${[['Market cap', mc], ['Price', '$0.0₃1002'], ['Buys / sells (60m)', `${buys} / 0`], ['Volume (60m)', buys ? (buys === 1 ? '$4.75' : '$12.20') : '$0']].map(([k, v]) => `<div style="border:1px solid #E6E6E6;border-radius:16px;padding:11px 13px"><div class="muted" style="font-size:12px">${k}</div><div class="mono" style="font-weight:700;font-size:20px;color:#4A4A4A;margin-top:5px">${v}</div></div>`).join('')}</div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:14px"><span>To the end of the curve</span><span class="mono" style="color:#5C5BE5;font-weight:700">2.0%</span></div>
+        <div style="height:10px;border-radius:10px;background:#EDEDED;margin:7px 0;overflow:hidden"><div style="width:2%;min-width:10px;height:100%;border-radius:10px;background:#5C5BE5"></div></div>
+        <div class="muted" style="font-size:12px">Curve ends at about $5.02M market cap</div>
+        <div class="mono" style="display:flex;flex-direction:column;gap:5px;margin-top:12px;font-size:13px">
+          ${buys >= 2 ? `<div style="display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;background:#F7F7F7;opacity:${clamp(seg(t, t0 + 2.6 * B, t0 + 2.9 * B) * 1)}"><span style="color:#29AF72;font-weight:700">Buy</span><span>1,960 ZORA</span><span class="muted">tx</span></div>` : ''}
+          ${buys >= 1 ? `<div style="display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;background:#F7F7F7;opacity:${clamp(seg(t, t0 + 1.5 * B, t0 + 1.8 * B))}"><span style="color:#29AF72;font-weight:700">Buy</span><span>1,250 ZORA</span><span class="muted">tx</span></div>` : ''}
+          ${buys === 0 ? '<div style="text-align:center;padding:12px;border:1px solid #E6E6E6;border-radius:10px;color:#8C8C8C;font-family:Inter">Watching the pool…</div>' : ''}
+        </div></div>`;
+      html += bottomNav(true);
+    } else if (m === 2) {
+      html += appHeader(true);
+      html += searchPanel(108, true, null);
+      html += `<div style="position:absolute;left:20px;top:300px;font-size:13px;font-weight:600;color:#8C8C8C">Live bags</div>`;
+      html += `<div style="position:absolute;left:16px;right:16px;top:326px">${liveCard({ sym: 'XMAS', p: 2.31, mode: 'Wallet', value: 102.31, now: '$0.0₃1025', entry: '$0.0₃1002' })}</div>`;
+      html += bottomNav(false);
+    } else if (m === 3) {
+      html += appHeader(true);
+      const pinned = t >= t0 + 1.6 * B;
+      html += `<div class="card" style="position:absolute;left:16px;right:16px;top:108px;padding:16px">
+        <div style="display:flex;align-items:center;gap:13px">${LG('ZOUUUUUMM', 56, 15)}<div style="margin-right:auto"><div style="font-weight:700;font-size:21px;color:#4A4A4A">$ZOUUUUUMM</div><div class="muted" style="font-size:13px">ZOUUUUUMM</div></div></div>
+        <div style="border:1px solid #E6E6E6;border-radius:16px;padding:13px;margin-top:14px"><div class="muted" style="font-size:12.5px">Practice with a paper bag ($)</div>
+          <div style="display:flex;gap:8px;margin-top:8px"><div class="mono" style="flex:1;border:1px solid #E6E6E6;border-radius:12px;padding:11px;font-size:15px">100</div><div id="tgPaper" style="border:1px solid ${pinned ? '#29AF72' : '#E6E6E6'};border-radius:12px;padding:11px 14px;font-weight:600;font-size:14px;color:${pinned ? '#29AF72' : '#262626'};transform:scale(${t > t0 + 1.5 * B - 0.05 && t < t0 + 1.5 * B + 0.12 ? 0.95 : 1})">${pinned ? '✓ Pinned' : 'Pin paper bag'}</div></div></div></div>`;
+      if (pinned) html += `<div style="position:absolute;left:16px;right:16px;top:330px;transform:scale(${lerp(0.9, 1, eBack(seg(t, t0 + 1.6 * B, t0 + 2 * B)))});opacity:${clamp(seg(t, t0 + 1.6 * B, t0 + 1.8 * B) * 2)}">${liveCard({ sym: 'ZOUUUUUMM', p: 0.0 + 1.2 * seg(t, t0 + 2 * B, t0 + BAR), mode: 'Paper', value: 100 * (1 + 0.012 * seg(t, t0 + 2 * B, t0 + BAR)), now: '$0.0₃1002', entry: '$0.0₃1002' })}</div>`;
+      html += bottomNav(false);
+    }
+  }
+  // ---------- end: a second bag zips, wordmark ----------
+  if (t >= T.end && inApp) {
+    html = appHeader(true) + searchPanel(108, false);
+    const z = eIO(seg(t, T.end + 1.6, T.end + 2.3));
+    const done = t >= T.end + 2.35;
+    html += `<div style="position:absolute;left:20px;top:196px;font-size:13px;font-weight:600;color:#8C8C8C">Live bags</div>`;
+    html += `<div style="position:absolute;left:16px;right:16px;top:222px">${liveCard({ sym: 'XMAS', p: 2.31, mode: 'Wallet', value: 102.31, now: '$0.0₃1025', entry: '$0.0₃1002', zip: z, wink: done, sparkle: seg(t, T.end + 2.3, T.end + 3.2), closed: done })}</div>`;
+    html += bottomNav(false);
+  }
+  app.innerHTML = html;
+  over.innerHTML = ov;
+  $('status').innerHTML = statusBar(statusDark && (appK > 0.6));
+
+  // ---------- touches ----------
+  const POS = window.__pos || (window.__pos = {});
+  ['tgChip', 'tgBuy', 'tgW', 'tgHold', 'tgKit', 'tgPaper'].forEach((id) => {
+    const el = document.getElementById(id); if (!el || !el.offsetParent) return;
+    let x = el.offsetWidth / 2, y = el.offsetHeight / 2, e = el;
+    while (e && e.id !== 'screen') { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+    const wsh = el.closest('.wallet'); if (wsh) y += 0; // wallet buttons measured at rest
+    POS[id] = [x, y];
+  });
+  const at = (id, fx, fy) => POS[id] || [fx, fy];
+  const taps = [[T.tapIcon, ...[158, 368]], [T.tapChip, ...at('tgChip', 330, 240)], [T.tapBuy, ...at('tgBuy', 211, 505)], [T.tapWB, ...at('tgW', 315, 838)], [T.tapNotif, 211, 92], [T.tapWS, ...at('tgW', 315, 838)], [T.mont + 1.5 * B, ...at('tgKit', 100, 460)], [T.mont + 3 * BAR + 1.5 * B, ...at('tgPaper', 330, 260)]];
+  let tOp = 0, tx = 0, ty = 0, rOp = 0, rR = 0, press = 1, rx0 = 0, ry0 = 0;
+  taps.forEach(([tt, x, y]) => {
+    if (t > tt - 0.35 && t < tt + 0.45) { tOp = clamp(seg(t, tt - 0.35, tt - 0.15)) * (1 - seg(t, tt + 0.25, tt + 0.45)); tx = x; ty = y + (1 - eOut(seg(t, tt - 0.35, tt - 0.1))) * 40; press = t > tt - 0.06 && t < tt + 0.1 ? 0.8 : 1; }
+    if (t >= tt && t < tt + 0.5) { const k = seg(t, tt, tt + 0.5); rOp = 1 - k; rR = 14 + 34 * eOut(k); rx0 = x; ry0 = y; }
+  });
+  const [holdX, holdY] = at('tgHold', 211, 690);
+  if (t > T.press - 0.35 && t < T.full + 0.3) { tOp = clamp(seg(t, T.press - 0.35, T.press - 0.15)) * (1 - seg(t, T.full + 0.1, T.full + 0.3)); tx = holdX; ty = holdY + (1 - eOut(seg(t, T.press - 0.35, T.press - 0.1))) * 40; press = t >= T.press && t < T.full ? 0.78 + 0.04 * Math.sin(t * 40) : 1; }
+  if (t >= T.press && t < T.press + 0.5) { const k = seg(t, T.press, T.press + 0.5); rOp = 1 - k; rR = 14 + 34 * eOut(k); rx0 = holdX; ry0 = holdY; }
+  const tch = $('touch');
+  tch.style.opacity = tOp; tch.style.left = (tx - 17) + 'px'; tch.style.top = (ty - 17) + 'px'; tch.style.transform = `scale(${press})`;
+  const rp = $('ripple'); rp.style.width = rp.style.height = (2 * rR) + 'px'; rp.style.opacity = rOp; rp.style.left = (rx0 - rR) + 'px'; rp.style.top = (ry0 - rR) + 'px';
+
+  // ---------- camera ----------
+  let px = 0, py = 0, sc = 1, ry = -14, rx = 4, rz = 0;
+  const cardP = [211, 300];               // the live card (screen coords)
+  const bagP = [52, 0];                   // set below for the sheet
+  if (t < T.hit) { const k = t / T.hit; sc = lerp(0.96, 1.0, k); ry = lerp(-22, -14, k); }
+  if (t >= T.live && t < T.sheetUp) {
+    const k = eIO(seg(t, T.live, T.live + 0.6));
+    const c2 = cam(cardP, 1.3, [225, 470]);
+    px = lerp(0, c2[0], k); py = lerp(0, c2[1], k); sc = lerp(1, 1.3, k); ry = lerp(-14, -8, k);
+    if (t >= T.alert + 2 * B) { const k2 = eIO(seg(t, T.alert + 2 * B, T.sheetUp)); px = lerp(c2[0], 0, k2); py = lerp(c2[1], 0, k2); sc = lerp(1.3, 1, k2); ry = lerp(-8, -12, k2); }
+  }
+  if (t >= T.sheetUp && t < T.drop) {
+    ry = -12;
+    const kIn = eIO(seg(t, T.sheetUp + 0.3, T.hold + 0.6));
+    const focus = t < T.sign ? [211, 560] : [211, 700];
+    const kF = eIO(seg(t, T.sign - 0.1, T.sign + 0.5));
+    const fP = [211, lerp(560, 700, kF)];
+    const cF = cam(fP, 1.3, [225, 470]);
+    px = lerp(0, cF[0], kIn); py = lerp(0, cF[1], kIn); sc = lerp(1, 1.3, kIn);
+    // the sheet's card sits at bottom area; Bagsy of the card ~ (51, 892-600+58+50)
+    const sheetBag = [62, 892 - 600 + 58 + 54];
+    if (t >= T.dropout) {
+      const k = eIO(seg(t, T.dropout, T.zip0));
+      const s2 = lerp(1.3, 2.05, k) + 0.1 * seg(t, T.zip0, T.drop);
+      const c3 = cam(sheetBag, s2, [-110, 470]);
+      px = lerp(cF[0], c3[0], k); py = lerp(cF[1], c3[1], k); sc = s2; ry = lerp(-12, -3, k); rx = lerp(4, 1, k);
+    }
+  }
+  if (t >= T.drop && t < T.mont) { const k = eBack(seg(t, T.drop, T.drop + 0.5)); sc = lerp(0.9, 1.0, k); px = 40; ry = -14; py = -14 * beatPulse; }
+  if (t >= T.mont && t < T.end) { px = 40; ry = -14; if (m === 2) { const k = eIO(seg(t, T.mont + 2 * BAR, T.mont + 2 * BAR + 0.4)); ry = lerp(-14, -24, k); } }
+  if (t >= T.end) { const k = eIO(seg(t, T.end, T.end + 0.55)); px = lerp(40, -700, k); ry = lerp(-14, 12, k); sc = lerp(1, 0.96, k); }
+  let shake = 0;
+  [[T.feel, 0.3], [T.feel + 2 * B, 0.3], [T.grow, 0.3], [T.alert + 0.15 * B, 0.3], [T.press, 0.12], [T.full, 0.25], [T.zip1, 0.3], [T.end + 2.32, 0.2]].forEach(([b, d]) => { if (t >= b && t < b + d) shake = Math.sin((t - b) * 2 * Math.PI * 40) * 5 * (1 - (t - b) / d); });
+  $('phone').style.transform = `translate3d(${px + shake}px, ${py}px, 0) scale(${sc}) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
+
+  // ---------- captions ----------
+  let c = '';
+  const L = (html, dy, o = {}) => ({ html, dy, ...o });
+  if (t >= T.home && t < T.buy) c = cap([L('Pin any <span class="indigo">Doppler</span> token.', 0), L('Fresh launches, straight from Doppler on Base', 120, { sub: true })], t, T.home, 420, T.buy);
+  else if (t >= T.buy && t < T.live) c = cap([L('Buy it on <span class="indigo">Doppler</span>.', 0), L('Straight from the token’s own Doppler pool', 120, { sub: true })], t, T.buy, 420, T.live);
+  else if (t >= T.live && t < T.feel) c = cap([L('Your bags are <span class="accent">live</span>.', 0), L('Price read live from the Doppler pool', 120, { sub: true })], t, T.live, 420, T.feel);
+  else if (t >= T.feel && t < T.grow) c = cap([L('<span class="accent">Feel</span> your bags.', 0), L('A buzz and an alert every step you choose', 120, { sub: true })], t, T.feel, 360, T.grow);
+  else if (t >= T.grow && t < T.alert) c = cap([L('Watch them <span class="green">grow</span>.', 0), L('Take-profit and stop-loss on every bag', 120, { sub: true })], t, T.grow, 420, T.alert);
+  else if (t >= T.alert && t < T.hold) c = cap([L('Know the moment.', 0), L('An alert when your take-profit hits', 120, { sub: true })], t, T.alert, 420, T.hold);
+  else if (t >= T.hold && t < T.sign) c = cap([L('<span class="indigo">Hold</span> to zip.', 0), L('One hold sells your bag through Doppler', 120, { sub: true })], t, T.hold, 420, T.sign);
+  else if (t >= T.sign && t < T.dropout) c = cap([L('Your wallet signs.', 0), L('Your keys stay yours. Every trade is yours to approve.', 120, { sub: true })], t, T.sign, 420, T.dropout);
+  else if (t >= T.mont && t < T.end) {
+    const items = [['Drop it into any <span class="indigo">Doppler</span> app.', 'The kit: a live bag card and a Pin button'], ['Watch your <span class="green">launch</span>.', 'For creators: the curve and every trade, live'], ['Every screen.', ''], ['Paper bags.', 'Practice with $0 at risk']];
+    const it = items[m], t0 = T.mont + m * BAR;
+    c = cap([L(it[0], 0, { size: m === 0 ? 72 : 96 }), L(it[1], 120, { sub: true })], t, t0, 420, t0 + BAR);
+    if (m === 2) {
+      const pills = ['iPhone', 'Android', 'Seeker', 'Desktop'];
+      c += `<div style="position:absolute;top:560px;left:0;display:flex;gap:14px">${pills.map((x, i) => { const k = eBack(seg(t, t0 + 0.4 + i * 0.12, t0 + 0.75 + i * 0.12)); return `<div style="padding:14px 26px;border-radius:999px;font-size:30px;font-weight:700;background:#151826;border:1.5px solid #2E3446;color:#E6EDF3;transform:scale(${k});opacity:${clamp(k)}">${x}</div>`; }).join('')}</div>
+        <div class="sub" style="top:${660}px;opacity:${eExpo(seg(t, t0 + 1.0, t0 + 1.4)) * (1 - eIn(seg(t, t0 + BAR - 0.18, t0 + BAR)))}">One web app. Add it to any home screen.</div>`;
+    }
+  }
+  $('caption').innerHTML = c;
+
+  // left-side setting during "Feel": the app's real step setting
+  const sd = $('side');
+  if (t >= T.feel && t < T.grow) {
+    const a = eExpo(seg(t, T.feel + 0.3, T.feel + 0.7)) * (1 - eIn(seg(t, T.grow - 0.2, T.grow)));
+    const pulse = [T.feel, T.feel + 2 * B].some((b) => t >= b && t < b + 0.25) ? 1.06 : 1;
+    sd.style.top = '600px'; sd.style.opacity = a; sd.style.transform = `translateY(${(1 - a) * 20}px)`;
+    sd.innerHTML = `<div style="display:flex;gap:16px;align-items:center;background:#fff;color:#262626;border-radius:22px;padding:18px 22px;width:560px;transform:scale(${pulse});transform-origin:left center">
+      <div style="flex:1"><div style="font-size:20px;color:#8C8C8C">Buzz every (%)</div><div style="font-size:15px;color:#B3B3B3;margin-top:4px">Set it on any bag</div></div>
+      <div class="mono" style="font-size:44px;font-weight:700;background:#F7F7F7;border-radius:16px;padding:6px 22px;border:2px solid #5C5BE5;color:#5C5BE5">10</div></div>`;
+  } else { sd.innerHTML = ''; sd.style.opacity = 0; }
+
+  // intro
+  const it = $('intro');
+  if (t < T.home) {
+    const a = eExpo(seg(t, 0.45, 1.0)) * (1 - eIn(seg(t, T.home - 0.25, T.home)));
+    const w = eBack(seg(t, T.hit, T.hit + 0.4));
+    const wOut = 1 - eIn(seg(t, T.home - 0.25, T.home));
+    const f = eExpo(seg(t, T.hit + 0.35, T.hit + 0.8)) * wOut;
+    it.style.top = '330px';
+    it.innerHTML = `<div style="font-size:54px;font-weight:600;color:#8B98A9;letter-spacing:-1px;opacity:${a};transform:translateY(${(1 - eExpo(seg(t, 0.45, 1.0))) * 20}px)">Introducing</div>
+      <div style="font-size:${170 * lerp(1.2, 1, w)}px;font-weight:800;letter-spacing:-7px;line-height:1.05;opacity:${clamp(w * 3) * wOut}"><span class="accent">Live</span>Bags</div>
+      <div style="font-size:54px;font-weight:700;letter-spacing:-1.5px;margin-top:6px;opacity:${f};transform:translateY(${(1 - f) * 16}px)">for <span class="indigo">Doppler</span></div>`;
+  } else it.innerHTML = '';
+
+  // big drop title
+  const drop = $('caption');
+  if (t >= T.drop && t < T.mont) {
+    const k = eBack(seg(t, T.drop, T.drop + 0.35));
+    const out = 1 - eIn(seg(t, T.mont - 0.2, T.mont));
+    drop.innerHTML = `<div style="position:absolute;top:290px;left:0">
+      <div style="font-size:${150 * lerp(1.25, 1, k)}px;line-height:1;font-weight:800;letter-spacing:-5px;color:#3BD18D;opacity:${clamp(k * 2) * out};transform:translateY(${-6 * beatPulse}px)">Profit<br>bagged.</div>
+      <div style="font-size:40px;letter-spacing:-1px;font-weight:700;color:#E6EDF3;margin-top:26px;opacity:${eExpo(seg(t, T.drop + 0.3, T.drop + 0.8)) * out}">Sold through Doppler. Settled on Base.</div>
+      <div class="mono" style="font-size:30px;font-weight:700;color:#8B98A9;margin-top:12px;opacity:${eExpo(seg(t, T.drop + 0.9, T.drop + 1.4)) * out}">+$32.39 · received 0.0860 WETH</div></div>`;
+  }
+
+  // confetti
+  let conf = '';
+  const burst = (t0, cx, cy, list, scale, dur) => {
+    const ct = t - t0; if (ct < 0 || ct > dur) return;
+    const k = ct / dur;
+    list.forEach((q) => {
+      const d = q.d * eOut(k) * scale;
+      const xx = cx + Math.cos(q.a) * d, yy = cy + Math.sin(q.a) * d * 0.75 + 380 * k * k * scale;
+      conf += `<div style="position:absolute;left:${xx}px;top:${yy}px;width:${q.s * scale}px;height:${q.s * 0.6 * scale}px;background:${q.c};border-radius:2px;opacity:${1 - eIn(k)};transform:rotate(${q.spin * k}deg)"></div>`;
+    });
+  };
+  burst(T.grow, 1420, 420, CONF, 1.3, 1.3);
+  burst(T.drop, 640, 420, CONF2, 1.4, 1.8);
+  $('confetti').innerHTML = conf;
+
+  // end card
+  if (t >= T.end) {
+    const ew = eExpo(seg(t, T.end + 0.35, T.end + 0.9));
+    $('endWord').style.left = (980 + (1 - ew) * 40) + 'px'; $('endWord').style.top = '300px'; $('endWord').style.opacity = ew;
+    const es = eExpo(seg(t, T.end + 0.8, T.end + 1.3));
+    $('endSub').style.left = '990px'; $('endSub').style.top = (490 + (1 - es) * 16) + 'px'; $('endSub').style.opacity = es;
+    $('endSub').innerHTML = '<span style="color:#E6EDF3;font-weight:700;font-size:52px;letter-spacing:-1.5px">for <span class="indigo">Doppler</span></span><br><span style="color:#E6EDF3;font-weight:700">Zip your next trade.</span><br><span style="font-size:24px">Built on Doppler · Base · every screen</span>';
+  }
+  $('stage').style.opacity = 1 - seg(t, T.fin + 0.6, T.fin + 1.0);
+}
+window.render = render;
+window.T = T;
+render(0);
+</script>
+</body>
+</html>
