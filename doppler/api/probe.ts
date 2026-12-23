@@ -65,7 +65,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       let sellSteps: string[] = [];
       let ethOut: boolean | null = null;
       if (layout) {
-        const sell = await buildTrade(chain.key, token, 'sell', sellAmt, W, { eth: true, recipient: MAIN, slippageBps: 1500 }).catch((e: Error) => ({ error: e.message.split('\n')[0] }) as const);
+        // A new launch may hold little ETH yet (sellers can only take out what buyers put in), so step the
+        // sale size down until the pool can quote it.
+        let sell: Awaited<ReturnType<typeof buildTrade>> | { error: string } = { error: 'no size quoted' };
+        let soldAmt = sellAmt;
+        for (const div of [1n, 10n, 100n, 1000n, 10000n]) {
+          soldAmt = sellAmt / div;
+          sell = await buildTrade(chain.key, token, 'sell', soldAmt, W, { eth: true, recipient: MAIN, slippageBps: 1500 }).catch((e: Error) => ({ error: e.message.split('\n')[0] }) as const);
+          if (!('error' in sell)) break;
+        }
         if ('error' in sell) return { token, buy: { steps: buy.steps.map((x) => x.kind), ethIn: buy.ethIn, quote: buy.quote, result: buyResult }, sell: { layout: layout.name, result: { ok: false, error: `quote: ${sell.error}` } } };
         sellSteps = sell.steps.map((x) => x.kind);
         ethOut = sell.ethOut;
@@ -75,11 +83,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         sellResult = await client.call({
           account: W, to: sswap.to, data: sswap.data, value: 0n,
           stateOverride: [
-            { address: token, stateDiff: [{ slot: layout.bal, value: pad(toHex(sellAmt)) }, { slot: layout.allow, value: pad(toHex((1n << 256n) - 1n)) }] },
+            { address: token, stateDiff: [{ slot: layout.bal, value: pad(toHex(soldAmt)) }, { slot: layout.allow, value: pad(toHex((1n << 256n) - 1n)) }] },
             { address: permit2, stateDiff: [{ slot: p2Slot, value: pad(toHex(packed)) }] },
             { address: W, balance: 10n ** 18n },
           ],
-        }).then(() => ({ ok: true })).catch(fail);
+        }).then(() => ({ ok: true, soldTokens: soldAmt.toString(), ethOutQuoted: sell.quote.amountOut })).catch(fail);
       }
       const balSlotN = layout?.name ?? null;
       return { token, buy: { steps: buy.steps.map((x) => x.kind), ethIn: buy.ethIn, quote: buy.quote, result: buyResult }, sell: { layout: balSlotN, steps: sellSteps, ethOut, result: sellResult } };
