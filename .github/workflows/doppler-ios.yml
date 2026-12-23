@@ -14,8 +14,12 @@ concurrency:
 
 jobs:
   ios:
-    name: Core tests + simulator build
-    runs-on: macos-latest
+    name: Core tests + simulator build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-latest]
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
