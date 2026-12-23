@@ -38,7 +38,21 @@ async function readToken(client: PublicClient, address: Hex): Promise<TokenInfo>
     .readContract({ address, abi: nameAbi, functionName: 'tokenURI' })
     .then((u) => resolveImage(String(u)))
     .catch(() => undefined);
-  return { address, name: String(name), symbol: String(symbol), decimals: Number(decimals), image };
+  return { address, name: String(name), symbol: String(symbol), decimals: Number(decimals), image: image ?? (await geckoImage(client, address)) };
+}
+
+/** Token logo from GeckoTerminal when the token's own metadata has none. */
+async function geckoImage(client: PublicClient, address: Hex): Promise<string | undefined> {
+  const id = await client.getChainId().catch(() => 0);
+  const net = Object.values(CHAINS).find((c) => c.id === id)?.geckoNetwork;
+  if (!net) return undefined;
+  try {
+    const r = await fetch(`https://api.geckoterminal.com/api/v2/networks/${net}/tokens/${address.toLowerCase()}`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(4000) });
+    if (!r.ok) return undefined;
+    const j = (await r.json()) as { data?: { attributes?: { image_url?: string } } };
+    const u = j.data?.attributes?.image_url;
+    return u && u.startsWith('https://') && !u.includes('missing') ? u : undefined;
+  } catch { return undefined; }
 }
 
 /** Doppler tokens carry a tokenURI with JSON metadata (name, image). Keep only an https or ipfs image. */
