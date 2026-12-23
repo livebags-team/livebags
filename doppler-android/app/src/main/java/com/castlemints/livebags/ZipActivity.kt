@@ -50,12 +50,15 @@ class ZipActivity : Activity() {
         // shade of an unlocked phone, ask for the fingerprint here.
         ZipState.hold(bagId)
         BagTrackerService.sync(this)
-        if (System.currentTimeMillis() - lastUnlockAt < 20_000) {
-            PhoneSale.start(applicationContext, bagId)
-            finish()
-        } else {
-            askThenSell(bagId)
-        }
+        // The unlock broadcast can land a moment after this screen starts, so look once it has had time to.
+        window.decorView.postDelayed({
+            if (System.currentTimeMillis() - lastUnlockAt < 20_000) {
+                PhoneSale.start(applicationContext, bagId)
+                finish()
+            } else {
+                askThenSell(bagId)
+            }
+        }, 1_200)
     }
 
     private fun askThenSell(bagId: String) {
