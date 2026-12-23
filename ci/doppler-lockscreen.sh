@@ -64,9 +64,10 @@ keyguard > "$OUT/keyguard.txt"
 XY=$(bagsy)
 note "bagsy on lock screen at: ${XY:-not found}"
 if [ -n "$XY" ]; then
-  adb shell input tap $XY; sleep 1.2; shot a3-first-tap-half-zipped
-  XY2=$(bagsy); adb shell input tap ${XY2:-$XY}
-  sleep 0.8; shot a4-second-tap-signing
+  # The second tap has to land within 6 seconds of the first, so reuse the spot instead of searching again.
+  adb shell input tap $XY; sleep 1.0; shot a3-first-tap-half-zipped
+  adb shell input tap $XY
+  sleep 0.6; shot a4-second-tap-signing
   sleep 2.0; shot a5-confirming-on-base
   sleep 3.5; shot a6-zipped-shut
   sleep 2.5; shot a7-result-on-lock-screen
@@ -86,8 +87,8 @@ shot b1-locked-live-card
 XY=$(bagsy)
 note "B bagsy at: ${XY:-not found}"
 if [ -n "$XY" ]; then
-  adb shell input tap $XY; sleep 1.5; shot b2-first-tap
-  XY2=$(bagsy); adb shell input tap ${XY2:-$XY}
+  adb shell input tap $XY; sleep 1.0; shot b2-first-tap
+  adb shell input tap $XY
   sleep 2.5; shot b3-asks-before-selling
   note "B prompt visible: $(uidump | grep -oiE 'Sell [A-Z0-9]+|Use PIN|Enter your PIN|Doppler pool on Base' | sort -u | tr '\n' ' ')"
   adb shell input text $PIN; adb shell input keyevent 66

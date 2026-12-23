@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { getAddresses } from '@whetstone-research/doppler-sdk/evm';
 import { clientFor, buildSwap, buildTrade } from '../core/evm.js';
-import { encodeAbiParameters, keccak256, parseAbiParameters, pad, toHex, erc20Abi, encodeFunctionData } from 'viem';
+import { encodeAbiParameters, keccak256, parseAbiParameters, pad, toHex, erc20Abi, encodeFunctionData, concat } from 'viem';
 import { chainByKey } from '../core/chains.js';
 import { cors, q, run } from './_lib.js';
 
@@ -47,36 +47,40 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const bswap = buy.steps.find((x) => x.kind === 'swap')!;
       const buyResult = await client.call({ account: W, to: bswap.to, data: bswap.data, value: BigInt(bswap.value), stateOverride: [{ address: W, balance: 10n ** 18n }] })
         .then(() => ({ ok: true })).catch(fail);
-      // Find the token's balance mapping slot (OpenZeppelin-style ERC20s keep it in a low slot).
+      // Find where the token keeps balances: an OpenZeppelin-style mapping in a low slot, or Solady's seeded slots.
       const sellAmt = BigInt(buy.quote.amountOut) || 10n ** 18n;
-      let balSlotN: bigint | null = null;
-      for (let n = 0n; n < 12n && balSlotN == null; n++) {
-        const v = await client.call({ to: token, data: encodeFunctionData({ abi: erc20Abi, functionName: 'balanceOf', args: [W] }), stateOverride: [{ address: token, stateDiff: [{ slot: slotU(W, n), value: pad(toHex(sellAmt)) }] }] }).catch(() => null);
-        if (v?.data && BigInt(v.data) === sellAmt) balSlotN = n;
+      const soladyBal = keccak256(concat([W, '0x0000000000000000', '0x87a211a2']));
+      const soladyAllow = keccak256(concat([W, '0x0000000000000000', '0x7f5e9f20', permit2]));
+      const layouts: Array<{ name: string; bal: `0x${string}`; allow: `0x${string}` }> = [
+        ...Array.from({ length: 12 }, (_, i) => ({ name: `mapping slot ${i}`, bal: slotU(W, BigInt(i)), allow: slot(permit2, slotU(W, BigInt(i) + 1n)) })),
+        { name: 'solady', bal: soladyBal, allow: soladyAllow },
+      ];
+      let layout: (typeof layouts)[number] | null = null;
+      for (const l of layouts) {
+        const v = await client.call({ to: token, data: encodeFunctionData({ abi: erc20Abi, functionName: 'balanceOf', args: [W] }), stateOverride: [{ address: token, stateDiff: [{ slot: l.bal, value: pad(toHex(sellAmt)) }] }] }).catch(() => null);
+        if (v?.data && BigInt(v.data) === sellAmt) { layout = l; break; }
       }
       let sellResult: unknown = { ok: false, error: 'balance slot not found' };
       let sellSteps: string[] = [];
       let ethOut: boolean | null = null;
-      if (balSlotN != null) {
+      if (layout) {
         const sell = await buildTrade(chain.key, token, 'sell', sellAmt, W, { eth: true, recipient: MAIN, slippageBps: 1500 });
         sellSteps = sell.steps.map((x) => x.kind);
         ethOut = sell.ethOut;
         const sswap = sell.steps.find((x) => x.kind === 'swap')!;
         const packed = ((1n << 160n) - 1n) | (BigInt(Math.floor(Date.now() / 1000) + 86400) << 160n);
-        // ERC20 allowance(W -> Permit2) sits at keccak(permit2, keccak(W, balSlot + 1)) for OpenZeppelin layouts.
-        const allowSlot = slot(permit2, slotU(W, balSlotN + 1n));
         const p2Slot = slot(ur, slot(token, slotU(W, 1n)));
-        const before = await client.getBalance({ address: MAIN });
         sellResult = await client.call({
           account: W, to: sswap.to, data: sswap.data, value: 0n,
           stateOverride: [
-            { address: token, stateDiff: [{ slot: slotU(W, balSlotN), value: pad(toHex(sellAmt)) }, { slot: allowSlot, value: pad(toHex((1n << 256n) - 1n)) }] },
+            { address: token, stateDiff: [{ slot: layout.bal, value: pad(toHex(sellAmt)) }, { slot: layout.allow, value: pad(toHex((1n << 256n) - 1n)) }] },
             { address: permit2, stateDiff: [{ slot: p2Slot, value: pad(toHex(packed)) }] },
             { address: W, balance: 10n ** 18n },
           ],
-        }).then(() => ({ ok: true, mainBalanceBefore: before.toString() })).catch(fail);
+        }).then(() => ({ ok: true })).catch(fail);
       }
-      return { token, buy: { steps: buy.steps.map((x) => x.kind), ethIn: buy.ethIn, quote: buy.quote, result: buyResult }, sell: { balSlot: balSlotN?.toString() ?? null, steps: sellSteps, ethOut, result: sellResult } };
+      const balSlotN = layout?.name ?? null;
+      return { token, buy: { steps: buy.steps.map((x) => x.kind), ethIn: buy.ethIn, quote: buy.quote, result: buyResult }, sell: { layout: balSlotN, steps: sellSteps, ethOut, result: sellResult } };
     }
     const sim = q(req, 'simulateBuy');
     if (sim && /^0x[0-9a-fA-F]{40}$/.test(sim)) {

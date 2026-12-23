@@ -181,6 +181,9 @@ object LiveUpdates {
             .setSubText("Doppler · Base")
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            // Each bag in its own group, so the system never folds two live bags into one "2 more" row
+            // that hides Bagsy on the lock screen.
+            .setGroup("bag-${bag.id}")
             // The card is redrawn with every price, so the header's time is always fresh.
             .setShowWhen(true)
             .setWhen(System.currentTimeMillis())
