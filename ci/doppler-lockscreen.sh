@@ -38,15 +38,17 @@ for m in $(curl -s "$API/api/recent?limit=20" | jq -r '.[].address'); do
   p=$(echo "$j" | jq -r '.tokens[0].priceUsd // empty'); n=$(echo "$j" | jq -r '.tokens[0].numeraire // empty')
   [ -n "$p" ] || continue
   [ -n "$MINT" ] || { MINT=$m; note "card token $m ($n) price \$$p"; }
-  if [ -z "$SIM" ] && { [ "$n" = "ETH" ] || [ "$n" = "WETH" ]; }; then SIM=$m; note "route token $m ($n)"; fi
-  [ -n "$MINT" ] && [ -n "$SIM" ] && break
+  if { [ "$n" = "ETH" ] || [ "$n" = "WETH" ]; } && [ $(echo "$SIM" | wc -w) -lt 3 ]; then SIM="$SIM $m"; fi
 done
 [ -n "$MINT" ] || { note "no priced Doppler token found"; exit 1; }
 
 # The real phone routes, dry-run on Base with eth_call: buy with plain ETH, sell paid out as ETH to a main wallet.
 if [ -n "$SIM" ]; then
-  curl -s -m 90 "$API/api/probe?simulatePhone=$SIM" > "$OUT/route-simulation.json"
-  note "route simulation: buy=$(jq -c .buy.result "$OUT/route-simulation.json" 2>/dev/null) sell=$(jq -c .sell.result "$OUT/route-simulation.json" 2>/dev/null) steps=$(jq -c '[.buy.steps,.sell.steps]' "$OUT/route-simulation.json" 2>/dev/null)"
+  : > "$OUT/route-simulation.json"
+  for t in $SIM; do
+    r=$(curl -s -m 90 "$API/api/probe?simulatePhone=$t"); echo "$r" >> "$OUT/route-simulation.json"
+    note "route check $t: buy=$(echo "$r" | jq -c .buy.result 2>/dev/null) sell=$(echo "$r" | jq -c .sell.result 2>/dev/null) layout=$(echo "$r" | jq -r .sell.layout 2>/dev/null)"
+  done
 else
   note "no ETH-paired launch in the last 20 to simulate"
 fi

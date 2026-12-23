@@ -43,7 +43,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const slot = (key: `0x${string}`, s: `0x${string}`) => keccak256(encodeAbiParameters(parseAbiParameters('address, bytes32'), [key, s]));
       const fail = (e: Error & { details?: string; shortMessage?: string }) => ({ ok: false, error: e.shortMessage ?? e.details ?? e.message.split('\n')[0] });
       const buyAmt = 10n ** 15n; // 0.001 ETH
-      const buy = await buildTrade(chain.key, token, 'buy', buyAmt, W, { eth: true, slippageBps: 1500 });
+      const buy = await buildTrade(chain.key, token, 'buy', buyAmt, W, { eth: true, slippageBps: 1500 }).catch((e: Error) => ({ error: e.message.split('\n')[0] }) as const);
+      if ('error' in buy) return { token, buy: { result: { ok: false, error: `quote: ${buy.error}` } }, sell: { result: null } };
       const bswap = buy.steps.find((x) => x.kind === 'swap')!;
       const buyResult = await client.call({ account: W, to: bswap.to, data: bswap.data, value: BigInt(bswap.value), stateOverride: [{ address: W, balance: 10n ** 18n }] })
         .then(() => ({ ok: true })).catch(fail);
@@ -64,7 +65,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       let sellSteps: string[] = [];
       let ethOut: boolean | null = null;
       if (layout) {
-        const sell = await buildTrade(chain.key, token, 'sell', sellAmt, W, { eth: true, recipient: MAIN, slippageBps: 1500 });
+        const sell = await buildTrade(chain.key, token, 'sell', sellAmt, W, { eth: true, recipient: MAIN, slippageBps: 1500 }).catch((e: Error) => ({ error: e.message.split('\n')[0] }) as const);
+        if ('error' in sell) return { token, buy: { steps: buy.steps.map((x) => x.kind), ethIn: buy.ethIn, quote: buy.quote, result: buyResult }, sell: { layout: layout.name, result: { ok: false, error: `quote: ${sell.error}` } } };
         sellSteps = sell.steps.map((x) => x.kind);
         ethOut = sell.ethOut;
         const sswap = sell.steps.find((x) => x.kind === 'swap')!;
